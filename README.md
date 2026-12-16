@@ -417,3 +417,15 @@ GALLO CRM is licensed under the **GNU Affero General Public License v3.0 or late
 - Use, modify, and self-host freely.
 - If you run a **modified version** as a network service, you must publish your modifications under the same license.
 - A commercial dual-license is available — contact the copyright holder.
+
+---
+
+<div align="center">
+
+**Built by [Kallebe Gallo](https://github.com/kallebesiqueira-dev)** · Full-Stack AI Engineer · co-founder of [CTRL Agency](https://ctrlagency.dev)
+
+If you find this project useful, please ⭐ **star the repo** and [**follow me on GitHub**](https://github.com/kallebesiqueira-dev) for more.
+
+[Portfolio](https://kallebegallo.ctrlagency.dev) · [LinkedIn](https://www.linkedin.com/in/kallebe-gallo-a55b01211) · [Email](mailto:kallebesiqueira@gmail.com)
+
+</div>
