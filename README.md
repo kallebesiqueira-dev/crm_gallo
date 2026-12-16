@@ -74,6 +74,12 @@ Its product north star is **action over dashboards**: a follow-up engine and a *
 
 ---
 
+## 🌐 Live site
+
+<p align="center"><img src="docs/live-preview.jpg" alt="Current capture of https://gallo-crm.vercel.app" width="900"></p>
+
+<p align="center"><sub>Current capture of https://gallo-crm.vercel.app (12/2026)</sub></p>
+
 ## 🧩 Features
 
 ### Sales core
