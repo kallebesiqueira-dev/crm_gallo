@@ -410,6 +410,50 @@ crm_gallo/
 
 ---
 
+## 🧩 Architecture & UML
+
+> Diagrams written in [Mermaid](https://mermaid.js.org), derived from the code (schema and dependencies) and rendered natively by GitHub.
+
+### Architecture
+
+```mermaid
+flowchart LR
+    U([Sales team]) --> FE[Next.js 15 + next-intl<br/>React Query · Three.js]
+    FE -->|REST / JWT| API[FastAPI + Pydantic]
+    API --> DB[(PostgreSQL<br/>row-level security)]
+    API --> R[(Redis<br/>cache · rate limit)]
+    API -->|Alembic| DB
+    API --> AI[Anthropic Claude<br/>AI sales assistant]
+    API --> ST[Stripe billing]
+    API --> WA[WhatsApp Cloud API]
+    API --> OB[Outbox → webhooks]
+    API --> SE[Sentry]
+```
+
+### Data model (ER)
+
+```mermaid
+erDiagram
+    Organization ||--o{ OrgMembership : "has"
+    User ||--o{ OrgMembership : "joins"
+    Organization ||--o{ Team : "has"
+    Organization ||--o{ Company : "owns"
+    Company ||--o{ Lead : "sources"
+    Company ||--o{ Customer : "is"
+    Customer ||--o{ Deal : "opens"
+    Pipeline ||--o{ PipelineStage : "has"
+    Deal ||--o{ Quote : "priced by"
+    Quote ||--o{ QuoteLineItem : "contains"
+    Quote ||--o{ Contract : "becomes"
+    Deal ||--o{ Task : "follow-up"
+    WhatsAppAccount ||--o{ Conversation : "hosts"
+    Conversation ||--o{ Message : "contains"
+    Lead ||--o{ Conversation : "chats"
+    AutomationRule ||--o{ AutomationRun : "executes"
+    User ||--o{ AuditLog : "acts"
+```
+
+
 ## 📝 License
 
 GALLO CRM is licensed under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later) — see **[LICENSE](LICENSE)** and **[NOTICE](NOTICE)**. Copyright © 2026 Kallebe Gallo.
