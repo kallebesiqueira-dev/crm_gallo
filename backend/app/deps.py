@@ -1,4 +1,5 @@
 import uuid
+from contextvars import ContextVar
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
@@ -22,6 +23,18 @@ settings = get_settings()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
 PRIVILEGED_ROLES = {UserRole.admin, UserRole.manager}
+
+# Role of the current user IN THE ACTIVE ORG (OrgMembership.role), set by
+# `get_current_org_id` for the lifetime of the request task. Role checks read
+# this instead of the legacy global `User.role`: every self-signup is `admin`
+# globally (it owns its own workspace), so trusting `User.role` let a user
+# invited as sales_agent into another org act as that org's admin.
+_org_role_ctx: ContextVar[UserRole | None] = ContextVar("current_org_role", default=None)
+
+
+def current_org_role() -> UserRole | None:
+    """Membership role in the active org, or None if no org was resolved."""
+    return _org_role_ctx.get()
 
 
 async def get_current_user(
@@ -66,8 +79,17 @@ async def get_current_user(
 
 
 def require_roles(*allowed: UserRole):
-    async def checker(user: User = Depends(get_current_user)) -> User:
-        if user.role not in allowed:
+    """Gate an endpoint on the caller's role in the ACTIVE org.
+
+    Resolves the tenant first (via `get_current_org_id`, which also sets the
+    RLS GUC and the per-request org role), then checks the membership role —
+    never the global `User.role`."""
+
+    async def checker(
+        user: User = Depends(get_current_user),
+        _org_id: uuid.UUID = Depends(get_current_org_id),
+    ) -> User:
+        if current_org_role() not in allowed:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient role")
         return user
 
@@ -75,8 +97,11 @@ def require_roles(*allowed: UserRole):
 
 
 def is_privileged(user: User) -> bool:
-    """Admin/manager bypasses owner checks."""
-    return user.role in PRIVILEGED_ROLES
+    """Admin/manager (in the active org) bypasses owner checks.
+
+    Fail-closed: when no org was resolved for this request there is no
+    membership role, so nobody is privileged."""
+    return current_org_role() in PRIVILEGED_ROLES
 
 
 async def holds_privileged_role(db: AsyncSession, user_id: uuid.UUID) -> bool:
@@ -153,26 +178,44 @@ async def get_current_org_id(
                 detail="mfa_enrollment_required",
             )
 
+    # The pinned org is only honoured while the user still holds a
+    # membership there; otherwise fall back to the earliest membership.
+    org_id: uuid.UUID | None = None
+    role: UserRole | None = None
     if user.last_active_org_id is not None:
-        org_id = user.last_active_org_id
-    else:
-        result = await db.execute(
-            select(OrgMembership.organization_id)
-            .where(OrgMembership.user_id == user.id)
-            .order_by(OrgMembership.created_at.asc())
-            .limit(1)
-        )
-        org_id = result.scalar_one_or_none()
-        if org_id is None:
+        role = (
+            await db.execute(
+                select(OrgMembership.role).where(
+                    OrgMembership.user_id == user.id,
+                    OrgMembership.organization_id == user.last_active_org_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if role is not None:
+            org_id = user.last_active_org_id
+
+    if org_id is None:
+        row = (
+            await db.execute(
+                select(OrgMembership.organization_id, OrgMembership.role)
+                .where(OrgMembership.user_id == user.id)
+                .order_by(OrgMembership.created_at.asc())
+                .limit(1)
+            )
+        ).first()
+        if row is None:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="User has no organization membership",
             )
+        org_id, role = row
 
         # Pin the chosen org so subsequent requests don't repeat the lookup.
         user.last_active_org_id = org_id
         await db.commit()
         await db.refresh(user)
+
+    _org_role_ctx.set(role)
 
     # Phase 6 RLS: tell the policies which tenant this request is.
     # Stash the org in a task-local ContextVar so the `begin` event in
