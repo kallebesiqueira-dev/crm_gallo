@@ -151,11 +151,14 @@ jobs:
         # override the command. So run it as a plain container here. The
         # app creates the bucket on startup (lifespan -> ensure_bucket),
         # so no manual bucket-creation step is needed.
+        # minio/minio was deleted from Docker Hub (and quay.io now refuses
+        # anonymous pulls), so use Chainguard's free MinIO image. It runs as
+        # a non-root user, hence the writable /tmp data dir.
         run: |
           docker run -d --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER=minioadmin \
             -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:latest server /data
+            cgr.dev/chainguard/minio:latest server /tmp/data
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:9000/minio/health/live >/dev/null; then
               echo "MinIO is ready"; exit 0
