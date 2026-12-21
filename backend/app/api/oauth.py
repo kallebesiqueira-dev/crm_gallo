@@ -16,10 +16,10 @@ import secrets
 import urllib.parse
 
 import httpx
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
-from jose import jwt
-from jose.exceptions import JWTError
+from jwt import PyJWTError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -190,8 +190,8 @@ async def microsoft_callback(
     # trusted without re-verifying its signature.
     id_token = token_resp.json().get("id_token")
     try:
-        claims = jwt.get_unverified_claims(id_token) if id_token else {}
-    except JWTError:
+        claims = jwt.decode(id_token, options={"verify_signature": False}) if id_token else {}
+    except PyJWTError:
         log.warning("oauth.id_token_decode_failed", provider="microsoft")
         claims = {}
     # Reject an id_token minted for a DIFFERENT client (aud mismatch) — defence
@@ -278,8 +278,8 @@ async def google_callback(
     # match (and take over) a CRM login.
     id_token = token_resp.json().get("id_token")
     try:
-        claims = jwt.get_unverified_claims(id_token) if id_token else {}
-    except JWTError:
+        claims = jwt.decode(id_token, options={"verify_signature": False}) if id_token else {}
+    except PyJWTError:
         log.warning("oauth.id_token_decode_failed", provider="google")
         claims = {}
     # Reject an id_token minted for a DIFFERENT client (aud mismatch) — defence
