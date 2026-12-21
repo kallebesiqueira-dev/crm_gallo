@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     # owns an org as its admin) could grant themselves a paid plan for free.
     # Flip on only in non-prod (demos/tests) or deliberately for a promo.
     allow_manual_upgrade: bool = False
+    # Platform operators (comma-separated emails). Gates cross-tenant ops
+    # endpoints such as the job dead-letter queue, which holds failed jobs from
+    # EVERY org — an org admin role is not enough (every self-signup is one).
+    platform_admin_emails: str = ""
     # LLM-cost protection — per-user (see app.rate_limit.user_or_ip_key).
     rate_limit_score_per_hour: int = 10
     rate_limit_assistant_per_minute: int = 30
@@ -336,6 +340,10 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def platform_admin_emails_list(self) -> set[str]:
+        return {e.strip().lower() for e in self.platform_admin_emails.split(",") if e.strip()}
 
     @property
     def is_production(self) -> bool:
