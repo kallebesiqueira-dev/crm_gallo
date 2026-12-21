@@ -98,7 +98,7 @@ WORKDIR /app
 # pulling — otherwise the cached `apk upgrade` layer serves a stale package set
 # and Trivy flags an already-fixed CVE. (Runtime-reachable libs are upgraded,
 # never added to .trivyignore — see that file's policy.)
-ARG APK_REFRESH=2026-06-11
+ARG APK_REFRESH=2026-12-21
 RUN echo "apk refresh ${APK_REFRESH}" \
  && apk upgrade --no-cache \
  && addgroup -S app && adduser -S appuser -G app

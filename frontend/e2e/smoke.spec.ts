@@ -40,13 +40,23 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-// The "Sign out" button renders only once the authenticated app layout is
-// interactive (i.e. `me()` has resolved). It carries no viewport-specific
-// `hidden` class, so it's a stable hydration signal on any authed page — unlike
-// the header identity, which shows the full name (not the email) and only from
-// the `xl` breakpoint.
+// The header user-menu trigger is labelled with the signed-in user's full
+// name (aria-label), which is only known once `me()` has resolved — so it is a
+// stable "authenticated layout is interactive" signal on any authed page.
+// "Sign out" lives inside that dropdown menu (a menuitem, not a button).
+const FULL_NAME = "E2E Tester";
+
+function userMenu(page: Page) {
+  return page.getByRole("button", { name: FULL_NAME, exact: true });
+}
+
 async function expectAppShell(page: Page): Promise<void> {
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible({ timeout: 30_000 });
+  await expect(userMenu(page)).toBeVisible({ timeout: 30_000 });
+}
+
+async function signOut(page: Page): Promise<void> {
+  await userMenu(page).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
 }
 
 // Register a fresh account (the founder on a clean stack — see the note above).
@@ -55,7 +65,7 @@ async function expectAppShell(page: Page): Promise<void> {
 async function register(page: Page): Promise<string> {
   const email = `e2e+${Date.now()}@example.com`;
   await page.goto("/en/register");
-  await page.locator("#full_name").fill("E2E Tester");
+  await page.locator("#full_name").fill(FULL_NAME);
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(PASSWORD);
   await expect(page.getByText("Strong")).toBeVisible({ timeout: 15_000 });
@@ -86,7 +96,7 @@ test("core golden path: register, login, create lead, logout", async ({ page }) 
   const email = await register(page);
 
   // --- sign out, then log back in with the same credentials ---
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL(/\/en\/login/);
 
   await page.locator("#email").fill(email);
@@ -99,7 +109,7 @@ test("core golden path: register, login, create lead, logout", async ({ page }) 
   await createLead(page);
 
   // --- final sign out ---
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL(/\/en\/login/);
 });
 

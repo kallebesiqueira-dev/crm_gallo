@@ -2,9 +2,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
+import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from jose import JWTError, jwt
+from jwt import PyJWTError
 
 from app.config import get_settings
 
@@ -59,5 +60,5 @@ def create_mfa_challenge_token(subject: str, expires_minutes: int = 5) -> str:
 def decode_token(token: str) -> dict[str, Any]:
     try:
         return jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
-    except JWTError as e:
+    except PyJWTError as e:
         raise ValueError("invalid token") from e
