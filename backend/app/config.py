@@ -1,5 +1,8 @@
+import os
 from functools import lru_cache
+from urllib.parse import quote, unquote, urlparse, urlunparse
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_SECRETS = {"change-me", "change-me-in-production-use-a-long-random-string"}
@@ -18,6 +21,14 @@ class Settings(BaseSettings):
     # policies. When unset, falls back to `database_url` (single-role
     # mode — RLS is bypassed; pre-Phase-6 behaviour).
     app_database_url: str = ""
+    # Neon via the Vercel Marketplace (connected with the `NEON` prefix).
+    # When present these WIN over DATABASE_URL/APP_DATABASE_URL: the demo
+    # deploy points at a free Neon database without touching the old vars.
+    # Migrations use the direct (unpooled) endpoint; the app uses the pooled
+    # one as `crm_app` (password from APP_DATABASE_URL or CRM_APP_DB_PASSWORD,
+    # the same source the crm_app migrations read).
+    neon_database_url: str = ""
+    neon_database_url_unpooled: str = ""
     redis_url: str = "redis://localhost:6379/0"
 
     jwt_secret: str = "change-me"
@@ -331,6 +342,21 @@ class Settings(BaseSettings):
     whatsapp_api_version: str = "v21.0"
     whatsapp_graph_url: str = "https://graph.facebook.com"
 
+    @model_validator(mode="after")
+    def _use_neon_when_connected(self) -> "Settings":
+        if not self.neon_database_url:
+            return self
+        owner = _asyncpg_url(self.neon_database_url_unpooled or self.neon_database_url)
+        self.database_url = owner
+        self.sync_database_url = _sync_url(owner)
+        password = _crm_app_password_from_env()
+        self.app_database_url = (
+            _with_user(_asyncpg_url(self.neon_database_url), "crm_app", password)
+            if password
+            else ""
+        )
+        return self
+
     @property
     def runtime_database_url(self) -> str:
         """URL the FastAPI process should connect with. Defaults to the
@@ -391,6 +417,35 @@ class Settings(BaseSettings):
                 "Set MFA_REQUIRED_FOR_PRIVILEGED=true before going live with "
                 "real user data."
             )
+
+
+def _asyncpg_url(url: str) -> str:
+    parsed = urlparse(url)
+    return urlunparse(parsed._replace(scheme="postgresql+asyncpg"))
+
+
+def _sync_url(url: str) -> str:
+    parsed = urlparse(url)
+    return urlunparse(parsed._replace(scheme="postgresql"))
+
+
+def _with_user(url: str, user: str, password: str) -> str:
+    parsed = urlparse(url)
+    host = parsed.hostname or ""
+    netloc = f"{quote(user, safe='')}:{quote(password, safe='')}@{host}"
+    if parsed.port:
+        netloc += f":{parsed.port}"
+    return urlunparse(parsed._replace(netloc=netloc))
+
+
+def _crm_app_password_from_env() -> str:
+    """Same lookup order as the crm_app migrations (`_crm_app_password`)."""
+    raw = os.environ.get("APP_DATABASE_URL", "")
+    if raw:
+        parsed = urlparse(raw)
+        if parsed.password:
+            return unquote(parsed.password)
+    return os.environ.get("CRM_APP_DB_PASSWORD", "")
 
 
 @lru_cache
