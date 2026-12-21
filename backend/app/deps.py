@@ -96,6 +96,14 @@ def require_roles(*allowed: UserRole):
     return checker
 
 
+async def require_platform_admin(user: User = Depends(get_current_user)) -> User:
+    """Platform operator only (PLATFORM_ADMIN_EMAILS). For cross-tenant ops
+    endpoints: being admin of an org is not enough, every self-signup is one."""
+    if user.email.lower() not in settings.platform_admin_emails_list:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Platform admin only")
+    return user
+
+
 def is_privileged(user: User) -> bool:
     """Admin/manager (in the active org) bypasses owner checks.
 

@@ -32,7 +32,12 @@ services:
   # touches "MinIO" by name. Console on :9001 for ops (browse
   # buckets, generate access keys); API on :9000 for boto3.
   minio:
-    image: minio/minio:latest
+    # minio/minio was deleted from Docker Hub (Sep 2026) and quay.io refuses
+    # anonymous pulls, so use Chainguard's free MinIO image. It has no curl
+    # (no healthcheck) and runs as uid 65532 by default; root keeps the
+    # existing named volume writable.
+    image: cgr.dev/chainguard/minio:latest
+    user: "0:0"
     container_name: crm_gallo_minio
     restart: unless-stopped
     environment:
@@ -44,11 +49,6 @@ services:
     volumes:
       - minio-data:/data
     command: server /data --console-address ":9001"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   ollama:
     image: ollama/ollama:latest
@@ -91,7 +91,7 @@ services:
       ollama:
         condition: service_healthy
       minio:
-        condition: service_healthy
+        condition: service_started
     ports:
       - "8001:8000"
     volumes:
@@ -121,7 +121,7 @@ services:
       ollama:
         condition: service_healthy
       minio:
-        condition: service_healthy
+        condition: service_started
     volumes:
       - ./backend:/app
     # No --reload flag because arq watches the queue, not files;
