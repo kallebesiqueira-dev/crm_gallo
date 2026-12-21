@@ -265,6 +265,10 @@ export interface paths {
          *     Response shape depends on MFA state, so the return type is
          *     intentionally untyped at the FastAPI layer (frontend type-narrows
          *     on the `mfa_required` field).
+         *
+         *     Turnstile is checked first. A missing token is allowed (the widget
+         *     fails open after a few seconds) so a blocked script cannot trap login.
+         *     A present but invalid token is rejected.
          */
         post: operations["login_api_auth_login_post"];
         delete?: never;
@@ -4290,6 +4294,8 @@ export interface components {
              * @default
              */
             scope: string;
+            /** Turnstile Token */
+            turnstile_token?: string | null;
             /** Username */
             username: string;
         };
