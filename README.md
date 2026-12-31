@@ -358,6 +358,8 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run knip && npm test -- -
 
 **The light on the cards.** Edges glow near the pointer and a click sends a ring across the page. The idea comes from MagicBento by [React Bits](https://reactbits.dev); here it is one small component, [`magic-field.tsx`](frontend/src/components/magic-field.tsx), and it stays off with reduced motion. The giant name in the footer is their `TechText`, kept as published.
 
+**Cookies.** Usage statistics are downloaded only after a yes, and a no weighs the same. The answer lives in one first-party cookie for six months ([`consent.ts`](frontend/src/lib/consent.ts)).
+
 **The pictures.** [`frontend/art/render.py`](frontend/art/render.py) models and lights the eggs, the nest and the alarm clock with Blender's Python module. Run it again for another size, or another dawn.
 
 <img src="frontend/public/landing/clock.webp" alt="Alarm clock with a rooster comb" width="24%"> <img src="frontend/public/landing/nest.webp" alt="Nest with a golden egg" width="24%"> <img src="frontend/public/landing/chat.webp" alt="Two chat bubbles with golden eggs as dots" width="24%"> <img src="frontend/public/landing/quote.webp" alt="Stack of paper with a golden seal" width="24%">
