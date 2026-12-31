@@ -587,7 +587,7 @@ erDiagram
 flowchart LR
     Browser["Browser / SPA"]
 
-    subgraph FE["Next.js 15 frontend :3030"]
+    subgraph FE["Next.js 16 frontend :3030"]
         Next["App Router + i18n middleware<br/>(7 locales) + cookie/CSRF client"]
     end
 
