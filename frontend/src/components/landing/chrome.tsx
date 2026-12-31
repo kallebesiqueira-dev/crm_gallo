@@ -91,15 +91,16 @@ export function LandingFooter() {
             <Link href={`/${locale}/security`} className={PILL}>
               {t("footerSecurity")}
             </Link>
-            <a href="https://github.com/kallebesiqueira-dev/crm_gallo" className={cn(PILL, "max-sm:col-span-2")}>
+            <a href="https://github.com/kallebesiqueira-dev/crm_gallo" className={cn(PILL, "max-sm:col-span-2 max-sm:w-fit max-sm:justify-self-center")}>
               GitHub
             </a>
           </nav>
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
+        <div className="mt-12 flex items-center justify-between gap-x-6 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
           <p>
             {/* Never behind the year of the launch. */}
-            © {Math.max(2027, new Date().getFullYear())} · {t("footerBy", { name: "Kallebe Gallo" })} ·{" "}
+            © {Math.max(2027, new Date().getFullYear())} {t("footerBy", { name: "Kallebe Gallo" })}
+            <br />
             {t.rich("footerProduct", {
               agency: (name) => (
                 <a
