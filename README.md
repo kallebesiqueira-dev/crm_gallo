@@ -1,4 +1,6 @@
-<a href="https://gallo-crm.vercel.app/en"><img src="frontend/public/landing/og.jpg" alt="Gallo CRM. Wake up selling." width="100%"></a>
+<a href="docs/media/gallo-crm.mp4"><img src="docs/media/gallo-crm.webp" alt="Film: the landing page, one click into the demo, the next step of the day, a deal dragged to Won, the WhatsApp inbox and a question to the assistant" width="100%"></a>
+
+<sub>Forty-nine seconds in the running app. [Watch it with sound](docs/media/gallo-crm.mp4), narrated in Italian. Music: [Retro Synths](https://freemusicarchive.org/music/holiznacc0/power-pop/retro-synths/) by HoliznaCC0, CC0 1.0.</sub>
 
 <h1>Gallo CRM</h1>
 
@@ -10,10 +12,6 @@ FastAPI · PostgreSQL with row-level security · Redis · Next.js 16 · React 19
 
 [![Backend](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/backend.yml/badge.svg)](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/backend.yml)
 [![Frontend](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/frontend.yml/badge.svg)](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/frontend.yml)
-
-<a href="docs/media/morning.mp4"><img src="docs/media/morning.webp" alt="Film: the landing page, one click into the demo, a task done, and a deal dragged to Won while the golden egg grows" width="100%"></a>
-
-<sub>Recorded in the running app. Click for the full-quality film.</sub>
 
 ---
 
