@@ -98,7 +98,20 @@ export function LandingFooter() {
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
           <p>
-            © {new Date().getFullYear()} GALLO CRM S.r.l. · Via Statale 21, 21030 Marchirolo (VA), Italia · AGPL-3.0
+            {/* Never behind the year of the launch. */}
+            © {Math.max(2027, new Date().getFullYear())} · {t("footerBy", { name: "Kallebe Gallo" })} ·{" "}
+            {t.rich("footerProduct", {
+              agency: (name) => (
+                <a
+                  href="https://ctrlagency.dev"
+                  target="_blank"
+                  rel="noopener"
+                  className="rounded font-medium text-cream underline underline-offset-4 outline-none hover:text-sun focus-visible:ring-2 focus-visible:ring-sun"
+                >
+                  {name}
+                </a>
+              ),
+            })}
           </p>
           <LanguageSwitcher />
         </div>

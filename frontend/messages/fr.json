@@ -960,7 +960,9 @@
     "footerTerms": "Conditions d'utilisation",
     "footerPrivacy": "Politique de confidentialité",
     "footerCookies": "Cookies",
-    "footerSecurity": "Sécurité"
+    "footerSecurity": "Sécurité",
+    "footerBy": "Développé par {name}",
+    "footerProduct": "Un produit <agency>CTRL Agency</agency>"
   },
   "pricing": {
     "monthly": "Mensuel",
