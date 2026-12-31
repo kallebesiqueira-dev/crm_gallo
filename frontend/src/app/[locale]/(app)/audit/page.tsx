@@ -4,12 +4,17 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Loader2, ScrollText } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { api, type AuditEntry } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import { dateTime } from "@/lib/utils";
 
 /**
  * Admin / manager audit log browser.
@@ -24,12 +29,20 @@ import { getToken } from "@/lib/auth";
  * the audit ledger isn't write-heavy enough for offset drift to matter.
  */
 const PAGE_SIZE = 50;
+const VERBS = ["create", "update", "delete", "restore", "convert", "score", "send", "accept", "decline", "sign", "login"];
+const ENTITIES = ["lead", "customer", "company", "deal", "task", "quote", "contract", "product", "note", "team", "user"];
 
 type AppliedFilters = { action: string; entityType: string; since: string; until: string };
 
 export default function AuditPage() {
   const t = useTranslations("audit");
   const locale = useLocale();
+  // "quote.soft_delete" reads as "Deleted" on a "Quote".
+  const verb = (action: string) => {
+    const slug = action.split(".").at(-1)!.replace("soft_", "").replace("hard_", "").replace("pdf_generated", "pdf");
+    return t.has(`verbs.${slug}`) ? t(`verbs.${slug}`) : t("verbs.other");
+  };
+  const entity = (type: string) => (t.has(`entities.${type}`) ? t(`entities.${type}`) : t("entities.other"));
 
   // Input state (edited freely); committed to `applied` only on submit.
   const [action, setAction] = useState("");
@@ -72,14 +85,9 @@ export default function AuditPage() {
   return (
     <div className="space-y-4">
       {/* Page header outside the card — same pattern as the other screens. */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-          <ScrollText className="h-5 w-5 text-primary" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
+      <div>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       <Card>
@@ -87,29 +95,32 @@ export default function AuditPage() {
           <form onSubmit={applyFilters} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1.5">
               <Label htmlFor="action">{t("filterAction")}</Label>
-              <Input
-                id="action"
-                placeholder="lead.create"
-                value={action}
-                onChange={(e) => setAction(e.target.value)}
-              />
+              <Select id="action" value={action} onChange={(e) => setAction(e.target.value)}>
+                <option value="">{t("all")}</option>
+                {VERBS.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`verbs.${v}`)}
+                  </option>
+                ))}
+              </Select>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="entity">{t("filterEntity")}</Label>
-              <Input
-                id="entity"
-                placeholder="lead | user"
-                value={entityType}
-                onChange={(e) => setEntityType(e.target.value)}
-              />
+              <Select id="entity" value={entityType} onChange={(e) => setEntityType(e.target.value)}>
+                <option value="">{t("all")}</option>
+                {ENTITIES.map((e) => (
+                  <option key={e} value={e}>
+                    {t(`entities.${e}`)}
+                  </option>
+                ))}
+              </Select>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="since">{t("filterSince")}</Label>
               <Input
                 id="since"
                 type="date"
-                className="max-w-[11rem]"
-                value={since}
+                                value={since}
                 onChange={(e) => setSince(e.target.value)}
               />
             </div>
@@ -118,8 +129,7 @@ export default function AuditPage() {
               <Input
                 id="until"
                 type="date"
-                className="max-w-[11rem]"
-                value={until}
+                                value={until}
                 onChange={(e) => setUntil(e.target.value)}
               />
             </div>
@@ -131,11 +141,7 @@ export default function AuditPage() {
           </form>
 
           {error && (
-            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error.toLowerCase().includes("insufficient role")
-                ? t("forbidden")
-                : error}
-            </div>
+            <Notice>{error}</Notice>
           )}
 
           {entries === undefined ? (
@@ -143,31 +149,25 @@ export default function AuditPage() {
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : entries.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              {t("noResults")}
-            </p>
+            <EmptyState icon={ScrollText} title={t("noResults")} />
           ) : (
             <div className="overflow-x-auto">
-              {/* Graduated column reveal (same pattern as the list tables):
-                  phone = when + action (actor folded under the action),
-                  sm adds the actor column, md the entity, lg the metadata. */}
               <table className="w-full text-sm">
-                <thead className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <thead className="border-b text-left text-sm font-medium text-muted-foreground">
                   <tr>
-                    <th className="py-2 pr-3">{t("colWhen")}</th>
-                    <th className="hidden py-2 pr-3 sm:table-cell">{t("colActor")}</th>
-                    <th className="py-2 pr-3">{t("colAction")}</th>
-                    <th className="hidden py-2 pr-3 md:table-cell">{t("colEntity")}</th>
-                    <th className="hidden py-2 pr-3 lg:table-cell">{t("colMetadata")}</th>
+                    <th className="py-3 pr-4">{t("colWhen")}</th>
+                    <th className="hidden py-3 pr-4 sm:table-cell">{t("colActor")}</th>
+                    <th className="py-3 pr-4">{t("colAction")}</th>
+                    <th className="py-3 pr-4">{t("colEntity")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border/60">
                   {entries.map((e) => (
                     <tr key={e.id} className="align-top">
-                      <td className="whitespace-nowrap py-2 pr-3 text-xs text-muted-foreground">
-                        {formatWhen(e.created_at, locale)}
+                      <td className="py-3 pr-4 sm:whitespace-nowrap text-muted-foreground">
+                        {dateTime(e.created_at, locale)}
                       </td>
-                      <td className="hidden py-2 pr-3 sm:table-cell">
+                      <td className="hidden py-3 pr-4 sm:table-cell">
                         {e.actor_name ? (
                           <div className="min-w-0">
                             <div className="max-w-[16rem] truncate font-medium">{e.actor_name}</div>
@@ -181,30 +181,14 @@ export default function AuditPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-2 pr-3">
-                        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
-                          {e.action}
-                        </code>
-                        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground sm:hidden">
+                      <td className="py-3 pr-4">
+                        <Badge variant="secondary">{verb(e.action)}</Badge>
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground sm:hidden">
                           {e.actor_name ?? t("system")}
                         </span>
                       </td>
-                      <td className="hidden py-2 pr-3 text-xs md:table-cell">
-                        <span className="text-muted-foreground">{e.entity_type}</span>
-                        {e.entity_id && (
-                          <span className="block font-mono text-[10px] text-muted-foreground/70">
-                            {e.entity_id}
-                          </span>
-                        )}
-                      </td>
-                      <td className="hidden py-2 pr-3 lg:table-cell">
-                        {e.metadata_json ? (
-                          <code className="block max-w-xs overflow-hidden text-ellipsis whitespace-nowrap rounded bg-muted/50 px-1.5 py-0.5 font-mono text-[10px]">
-                            {e.metadata_json}
-                          </code>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
+                      <td className="py-3 pr-4">
+                        {entity(e.entity_type)}
                       </td>
                     </tr>
                   ))}
@@ -245,12 +229,4 @@ export default function AuditPage() {
       </Card>
     </div>
   );
-}
-
-function formatWhen(iso: string, locale: string): string {
-  try {
-    return new Date(iso).toLocaleString(locale);
-  } catch {
-    return iso;
-  }
 }

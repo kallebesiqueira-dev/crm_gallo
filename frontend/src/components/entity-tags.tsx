@@ -38,7 +38,7 @@ export function TagChipList({ tags }: { tags: Tag[] }) {
       {tags.map((tag) => (
         <span
           key={tag.id}
-          className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
+          className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
           style={{ backgroundColor: tag.color, color: readable(tag.color) }}
         >
           {tag.name}
@@ -110,7 +110,7 @@ export function EntityTags({ entityType, entityId }: Props) {
         {assigned.map((tag) => (
           <span
             key={tag.id}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium"
             style={{ backgroundColor: tag.color, color: readable(tag.color) }}
           >
             {tag.name}
@@ -118,16 +118,16 @@ export function EntityTags({ entityType, entityId }: Props) {
               type="button"
               onClick={() => toggle(tag)}
               aria-label={t("remove")}
-              className="opacity-70 transition-opacity hover:opacity-100"
+              className="-my-1 -mr-2 grid h-8 w-8 place-items-center rounded-full opacity-80 transition-opacity hover:opacity-100"
             >
-              <X className="h-3 w-3" />
+              <X className="h-4 w-4" />
             </button>
           </span>
         ))}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="inline-flex items-center gap-1 rounded-full border border-dashed px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:border-solid hover:text-foreground"
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-input px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-solid hover:text-foreground"
         >
           <Plus className="h-3 w-3" />
           {t("addTag")}
@@ -135,7 +135,7 @@ export function EntityTags({ entityType, entityId }: Props) {
       </div>
 
       {open && (
-        <div className="absolute z-20 mt-1.5 max-h-64 w-56 overflow-auto rounded-md border bg-popover p-1 shadow-md">
+        <div className="absolute z-20 mt-1.5 max-h-64 w-56 overflow-auto rounded-3xl bg-popover p-2 shadow-2xl ring-1 ring-border">
           {all.length === 0 ? (
             <p className="px-2 py-3 text-center text-xs text-muted-foreground">
               {t("noneYet")}
@@ -149,7 +149,7 @@ export function EntityTags({ entityType, entityId }: Props) {
                   type="button"
                   onClick={() => toggle(tag)}
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent",
+                    "flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent",
                     on && "font-medium",
                   )}
                 >

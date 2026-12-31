@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Plus, ShieldAlert, Tags as TagsIcon, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,6 +28,7 @@ const DEFAULT_COLOR = "#64748b";
 
 export function TagsCard({ canManage }: Props) {
   const t = useTranslations("tags");
+  const confirm = useConfirm();
   const [tags, setTags] = useState<Tag[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -95,7 +98,7 @@ export function TagsCard({ canManage }: Props) {
   async function remove(tag: Tag) {
     const token = getToken();
     if (!token) return;
-    if (!confirm(t("confirmDelete", { name: tag.name }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { name: tag.name }), tone: "danger" }))) return;
     setError(null);
     try {
       await api.deleteTag(token, tag.id);
@@ -114,11 +117,11 @@ export function TagsCard({ canManage }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         <p className="text-xs text-muted-foreground">{t("intro")}</p>
 
-        <form onSubmit={create} className="flex flex-wrap items-end gap-3 rounded-md border p-3">
+        <form onSubmit={create} className="flex flex-wrap items-end gap-3 rounded-3xl bg-muted/60 p-4">
           <div className="space-y-1.5">
             <Label htmlFor="tag_color">{t("color")}</Label>
             <input
@@ -127,7 +130,7 @@ export function TagsCard({ canManage }: Props) {
               aria-label={t("color")}
               value={color}
               onChange={(e) => setColor(e.target.value)}
-              className="h-10 w-14 cursor-pointer rounded-md border border-input bg-background p-1"
+              className="h-10 w-14 cursor-pointer rounded-2xl border border-input bg-background p-1"
             />
           </div>
           <div className="min-w-[12rem] flex-1 space-y-1.5">
@@ -162,7 +165,7 @@ export function TagsCard({ canManage }: Props) {
             {tags.map((tag) => (
               <li
                 key={tag.id}
-                className="flex items-center justify-between gap-3 rounded-md border p-2.5"
+                className="flex items-center justify-between gap-3 rounded-3xl bg-muted/60 p-4"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   {canManage ? (
@@ -187,7 +190,7 @@ export function TagsCard({ canManage }: Props) {
                         if (e.key === "Enter") e.currentTarget.blur();
                       }}
                       aria-label={t("name")}
-                      className="min-w-0 truncate rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-medium hover:border-input focus:border-input focus:outline-none"
+                      className="min-w-0 truncate rounded-2xl border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-medium hover:border-input focus:border-input focus:outline-none"
                     />
                   ) : (
                     <span className="truncate text-sm font-medium">{tag.name}</span>
@@ -198,9 +201,9 @@ export function TagsCard({ canManage }: Props) {
                     type="button"
                     onClick={() => remove(tag)}
                     aria-label={t("delete")}
-                    className="shrink-0 rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                    className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 )}
               </li>
@@ -209,7 +212,7 @@ export function TagsCard({ canManage }: Props) {
         )}
 
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-xs text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4 shrink-0" />
             {t("memberNote")}
           </div>

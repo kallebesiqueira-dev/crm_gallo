@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Building2, Check, ChevronDown, Loader2, Plus } from "lucide-react";
 import { api, type Membership } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils";
  * surgical refetch (React Query invalidation) becomes worthwhile only
  * once we have TanStack Query everywhere (P2 backlog).
  *
- * The "Create new organization" action calls `POST /api/orgs` which
+ * The "{t("newOrg")}" action calls `POST /api/orgs` which
  * auto-switches; same reload triggers afterwards.
  */
 export function OrgSwitcher({
@@ -28,6 +29,9 @@ export function OrgSwitcher({
   activeOrgId: string | null;
 }) {
   const router = useRouter();
+  const t = useTranslations("app");
+  const tCommon = useTranslations("common");
+  const tRoles = useTranslations("roles");
   const [memberships, setMemberships] = useState<Membership[] | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,7 +49,7 @@ export function OrgSwitcher({
   // jump as memberships resolve.
   if (memberships === null) {
     return (
-      <div className="grid h-8 w-32 place-items-center rounded-md border border-border bg-muted/40">
+      <div className="grid h-11 w-32 place-items-center rounded-full bg-card">
         <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
       </div>
     );
@@ -105,7 +109,7 @@ export function OrgSwitcher({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-muted"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-card px-3 text-sm font-medium hover:bg-muted"
       >
         <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
         <span className="max-w-[160px] truncate">{active.organization.name}</span>
@@ -131,9 +135,9 @@ export function OrgSwitcher({
               setError(null);
             }}
           />
-          <div className="absolute right-0 z-40 mt-1 w-72 overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-2xl ring-1 ring-black/5 dark:ring-white/10">
-            <div className="border-b border-border px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Switch organization
+          <div className="absolute left-0 z-40 mt-1 w-72 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl ring-1 ring-black/5 dark:ring-white/10">
+            <div className="border-b border-border px-3 py-2 text-xs font-semibold text-muted-foreground">
+              {t("switchOrg")}
             </div>
             <ul className="max-h-72 overflow-y-auto py-1">
               {memberships.map((m) => {
@@ -154,7 +158,7 @@ export function OrgSwitcher({
                           {m.organization.name}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {m.role} · {m.organization.plan}
+                          {tRoles(m.role)} · {m.organization.plan}
                         </div>
                       </div>
                       {isActive && <Check className="h-4 w-4 text-primary shrink-0" />}
@@ -170,14 +174,14 @@ export function OrgSwitcher({
                   <input
                     autoFocus
                     type="text"
-                    placeholder="Organization name"
+                    placeholder={t("orgName")}
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleCreate();
                       if (e.key === "Escape") setCreateMode(false);
                     }}
-                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="h-9 w-full rounded-2xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                     disabled={busy}
                   />
                   <div className="flex justify-end gap-2">
@@ -187,19 +191,19 @@ export function OrgSwitcher({
                         setCreateMode(false);
                         setError(null);
                       }}
-                      className="rounded-md px-3 py-1.5 text-xs hover:bg-muted"
+                      className="rounded-full px-3 py-1.5 text-xs hover:bg-muted"
                       disabled={busy}
                     >
-                      Cancel
+                      {tCommon("cancel")}
                     </button>
                     <button
                       type="button"
                       onClick={handleCreate}
                       disabled={busy || !newName.trim()}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                       {busy && <Loader2 className="h-3 w-3 animate-spin" />}
-                      Create
+                      {t("create")}
                     </button>
                   </div>
                 </div>
@@ -210,7 +214,7 @@ export function OrgSwitcher({
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Create new organization
+                  {t("newOrg")}
                 </button>
               )}
               {error && (

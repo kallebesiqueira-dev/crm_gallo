@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Plus, ShieldAlert, Trash2, Users, X } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, type Team } from "@/lib/api";
+import { api, ApiError, type Team } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,6 +35,7 @@ interface Props {
 
 export function TeamsCard({ canManage }: Props) {
   const t = useTranslations("teams");
+  const confirm = useConfirm();
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +49,7 @@ export function TeamsCard({ canManage }: Props) {
       setError(null);
     } catch (e) {
       // 403 → non-privileged user landed here; show friendly notice.
-      if (e instanceof Error && e.message.toLowerCase().includes("insufficient role")) {
+      if (e instanceof ApiError && e.detail === "Insufficient role") {
         setTeams([]);
       } else {
         setError(e instanceof Error ? e.message : "Load failed");
@@ -76,7 +79,7 @@ export function TeamsCard({ canManage }: Props) {
   }
 
   async function remove(team: Team) {
-    if (!confirm(t("confirmDelete", { name: team.name }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { name: team.name }), tone: "danger" }))) return;
     setPendingDelete(team.id);
     setError(null);
     try {
@@ -90,7 +93,7 @@ export function TeamsCard({ canManage }: Props) {
   }
 
   async function unassign(team: Team, userId: string) {
-    if (!confirm(t("confirmUnassign"))) return;
+    if (!(await confirm({ title: t("confirmUnassign"), tone: "danger" }))) return;
     setError(null);
     try {
       await api.removeTeamMember(team.id, userId);
@@ -110,13 +113,13 @@ export function TeamsCard({ canManage }: Props) {
       </CardHeader>
       <CardContent className="space-y-5">
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
         )}
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         {canManage && (
           <form onSubmit={create} className="flex items-end gap-2">
@@ -150,13 +153,11 @@ export function TeamsCard({ canManage }: Props) {
         ) : (
           <ul className="space-y-3">
             {teams.map((team) => (
-              <li key={team.id} className="rounded-md border p-3">
+              <li key={team.id} className="rounded-3xl bg-muted/60 p-4">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <div>
                     <div className="font-medium">{team.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      <code className="font-mono">{team.slug}</code>
-                      {" · "}
                       {t("memberCount", { count: team.member_count })}
                     </div>
                   </div>
@@ -167,14 +168,14 @@ export function TeamsCard({ canManage }: Props) {
                       disabled={pendingDelete === team.id}
                       aria-label={t("delete")}
                       className={cn(
-                        "rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors",
-                        "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+                        "inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+                        "hover:bg-destructive/10 hover:text-destructive",
                       )}
                     >
                       {pendingDelete === team.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       )}
                     </button>
                   )}
@@ -184,7 +185,7 @@ export function TeamsCard({ canManage }: Props) {
                     {team.members.map((m) => (
                       <li
                         key={m.user_id}
-                        className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"
+                        className="flex items-center gap-1 rounded-full bg-card py-0.5 pl-3 pr-1 text-sm"
                       >
                         <span>{m.full_name}</span>
                         {canManage && (
@@ -192,9 +193,9 @@ export function TeamsCard({ canManage }: Props) {
                             type="button"
                             onClick={() => unassign(team, m.user_id)}
                             aria-label={t("removeMember")}
-                            className="text-muted-foreground hover:text-destructive"
+                            className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:text-destructive"
                           >
-                            <X className="h-3 w-3" />
+                            <X className="h-4 w-4" />
                           </button>
                         )}
                       </li>

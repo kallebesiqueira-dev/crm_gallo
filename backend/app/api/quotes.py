@@ -17,11 +17,12 @@ the client).
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.api._documents import PDF_RESPONSES, pdf_response, queue_pdf
 from app.audit import record_audit
 from app.database import get_db
 from app.deps import ensure_can_mutate, get_current_org_id, get_current_user
@@ -29,6 +30,8 @@ from app.events import EventType, record_event
 from app.logging_setup import get_logger
 from app.models import Organization, Quote, QuoteLineItem, QuoteStatus, User
 from app.pagination import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, CursorPage, paginate
+from app.pdf.context import quote_context
+from app.rate_limit import limiter, user_or_ip_key
 from app.schemas import QuoteCreate, QuoteOut, QuoteUpdate
 from app.services.quotes import next_quote_number, recompute_totals
 
@@ -223,23 +226,29 @@ async def generate_quote_pdf_endpoint(
     The worker renders the document and attaches it to the quote, so it
     surfaces in `GET /api/attachments?entity_type=quote&...` and downloads
     via the existing presigned-URL endpoint. Idempotent within a 5-minute
-    window — a double-click returns `{queued: false}`.
+    window — a double-click returns `{queued: false}`. On a server without
+    a worker the answer carries `download_url`, the GET below.
     """
     quote = await _get_quote_or_404(db, quote_id, org_id)
     ensure_can_mutate(user, quote.owner_id)
 
-    from app.worker.queue import enqueue
+    return await queue_pdf("quote", quote.id, org_id)
 
-    job = await enqueue(
-        "generate_quote_pdf",
-        str(quote.id),
-        str(org_id),
-        dedupe_key=f"quote_pdf:{quote.id}",
-        dedupe_ttl_seconds=300,
-    )
-    if job is None:
-        return {"queued": False, "dedupe": True}
-    return {"queued": True, "job_id": job.job_id}
+
+@router.get("/{quote_id}/pdf", response_class=Response, responses=PDF_RESPONSES)
+@limiter.limit("30/minute", key_func=user_or_ip_key)
+async def download_quote_pdf(
+    request: Request,
+    quote_id: uuid.UUID,
+    locale: str | None = Query(default=None, max_length=5, description="defaults to the user's"),
+    user: User = Depends(get_current_user),
+    org_id: uuid.UUID = Depends(get_current_org_id),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Draw the quote as a PDF and return the file. Stores nothing and needs
+    no worker, so it answers on every deployment."""
+    quote = await _get_quote_or_404(db, quote_id, org_id)
+    return await pdf_response("quote", await quote_context(db, quote), locale or user.locale)
 
 
 # ---------- State machine transitions ----------

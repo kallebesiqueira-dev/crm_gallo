@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ShieldCheck } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -83,7 +84,7 @@ export function GdprCard({ canManage }: { canManage: boolean }) {
               <p className="text-xs text-muted-foreground">{t("retentionHint")}</p>
             </div>
             {msg && <p className="text-sm text-emerald-600">{msg}</p>}
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <Notice>{error}</Notice>}
             <Button type="submit" disabled={busy}>
               {t("save")}
             </Button>

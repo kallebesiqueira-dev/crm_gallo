@@ -23,8 +23,8 @@ import sys
 import urllib.error
 import urllib.request
 
-DEFAULT_API = "https://api.gallo-crm.com"
-DEFAULT_APP = "https://app.gallo-crm.com"
+DEFAULT_API = "https://gallo-crm.vercel.app"
+DEFAULT_APP = "https://gallo-crm.vercel.app"
 TIMEOUT = 15
 
 _failures: list[str] = []

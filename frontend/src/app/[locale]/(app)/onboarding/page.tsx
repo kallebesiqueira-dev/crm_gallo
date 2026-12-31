@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/toast-provider";
-import { api, type OnboardingTemplate } from "@/lib/api";
+import { api, ApiError, type OnboardingTemplate } from "@/lib/api";
 
 export default function OnboardingPage() {
   const t = useTranslations("onboarding");
@@ -35,11 +35,11 @@ export default function OnboardingPage() {
       setApplied((prev) => new Set(prev).add(slug));
       toast(tw("applied"), "success");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "";
-      if (msg.includes("409") || msg.includes("already")) {
-        toast(tw("alreadyApplied"), "error");
+      if (e instanceof ApiError && e.status === 409) {
+        setApplied((prev) => new Set(prev).add(slug));
+        toast(tw("alreadyApplied"));
       } else {
-        toast(msg || "Failed", "error");
+        toast((e as Error).message, "error");
       }
     } finally {
       setApplying(null);
@@ -55,33 +55,30 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{tw("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{tw("title")}</h1>
         <p className="mt-1 text-muted-foreground">{tw("subtitle")}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {templates.map((tpl) => {
           const isApplied = applied.has(tpl.slug);
           const isBusy = applying === tpl.slug;
           return (
-            <Card
-              key={tpl.slug}
-              className={`transition-colors ${isApplied ? "border-green-500/60 bg-green-50/40 dark:bg-green-950/20" : ""}`}
-            >
+            <Card key={tpl.slug} className="flex flex-col">
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-base">
+                  <CardTitle>
                     {tw(`sectors.${tpl.slug}` as Parameters<typeof tw>[0]) ?? tpl.name}
                   </CardTitle>
-                  {isApplied && <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />}
+                  {isApplied && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {tpl.stages.length} {tw("stages")}
                 </p>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="flex flex-1 flex-col justify-between gap-5">
                 <div className="flex flex-wrap gap-1.5">
                   {tpl.stages.map((s) => (
                     <Badge
@@ -89,7 +86,7 @@ export default function OnboardingPage() {
                       variant={s.is_won ? "default" : s.is_lost ? "danger" : "secondary"}
                       className="text-xs"
                     >
-                      {s.name}
+                      {tw.has(`stageNames.${s.slug}`) ? tw(`stageNames.${s.slug}`) : s.name}
                     </Badge>
                   ))}
                 </div>
@@ -103,7 +100,7 @@ export default function OnboardingPage() {
                   {isBusy ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : isApplied ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   ) : (
                     <ChevronRight className="h-4 w-4" />
                   )}

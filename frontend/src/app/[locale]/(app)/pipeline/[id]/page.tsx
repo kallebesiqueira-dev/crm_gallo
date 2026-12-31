@@ -4,12 +4,14 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarClock, Pencil, Trash2 } from "lucide-react";
+import { CalendarClock, Download, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { dayDate, money } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 import { useConfirm } from "@/components/confirm-dialog";
 import { ActivityTimeline } from "@/components/activity-timeline";
@@ -17,7 +19,7 @@ import { AttachmentsPanel } from "@/components/attachments-panel";
 import { NotesPanel } from "@/components/notes-panel";
 import { PageSpinner } from "@/components/page-spinner";
 import { useToast } from "@/components/toast-provider";
-import { type DealStage, type NextActionType } from "@/lib/api";
+import { api, type DealStage, type NextActionType } from "@/lib/api";
 import { useDeal, useDeleteDeal, useSetNextAction, useUpdateDeal } from "@/lib/use-deals";
 import { ActionIcon } from "@/lib/action-icons";
 
@@ -45,10 +47,6 @@ const NEXT_ACTION_TYPES = [
 ] as const;
 
 
-function formatMoney(value: number, currency: string) {
-  const sym = CURRENCY_SYMBOL[currency] ?? currency + " ";
-  return `${sym}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 export default function DealDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -71,6 +69,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
   // Next-action form state, seeded from the deal once it loads.
   const [naType, setNaType] = useState<NextActionType | "">("");
   const [naAt, setNaAt] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!deal) return;
@@ -102,10 +101,22 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
     }
   }
 
+  async function downloadPdf() {
+    if (!deal) return;
+    setSaving(true);
+    try {
+      await api.downloadPdf(`/api/deals/${deal.id}/pdf`, `${deal.title}.pdf`, locale);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function handleDelete() {
     if (!deal) return;
     const ok = await confirm({
-      title: tCommon("confirmDelete"),
+      title: tCommon("confirmTrash"),
       tone: "danger",
       confirmLabel: tCommon("delete"),
     });
@@ -119,7 +130,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
   }
 
   if (dealQuery.isError && !deal) {
-    return <p className="text-sm text-destructive">{(dealQuery.error as Error).message}</p>;
+    return <Notice>{(dealQuery.error as Error).message}</Notice>;
   }
   if (!deal) return <PageSpinner />;
 
@@ -140,12 +151,12 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
               <div className="min-w-0">
                 <CardTitle className="break-words text-2xl">{deal.title}</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {formatMoney(deal.value, deal.currency)}
+                  {money(deal.value, deal.currency, locale)}
                   {" · "}
                   {deal.probability}%
                 </p>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                 <Badge>{tStages(deal.stage)}</Badge>
                 <Button asChild size="sm">
                   <Link href={`/${locale}/pipeline/${deal.id}/edit`}>
@@ -153,7 +164,11 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
                     {tCommon("edit")}
                   </Link>
                 </Button>
-                <Button type="button" variant="destructive" size="sm" onClick={handleDelete}>
+                <Button type="button" variant="outline" size="sm" onClick={downloadPdf} disabled={saving}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                  PDF
+                </Button>
+                <Button type="button" variant="danger" size="sm" onClick={handleDelete}>
                   <Trash2 className="h-4 w-4" />
                   {tCommon("delete")}
                 </Button>
@@ -161,28 +176,28 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label={t("value")} value={formatMoney(deal.value, deal.currency)} />
+            <Field label={t("value")} value={money(deal.value, deal.currency, locale)} />
             <Field label={t("probability")} value={`${deal.probability}%`} />
             <Field
               label={t("expectedClose")}
               value={
                 deal.expected_close_date
-                  ? new Date(deal.expected_close_date).toLocaleDateString(locale)
+                  ? dayDate(deal.expected_close_date).toLocaleDateString(locale)
                   : null
               }
             />
             <Field label={t("created")} value={new Date(deal.created_at).toLocaleDateString(locale)} />
             {deal.next_action_type && (
               <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {t("nextAction")}
                 </div>
                 <div
                   className={
                     isOverdue
-                      ? "mt-1 text-sm font-medium text-red-600"
+                      ? "mt-1 text-sm font-medium text-destructive"
                       : isToday
-                      ? "mt-1 text-sm font-medium text-amber-600"
+                      ? "mt-1 text-sm font-medium text-amber-800 dark:text-amber-300"
                       : "mt-1 text-sm"
                   }
                 >
@@ -206,7 +221,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
             )}
             {deal.notes && (
               <div className="sm:col-span-2">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {tNotes("title")}
                 </div>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm">{deal.notes}</p>
@@ -218,7 +233,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
         {/* Stage selector */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("stage")}</CardTitle>
+            <CardTitle>{t("stage")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
@@ -248,7 +263,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
           <CardHeader>
             <div className="flex items-center gap-2">
               <CalendarClock className="h-4 w-4 text-primary" />
-              <CardTitle className="text-base">{t("nextAction")}</CardTitle>
+              <CardTitle>{t("nextAction")}</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
@@ -295,7 +310,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
 function Field({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 break-words text-sm">{value || "—"}</div>
     </div>
   );

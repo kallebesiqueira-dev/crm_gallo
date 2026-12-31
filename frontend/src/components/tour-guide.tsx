@@ -32,7 +32,8 @@ const STEPS: Step[] = [
   { titleKey: "doneTitle", bodyKey: "doneBody" },
 ];
 
-export function TourGuide() {
+/** `autoStart` is off in the demo: whoever presents it does the talking. */
+export function TourGuide({ autoStart }: { autoStart: boolean }) {
   const t = useTranslations("tour");
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
@@ -43,14 +44,14 @@ export function TourGuide() {
 
   // Auto-start once, shortly after mount so the dashboard has painted.
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!autoStart || typeof window === "undefined") return;
     // Never auto-start under browser automation (Playwright/e2e): the overlay
     // would intercept the test's clicks. Manual replay still works.
     if (navigator.webdriver) return;
     if (localStorage.getItem(DONE_KEY)) return;
     const id = window.setTimeout(() => setActive(true), 1000);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [autoStart]);
 
   // Replay from the Help menu.
   useEffect(() => {
@@ -100,7 +101,6 @@ export function TourGuide() {
       window.removeEventListener("scroll", measure, true);
       window.removeEventListener("keydown", onKey);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, measure]);
 
   function close() {
@@ -152,7 +152,7 @@ export function TourGuide() {
           ring is purely visual (pointer-events-none). */}
       {rect ? (
         <div
-          className="pointer-events-none absolute rounded-xl ring-2 ring-primary transition-all duration-300"
+          className="pointer-events-none absolute rounded-[2rem] ring-2 ring-primary transition-all duration-300"
           style={{
             top: rect.top - PAD,
             left: rect.left - PAD,
@@ -167,14 +167,14 @@ export function TourGuide() {
 
       {/* Tooltip card */}
       <div
-        className="absolute rounded-xl border bg-popover p-4 text-popover-foreground shadow-2xl"
+        className="absolute rounded-[1.75rem] bg-popover p-6 text-popover-foreground shadow-2xl"
         style={tip}
       >
         <button
           type="button"
           onClick={close}
           aria-label={t("skip")}
-          className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition hover:bg-accent hover:text-foreground"
+          className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -184,13 +184,13 @@ export function TourGuide() {
             {t("progress", { step: idx + 1, total: STEPS.length })}
           </span>
         </div>
-        <h3 className="pr-6 text-base font-semibold">{t(step.titleKey)}</h3>
+        <h3 className="pr-6 font-display text-xl font-semibold tracking-tight">{t(step.titleKey)}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{t(step.bodyKey)}</p>
         <div className="mt-4 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={close}
-            className="text-xs font-medium text-muted-foreground transition hover:text-foreground"
+            className="h-10 text-sm font-medium text-muted-foreground transition hover:text-foreground"
           >
             {t("skip")}
           </button>

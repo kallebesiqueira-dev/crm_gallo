@@ -19,6 +19,7 @@ import { api } from "@/lib/api";
  * shouldn't reveal anything the API doesn't.
  */
 export default function ForgotPasswordPage() {
+  const tSign = useTranslations("signatures");
   const t = useTranslations("auth");
   const tMarketing = useTranslations("marketing");
   const locale = useLocale();
@@ -99,7 +100,7 @@ export default function ForgotPasswordPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
+                placeholder={tSign("signerEmailPlaceholder")}
               />
             </div>
             <Button type="submit" className="w-full" disabled={busy} size="lg">

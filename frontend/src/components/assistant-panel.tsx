@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUp, Sparkles, X } from "lucide-react";
+import { ArrowUp, X } from "lucide-react";
+import { AiText, ThinkingEggs } from "@/components/ai-text";
+import { Rooster } from "@/components/rooster/rooster";
 import { cn } from "@/lib/utils";
-import { getToken, readCookie } from "@/lib/auth";
-import { API_URL } from "@/lib/api-base";
+import { authedFetch } from "@/lib/api";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 interface Msg {
   role: "user" | "assistant";
@@ -43,6 +45,7 @@ export function AssistantPanel({
 }) {
   const tNav = useTranslations("nav");
   const t = useTranslations("assistant");
+  const tChat = useTranslations("chatbot");
   const locale = useLocale();
   const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -50,10 +53,11 @@ export function AssistantPanel({
   const [busy, setBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => setMounted(true), []);
 
-  // Esc closes + background scroll lock while open; focus the composer.
+  // Esc closes + background scroll lock while open.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -61,12 +65,13 @@ export function AssistantPanel({
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    setTimeout(() => inputRef.current?.focus(), 50);
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
   }, [open, onClose]);
+
+  useFocusTrap(panelRef, open && mounted, { initialFocus: inputRef });
 
   // Auto-grow the composer up to a few lines.
   useEffect(() => {
@@ -91,43 +96,40 @@ export function AssistantPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialPrompt]);
 
-  async function sendText(text: string) {
-    const token = getToken();
-    const content = text.trim();
-    if (!token || !content || busy) return;
+  // The last bubble becomes a sentence people can read, never a raw error.
+  function fail() {
+    setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: tChat("error") }]);
+  }
 
-    const history = messages.map((m) => ({ role: m.role, content: m.content }));
+  async function sendText(text: string) {
+    const content = text.trim();
+    if (!content || busy) return;
+
+    // The API reads the last turns only, and none of them longer than this.
+    const history = messages
+      .filter((m) => m.content.trim())
+      .slice(-12)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
     setMessages((prev) => [...prev, { role: "user", content }, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
 
     try {
-      // Auth is the httpOnly cookie (+ double-submit CSRF), same as lib/api.ts —
-      // NOT a Bearer token (getToken() is a sentinel since the cookie migration).
-      const csrf = readCookie("csrf_token");
-      const res = await fetch(`${API_URL}/api/assistant/chat/stream`, {
+      const res = await authedFetch("/api/assistant/chat/stream", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-        },
-        credentials: "include",
-        body: JSON.stringify({ message: content, locale, history }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: content.slice(0, 4000), locale, history }),
       });
 
       if (!res.ok || !res.body) {
-        const errText = await res.text().catch(() => "Network error");
-        setMessages((prev) => {
-          const updated = [...prev];
-          updated[updated.length - 1] = { role: "assistant", content: `⚠️ ${errText}` };
-          return updated;
-        });
+        fail();
         return;
       }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let answered = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -142,6 +144,7 @@ export function AssistantPanel({
           try {
             const parsed = JSON.parse(raw) as { token?: string; error?: string };
             if (parsed.token) {
+              answered = true;
               setMessages((prev) => {
                 const updated = [...prev];
                 updated[updated.length - 1] = {
@@ -153,26 +156,17 @@ export function AssistantPanel({
               bottomRef.current?.scrollIntoView({ behavior: "smooth" });
             }
             if (parsed.error) {
-              setMessages((prev) => {
-                const updated = [...prev];
-                updated[updated.length - 1] = { role: "assistant", content: `⚠️ ${parsed.error}` };
-                return updated;
-              });
+              answered = true;
+              fail();
             }
           } catch {
             // ignore malformed SSE line
           }
         }
       }
-    } catch (e) {
-      setMessages((prev) => {
-        const updated = [...prev];
-        updated[updated.length - 1] = {
-          role: "assistant",
-          content: e instanceof Error ? e.message : "Error",
-        };
-        return updated;
-      });
+      if (!answered) fail();
+    } catch {
+      fail();
     } finally {
       setBusy(false);
     }
@@ -202,6 +196,7 @@ export function AssistantPanel({
         aria-hidden="true"
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={tNav("assistant")}
@@ -209,37 +204,33 @@ export function AssistantPanel({
           "fixed z-[95] flex flex-col border bg-card text-card-foreground shadow-2xl",
           "animate-in slide-in-from-bottom duration-200",
           // mobile: bottom-sheet
-          "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-2xl",
+          "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[2rem]",
           // desktop: floating panel anchored bottom-right
-          "sm:inset-x-auto sm:bottom-6 sm:right-6 sm:left-auto sm:w-[26rem] sm:max-h-[calc(100dvh_-_3rem)] sm:rounded-2xl",
+          "sm:inset-x-auto sm:bottom-6 sm:right-6 sm:left-auto sm:w-[26rem] sm:max-h-[calc(100dvh_-_3rem)] sm:rounded-[2rem]",
         )}
       >
-        {/* drag handle (mobile only) */}
-        <div className="flex justify-center pt-2 sm:hidden">
-          <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
-        </div>
-
-        <div className="flex items-center justify-between px-4 py-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
-            <Sparkles className="h-4 w-4" />
-          </span>
+        <header className="relative shrink-0 rounded-t-[1.9rem] bg-[radial-gradient(85%_170%_at_82%_115%,#ffcc6b_0%,#ff993d_24%,#ff5b3a_46%,#6a3df0_82%)] py-5 pl-5 pr-40 text-cream sm:rounded-t-[1.9rem]">
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-ink/25 outline-none transition-colors hover:bg-ink/45 focus-visible:ring-2 focus-visible:ring-cream"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden />
           </button>
-        </div>
+          <p className="font-display text-xl font-bold leading-tight tracking-tight">{t("hero")}</p>
+          <span className="absolute bottom-0 right-1 h-40 w-40 overflow-hidden">
+            <Rooster
+              mood={busy ? (messages.at(-1)?.content ? "talk" : "think") : "idle"}
+              className="absolute bottom-0 left-1/2 w-[10.7rem] -translate-x-1/2"
+            />
+          </span>
+        </header>
 
         <div className="flex-1 overflow-y-auto px-4">
           {!hasConvo ? (
             <div className="flex flex-col gap-2 py-6">
-              <h2 className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-white dark:to-violet-200">
-                {t("hero")}
-              </h2>
-              <p className="text-sm text-muted-foreground">{t("empty")}</p>
+              <p className="leading-relaxed text-muted-foreground">{t("empty")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {CHIPS.map((c) => (
                   <button
@@ -247,7 +238,7 @@ export function AssistantPanel({
                     type="button"
                     onClick={() => void sendText(t(c.promptKey))}
                     disabled={busy}
-                    className="rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground/80 transition hover:border-primary/40 hover:text-foreground disabled:opacity-50"
+                    className="min-h-10 rounded-full bg-muted px-4 text-sm font-medium outline-none transition-colors hover:bg-sun hover:text-ink focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                   >
                     {t(c.labelKey)}
                   </button>
@@ -255,18 +246,20 @@ export function AssistantPanel({
               </div>
             </div>
           ) : (
-            <div className="space-y-3 py-3">
+            <div role="log" aria-live="polite" aria-busy={busy} className="space-y-3 py-3">
               {messages.map((m, i) => (
                 <div
                   key={i}
                   className={cn(
-                    "max-w-[85%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm",
-                    m.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted",
+                    "gallo-pop w-fit max-w-[88%] px-4 py-3 text-base leading-snug [overflow-wrap:anywhere]",
+                    m.role === "user"
+                      ? "ml-auto whitespace-pre-wrap rounded-[1.25rem_1.25rem_0.4rem_1.25rem] bg-ink text-cream dark:bg-cream dark:text-ink"
+                      : "rounded-[0.4rem_1.25rem_1.25rem_1.25rem] bg-muted",
                   )}
                 >
-                  {m.content}
+                  {m.role === "assistant" ? <AiText>{m.content}</AiText> : m.content}
                   {busy && i === messages.length - 1 && m.role === "assistant" && !m.content && (
-                    <span className="inline-block h-4 w-1 animate-pulse bg-current opacity-70" />
+                    <ThinkingEggs label={tChat("sending")} />
                   )}
                 </div>
               ))}
@@ -279,7 +272,7 @@ export function AssistantPanel({
           onSubmit={onSubmit}
           className="px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
         >
-          <div className="flex items-end gap-2 rounded-2xl border border-input bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring">
+          <div className="flex items-end gap-2 rounded-[1.75rem] bg-muted p-1.5 pl-5 focus-within:ring-2 focus-within:ring-ring">
             <textarea
               ref={inputRef}
               value={input}
@@ -288,18 +281,18 @@ export function AssistantPanel({
               rows={1}
               placeholder={t("placeholder")}
               disabled={busy}
-              className="max-h-32 flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50"
+              className="max-h-32 flex-1 resize-none bg-transparent py-2.5 text-base outline-none placeholder:text-muted-foreground disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
               aria-label={t("placeholder")}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:opacity-40"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral text-ink outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
-              <ArrowUp className="h-4 w-4" />
+              <ArrowUp className="h-5 w-5" aria-hidden />
             </button>
           </div>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">{t("disclaimer")}</p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">{t("disclaimer")}</p>
         </form>
       </aside>
     </>,

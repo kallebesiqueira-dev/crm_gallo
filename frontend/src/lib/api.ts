@@ -1,11 +1,13 @@
 import { clearToken, readCookie } from "./auth";
 import { API_URL } from "./api-base";
+import { errorText } from "./error-text";
 
 export { API_URL };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
+  /** `detail` is the server's own words; `message` is what a person reads. */
+  constructor(public status: number, public detail: unknown) {
+    super(errorText(status, detail));
     this.name = "ApiError";
   }
 }
@@ -1179,6 +1181,26 @@ async function attemptRefresh(): Promise<boolean> {
   }
 }
 
+/**
+ * For streams, files and form data. Sends the cookies and the CSRF token, and
+ * renews an expired session once, like `request`.
+ */
+export async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const send = () => {
+    const csrf = readCookie("csrf_token");
+    return fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: { ...init.headers, ...(csrf ? { "X-CSRF-Token": csrf } : {}) },
+      credentials: "include",
+      cache: "no-store",
+    }).catch(() => {
+      throw new ApiError(0, null);
+    });
+  };
+  const res = await send();
+  return res.status === 401 && (await attemptRefresh()) ? send() : res;
+}
+
 async function request<T>(
   path: string,
   init: RequestInit & { token?: string | null } = {},
@@ -1215,6 +1237,8 @@ async function request<T>(
     // (frontend on :3030 → backend on :8001 IS cross-origin in dev).
     credentials: "include",
     cache: "no-store",
+  }).catch(() => {
+    throw new ApiError(0, null); // offline, or the server is out of reach
   });
   if (res.status === 401) {
     // Try to recover by minting a new access token via /refresh —
@@ -1229,10 +1253,10 @@ async function request<T>(
     throw new ApiError(401, "Session expired");
   }
   if (!res.ok) {
-    let detail = res.statusText;
+    let detail: unknown = res.statusText;
     try {
       const body = await res.json();
-      detail = body?.detail || JSON.stringify(body);
+      detail = body?.detail ?? body;
     } catch {
       try {
         detail = await res.text();
@@ -1258,6 +1282,13 @@ export interface Page<T> {
   items: T[];
   next_cursor: string | null;
   has_more: boolean;
+}
+
+interface QueuedPdf {
+  queued: boolean;
+  job_id?: string;
+  dedupe?: boolean;
+  download_url?: string;
 }
 
 export const api = {
@@ -1288,6 +1319,17 @@ export const api = {
       }
       throw new ApiError(res.status, detail);
     }
+    return res.json();
+  },
+  /** Creates a private sample workspace and signs the visitor in to it. */
+  async openDemo(locale: string): Promise<AuthResponse> {
+    const res = await fetch(`${API_URL}/api/auth/demo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale }),
+      credentials: "include",
+    });
+    if (!res.ok) throw new ApiError(res.status, "demo_failed");
     return res.json();
   },
   register: (payload: {
@@ -1484,13 +1526,7 @@ export const api = {
     fd.append("page_url", data.page_url);
     fd.append("user_agent", data.user_agent);
     if (data.screenshot) fd.append("screenshot", data.screenshot);
-    const csrf = readCookie("csrf_token");
-    const res = await fetch(`${API_URL}/api/support`, {
-      method: "POST",
-      credentials: "include",
-      headers: csrf ? { "X-CSRF-Token": csrf } : {},
-      body: fd,
-    });
+    const res = await authedFetch(`/api/support`, { method: "POST", body: fd });
     if (!res.ok) {
       let msg = "Failed to send report";
       try {
@@ -1515,16 +1551,7 @@ export const api = {
   ): Promise<{ url: string | null }> => {
     const fd = new FormData();
     fd.append("file", file);
-    const csrf = readCookie("csrf_token");
-    const res = await fetch(
-      `${API_URL}/api/avatars/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}`,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: csrf ? { "X-CSRF-Token": csrf } : {},
-        body: fd,
-      },
-    );
+    const res = await authedFetch(`/api/avatars/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}`, { method: "POST", body: fd });
     if (!res.ok) throw new ApiError(res.status, "Avatar upload failed");
     return res.json();
   },
@@ -1551,13 +1578,7 @@ export const api = {
     form.append("entity_type", entity_type);
     form.append("entity_id", entity_id);
     form.append("file", file);
-    const csrf = readCookie("csrf_token");
-    const res = await fetch(`${API_URL}/api/attachments`, {
-      method: "POST",
-      body: form,
-      headers: csrf ? { "X-CSRF-Token": csrf } : undefined,
-      credentials: "include",
-    });
+    const res = await authedFetch(`/api/attachments`, { method: "POST", body: form });
     if (!res.ok) {
       let detail = res.statusText;
       try {
@@ -1608,13 +1629,7 @@ export const api = {
     form.append("entity_type", entity_type);
     form.append("mode", mode);
     form.append("file", file);
-    const csrf = readCookie("csrf_token");
-    const res = await fetch(`${API_URL}/api/imports`, {
-      method: "POST",
-      body: form,
-      headers: csrf ? { "X-CSRF-Token": csrf } : undefined,
-      credentials: "include",
-    });
+    const res = await authedFetch(`/api/imports`, { method: "POST", body: form });
     if (!res.ok) {
       let detail = res.statusText;
       try {
@@ -1826,12 +1841,24 @@ export const api = {
 
   // Exports — streamed CSV download (cookie auth, so a direct fetch + blob)
   exportEntity: async (entityType: string): Promise<Blob> => {
-    const res = await fetch(`${API_URL}/api/exports/${entityType}?format=csv`, {
-      credentials: "include",
-      cache: "no-store",
-    });
+    const res = await authedFetch(`/api/exports/${entityType}?format=csv`);
     if (!res.ok) throw new ApiError(res.status, "Export failed");
     return res.blob();
+  },
+
+  // Saves the PDF behind a `download_url`, written in the page's language.
+  downloadPdf: async (path: string, filename: string, locale: string): Promise<void> => {
+    const res = await authedFetch(`${path}?locale=${encodeURIComponent(locale)}`);
+    if (!res.ok) throw new ApiError(res.status, res.statusText);
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    // Safari still reads the blob after the click.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   },
 
   // Custom field definitions (per-org schema extension)
@@ -2087,8 +2114,9 @@ export const api = {
     request<Quote>(`/api/quotes/${id}/resend`, { method: "POST", token }),
   // Enqueues a PDF render (202). The worker attaches it to the quote,
   // surfacing via listAttachments("quote", id). Returns {queued} flag.
+  // A server without a worker answers with `download_url`: see downloadPdf.
   generateQuotePdf: (token: string, id: string) =>
-    request<{ queued: boolean; job_id?: string; dedupe?: boolean }>(
+    request<QueuedPdf>(
       `/api/quotes/${id}/pdf`,
       { method: "POST", token },
     ),
@@ -2152,7 +2180,7 @@ export const api = {
   // Enqueues a PDF render (202). The worker attaches it to the contract,
   // surfacing via listAttachments("contract", id). Returns {queued} flag.
   generateContractPdf: (token: string, id: string) =>
-    request<{ queued: boolean; job_id?: string; dedupe?: boolean }>(
+    request<QueuedPdf>(
       `/api/contracts/${id}/pdf`,
       { method: "POST", token },
     ),

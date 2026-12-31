@@ -1,4 +1,4 @@
-import { Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,10 +9,19 @@ import { SentryBoot } from "@/sentry/sentry-boot";
 import { ToastProvider } from "@/components/toast-provider";
 import { locales, type Locale } from "@/i18n/config";
 
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
+// Served from the repository, so a build never waits on Google Fonts.
+const instrument = localFont({
+  src: "../../fonts/instrument-sans.woff2",
+  weight: "400 700",
   display: "swap",
   variable: "--font-instrument",
+});
+
+const display = localFont({
+  src: "../../fonts/funnel-display.woff2",
+  weight: "300 800",
+  display: "swap",
+  variable: "--font-display",
 });
 
 export function generateStaticParams() {
@@ -32,7 +41,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={instrument.variable} suppressHydrationWarning>
+    <html lang={locale} className={`${instrument.variable} ${display.variable}`} suppressHydrationWarning>
       <body>
         <SentryBoot />
         <NextIntlClientProvider locale={locale} messages={messages}>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ import { useOrgMembers } from "@/lib/use-teams";
 
 export default function NewLeadPage() {
   const t = useTranslations("leads");
+  const tRoles = useTranslations("roles");
   const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -75,7 +77,7 @@ export default function NewLeadPage() {
   return (
     <Card className="mx-auto max-w-3xl">
       <CardHeader>
-        <CardTitle>{t("new")}</CardTitle>
+        <CardTitle className="text-2xl sm:text-3xl">{t("new")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -175,7 +177,7 @@ export default function NewLeadPage() {
                 <option value="">— {t("unassigned")} —</option>
                 {members.map((m) => (
                   <option key={String(m.user_id)} value={String(m.user_id)}>
-                    {m.full_name} ({m.role})
+                    {m.full_name} ({tRoles(m.role)})
                   </option>
                 ))}
               </Select>
@@ -195,7 +197,7 @@ export default function NewLeadPage() {
             value={customFields}
             onChange={setCustomFields}
           />
-          {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          {error && <Notice className="sm:col-span-2">{error}</Notice>}
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>
               {t("save")}

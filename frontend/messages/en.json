@@ -9,7 +9,12 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Collapse",
     "expandSidebar": "Expand sidebar",
-    "tagline": "AI-powered CRM for modern businesses"
+    "tagline": "AI-powered CRM for modern businesses",
+    "switchOrg": "Switch organization",
+    "newOrg": "New organization",
+    "orgName": "Organization name",
+    "create": "Create",
+    "help": "Help"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -48,7 +53,13 @@
     },
     "hoje": "Today",
     "exports": "Exports",
-    "teams": "Teams"
+    "teams": "Teams",
+    "plan": "{plan} plan",
+    "managePlan": "Manage plan",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "help": "Help",
+    "site": "Go to the website"
   },
   "hoje": {
     "title": "Today",
@@ -211,12 +222,10 @@
     "loginNotVerified": "Please confirm your email before signing in. Check your inbox for the confirmation link."
   },
   "dashboard": {
-    "welcome": "Welcome to your CRM dashboard. Here you can manage leads, customers, deals, and AI insights.",
     "totalLeads": "Total leads",
     "totalCustomers": "Total customers",
     "totalDeals": "Total deals",
     "pipelineValue": "Pipeline value",
-    "openTasks": "Open tasks",
     "conversionRate": "Conversion rate",
     "leadsByStage": "Leads by stage",
     "leadsCreated": "Leads created",
@@ -245,7 +254,21 @@
     "outstanding": "Outstanding",
     "accepted": "Accepted",
     "rejected": "Rejected",
-    "customizeHint": "Visible sections"
+    "customizeHint": "Visible sections",
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}",
+    "nextUp": "Your next step",
+    "late": "Overdue",
+    "today": "Today",
+    "allClear": "All clear. Go for a stroll.",
+    "openDeal": "Open deal",
+    "seeDay": "See the day",
+    "wonMonth": "Won this month",
+    "vsLast": "{value} against last month",
+    "nest": "The nest",
+    "nestHint": "The bigger the egg, the more money in the stage.",
+    "done": "Mark as done"
   },
   "leads": {
     "firstName": "First name",
@@ -292,7 +315,9 @@
       "negotiation": "Negotiation",
       "won": "Won",
       "lost": "Lost"
-    }
+    },
+    "edit": "Edit lead",
+    "scored": "Lead scored"
   },
   "customers": {
     "title": "Customers",
@@ -307,7 +332,9 @@
     "summarize": "Summarize",
     "noSummary": "No summary yet. Click Summarize to generate one.",
     "deals": "Deals",
-    "noDeals": "No deals linked to this customer."
+    "noDeals": "No deals linked to this customer.",
+    "edit": "Edit customer",
+    "summaryReady": "Summary ready"
   },
   "imports": {
     "title": "Imports",
@@ -372,7 +399,9 @@
       "contract": "Contract",
       "chase": "Chase response",
       "other": "Other"
-    }
+    },
+    "edit": "Edit deal",
+    "dropHere": "Drop a deal here"
   },
   "tasks": {
     "title": "Tasks",
@@ -387,7 +416,14 @@
       "low": "Low",
       "medium": "Medium",
       "high": "High"
-    }
+    },
+    "statuses": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "changeStatus": "Change status",
+    "priority": "Priority"
   },
   "trash": {
     "title": "Trash",
@@ -575,7 +611,9 @@
     "revokeOthers": "Sign out {count} other devices",
     "revokingOthers": "Signing out…",
     "confirmRevokeOthers": "Sign out all other devices? They will need to log in again.",
-    "revokedOthers": "Signed out {count} other devices."
+    "revokedOthers": "Signed out {count} other devices.",
+    "device": "{browser} on {os}",
+    "unknown": "Unknown device"
   },
   "mfa": {
     "title": "Two-factor authentication",
@@ -628,7 +666,7 @@
   },
   "notes": {
     "title": "Notes",
-    "placeholder": "Write a note (markdown ok)…",
+    "placeholder": "Write a note…",
     "post": "Post",
     "empty": "No notes yet.",
     "unknownAuthor": "Unknown",
@@ -683,7 +721,7 @@
   "audit": {
     "title": "Audit log",
     "subtitle": "Immutable record of organization actions",
-    "filterAction": "Action contains",
+    "filterAction": "Action",
     "filterEntity": "Entity type",
     "filterSince": "From",
     "filterUntil": "Until",
@@ -698,7 +736,42 @@
     "colMetadata": "Metadata",
     "showingRange": "Showing {from}–{to}",
     "prev": "Prev",
-    "next": "Next"
+    "next": "Next",
+    "verbs": {
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Deleted",
+      "restore": "Restored",
+      "convert": "Converted",
+      "score": "AI score",
+      "send": "Sent",
+      "accept": "Accepted",
+      "decline": "Declined",
+      "sign": "Signed",
+      "move": "Moved",
+      "pdf": "PDF created",
+      "login": "Sign-in",
+      "export": "Export",
+      "other": "Activity"
+    },
+    "all": "All",
+    "entities": {
+      "lead": "Lead",
+      "customer": "Customer",
+      "company": "Company",
+      "deal": "Deal",
+      "task": "Task",
+      "quote": "Quote",
+      "contract": "Contract",
+      "product": "Product",
+      "note": "Note",
+      "user": "User",
+      "team": "Team",
+      "pipeline": "Pipeline",
+      "automation": "Automation",
+      "web_form": "Form",
+      "other": "Workspace"
+    }
   },
   "reports": {
     "title": "Reports",
@@ -720,7 +793,9 @@
   },
   "calendar": {
     "today": "Today",
-    "noTasksOnDay": "No tasks on this day."
+    "noTasksOnDay": "No tasks on this day.",
+    "previous": "Previous month",
+    "next": "Next month"
   },
   "quotes": {
     "title": "Quotes",
@@ -824,7 +899,7 @@
   "signatures": {
     "panelTitle": "E-signature",
     "request": "Request signature",
-    "requestOnlyWhenSent": "Send the quote first to request a signature.",
+    "requestOnlyWhenSent": "Send the document first, then ask for a signature.",
     "signerName": "Signer name",
     "signerNamePlaceholder": "Jane Doe",
     "signerEmail": "Signer email",
@@ -892,286 +967,37 @@
     "exportCsv": "Export CSV",
     "versionConflict": "This record was changed since you opened it. Reload to see the latest.",
     "selectAll": "Select all",
-    "select": "Select"
+    "select": "Select",
+    "close": "Close",
+    "confirmTrash": "Move this to the trash? You can restore it later.",
+    "chooseFile": "Choose file",
+    "displayCurrency": "Display currency",
+    "changePhoto": "Change photo"
   },
   "marketing": {
-    "scroll": {
-      "eyebrow": "The path",
-      "title": "From first hello to signed deal",
-      "steps": {
-        "capture": {"title": "Capture", "body": "Leads land from forms, imports, or the inbox — already scored, with a next step."},
-        "work": {"title": "Work the board", "body": "Overdue, due today, and stalled deals sit in one place so nothing waits in a spreadsheet."},
-        "propose": {"title": "Propose", "body": "Quotes and contracts stay on the deal, in the currency your customer actually pays."},
-        "close": {"title": "Close", "body": "Sign in the product. Tomorrow's list is who to call, not another dashboard to interpret."}
-      }
-    },
-    "benefitFreeTier": "Free forever for up to 2 users",
-    "benefitNoCard": "No credit card required",
-    "benefitCancel": "Cancel anytime, your data stays yours",
     "seePricing": "See pricing",
     "backToLogin": "Back to sign in",
-    "noCardRequired": "No card required for Free",
-    "securePayment": "Secure payment via Stripe",
-    "vatIncluded": "VAT calculated at checkout",
-    "heroEyebrow": "Hi there!",
-    "heroHeadlineLine1": "The CRM built",
-    "heroHeadlineLine2": "for people who sell.",
-    "heroBadgeTitle": "Loved by sales teams",
-    "heroBadgeSubtitle": "Best AI CRM · 2026",
-    "heroSubheadline": "Track leads, run your pipeline, and close more deals with a built-in AI copilot — in 7 languages, with EU-grade privacy.",
-    "ctaPrimary": "Start free",
-    "ctaSecondary": "See pricing",
-    "heroTrustline": "Free forever for 2 users · No card · Cancel anytime",
-    "navManifesto": "Manifesto",
-    "navAbout": "About",
-    "navValues": "Values",
-    "navFeatures": "Features",
-    "navPricing": "Pricing",
-    "navFaq": "FAQ",
-    "manifesto": {
-      "eyebrow": "Our objective",
-      "line1": "We're not just a CRM.",
-      "line2": "The only limit is your creativity.",
-      "line3": "Connect anything, automate everything. Gallo CRM is the platform that shapes itself to how you work — not the other way around.",
-      "pillars": {
-        "connect": {
-          "title": "Connect anything",
-          "body": "REST API, outgoing webhooks and WhatsApp — connect the channels your customers actually use."
-        },
-        "automate": {
-          "title": "Automate everything",
-          "body": "Visual workflows that react to every pipeline event. Without writing a single line."
-        },
-        "create": {
-          "title": "Create without limits",
-          "body": "Open source and extensible. Your team shapes the tool — not the other way around."
-        }
-      }
-    },
-    "about": {
-      "eyebrow": "About us",
-      "title": "We build the CRM we always wished we had.",
-      "lead": "We're a small European team of engineers and salespeople who believe a good CRM should fade into the background of real work, not add friction.",
-      "body": "We've worked at B2B startups and multilingual agencies where sales tools were heavy, expensive and never truly localized. So we built one differently: open source, AI-native, multilingual from day one, with European privacy at its core. Gallo CRM is our answer — an honest copilot for people who sell.",
-      "missionTitle": "Our mission",
-      "missionSubtitle": "Why we exist",
-      "missionBody": "Empower every sales team — from solo founders to enterprise crews — to close more deals with a tool that speaks their language, respects their data, and grows with them.",
-      "mini": {
-        "1": {
-          "value": "2025",
-          "label": "Founded"
-        },
-        "2": {
-          "value": "7",
-          "label": "Native languages"
-        },
-        "3": {
-          "value": "100%",
-          "label": "Open source"
-        }
-      },
-      "timeline": {
-        "1": {
-          "year": "2025",
-          "title": "Gallo CRM is born",
-          "body": "First prototype comes alive: pipeline, AI lead scoring and UI in 3 languages."
-        },
-        "2": {
-          "year": "2026",
-          "title": "Public launch",
-          "body": "Open sourced under AGPL-3.0, 7 native languages, multi-tenant, automations and Stripe billing."
-        },
-        "3": {
-          "year": "Next",
-          "title": "Integrations and mobile",
-          "body": "External email/calendar sync (Gmail, Outlook), a WhatsApp channel and a mobile app coming next."
-        }
-      }
-    },
-    "values": {
-      "eyebrow": "Our values",
-      "title": "What guides us every single day.",
-      "subtitle": "These aren't words on a slide: they decide how we write code, how we treat your data and how we talk to the people who pick us.",
-      "items": {
-        "customer": {
-          "title": "Customer at the core",
-          "body": "Every feature starts by listening to real sales teams. No vanity features, no aggressive upsell."
-        },
-        "privacy": {
-          "title": "European privacy",
-          "body": "EU data residency, GDPR-ready, no hidden tracking. Your data is yours, full stop."
-        },
-        "openSource": {
-          "title": "Open source",
-          "body": "Released under AGPL-3.0. Read it, fork it, self-host it. No proprietary lock-in, ever."
-        },
-        "ethicalAi": {
-          "title": "Ethical, transparent AI",
-          "body": "We always state which model runs, when it kicks in, and why. No magic, no black box."
-        },
-        "multilingual": {
-          "title": "Truly multilingual",
-          "body": "7 hand-translated languages, never machine-generated. Your French and German teams feel equally at home."
-        },
-        "transparency": {
-          "title": "Radical transparency",
-          "body": "Public roadmap, clear pricing, simple billing. No surprises at the end of the month."
-        }
-      }
-    },
-    "comparison": {
-      "eyebrow": "Why Gallo",
-      "titlePre": "While other CRMs make you juggle three tools,",
-      "titleAccent": "Gallo gives you all of it in one.",
-      "subtitle": "AI, automations, data, support and customer journeys integrated — everything working together, at your pace.",
-      "left": {
-        "headerPre": "Other",
-        "headerAccent": "CRMs",
-        "subtitle": "You have to hope it all works.",
-        "items": {
-          "automation": {
-            "title": "Automation",
-            "body": "Just basic rules, no intelligence baked in."
-          },
-          "growth": {
-            "title": "Growth",
-            "body": "Relies on manual setup and external plugins."
-          }
-        }
-      },
-      "right": {
-        "headerPre": "CRM",
-        "headerAccent": "Gallo",
-        "subtitle": "It's all in one. It's all Gallo.",
-        "items": {
-          "automation": {
-            "title": "Automation",
-            "body": "AI, intent and sentiment built in natively."
-          },
-          "growth": {
-            "title": "Growth",
-            "body": "Fluid, scales with you with no hidden config."
-          }
-        }
-      }
-    },
-    "footerTagline": "AI-powered CRM, built for modern sales teams. Open source under AGPL-3.0.",
-    "footerProduct": "Product",
-    "footerLegal": "Legal",
-    "footerCompany": "Company",
     "footerTerms": "Terms of service",
     "footerPrivacy": "Privacy policy",
     "footerCookies": "Cookies",
     "footerSecurity": "Security",
-    "footerBusinessName": "Legal name",
-    "footerVAT": "VAT",
-    "footerAddress": "Address",
-    "footerPhone": "Phone",
-    "footerEmail": "Email",
-    "footerWebsite": "Website",
-    "footerRightsReserved": "All rights reserved",
-    "footerPartnersBadge": "Tech Partners",
-    "footerPartnersTitle": "Built with the best.",
-    "footerPartnersBody": "Security, AI, payments and infrastructure handled by enterprise-grade partners — the same ones Fortune 500 teams rely on.",
-    "footerPartners": {
-      "security": "Security",
-      "ai": "Artificial intelligence",
-      "payments": "Payments",
-      "infrastructure": "Infrastructure",
-      "privacy": "Privacy"
-    },
-    "feature": {
-      "ai": {
-        "eyebrow": "AI Copilot",
-        "title": "An AI that knows your pipeline as well as you do.",
-        "body": "Score every lead, draft follow-up emails, and surface the next best action — powered by advanced AI and grounded on your CRM data.",
-        "bullet": {
-          "1": "Lead scoring with conversion probability and risk analysis",
-          "2": "One-click follow-up emails in the customer's language",
-          "3": "Heuristic fallback when you're offline or out of credit"
-        }
-      },
-      "pipeline": {
-        "eyebrow": "Pipeline that works",
-        "title": "Drag, drop, win. Your kanban, made for sales.",
-        "body": "Build the pipeline that fits your team. Move deals between stages with a drag, see weighted forecasts at a glance, and never lose track of who owes a follow-up.",
-        "bullet": {
-          "1": "Multi-currency deals with weighted probability",
-          "2": "Soft-delete with a Trash bin — restore anything in one click",
-          "3": "Stage breakdowns, conversion rates, and forecasts"
-        }
-      },
-      "intl": {
-        "eyebrow": "Truly multilingual",
-        "title": "Sell in your customer's language. All seven of them.",
-        "body": "Switch the UI, the assistant, and outgoing emails between English, Português, Deutsch, Français, Italiano, Español and Rumantsch — without losing context.",
-        "bullet": {
-          "1": "7 fully translated locales, no machine fallbacks",
-          "2": "Per-user language preference",
-          "3": "EU data residency-friendly, GDPR-aware"
-        }
-      }
-    },
-    "mobileShowcase": {
-      "badge": "Responsive",
-      "headline": "Your CRM in your pocket — in 7 languages",
-      "description": "GALLO CRM is responsive from the ground up: the same fast, focused experience on a phone between meetings or at your desk — localized into every supported language.",
-      "point1": "Designed mobile-first — every screen reflows from phone to desktop",
-      "point2": "Run your pipeline, log follow-ups and close deals on the go",
-      "point3": "Fully translated across 7 European languages"
-    }
+    "footerVAT": "VAT"
   },
   "pricing": {
-    "signIn": "Sign in",
-    "getStarted": "Get started",
-    "pricingEyebrow": "Pricing",
-    "heroBadge": "New — Premium with 14-day trial",
-    "heroTitle": "Pricing that scales with your sales team.",
-    "heroSubtitle": "Start free with two seats. Upgrade when you need power features, billed monthly or yearly via Stripe.",
     "monthly": "Monthly",
     "yearly": "Yearly",
-    "free": "Free",
     "perUserPerMonth": "/ user / month",
     "freeCtaSubtext": "Up to 2 users · forever",
-    "billedMonthly": "Billed monthly",
     "billedYearly": "Billed {total}/year (-20%)",
     "trialBadge": "{days}-day free trial",
     "startFree": "Start free",
     "choose": "Choose plan",
     "redirecting": "Redirecting…",
     "mostPopular": "Most popular",
-    "compareTitle": "Compare features",
-    "compareSubtitle": "Everything in Free, plus what you unlock on each tier.",
-    "feature": "Feature",
-    "matrix": {
-      "users": "Users",
-      "upTo": "Up to {n}",
-      "unlimited": "Unlimited",
-      "coreCrm": "Leads, customers, deals, pipeline",
-      "reports": "Reports and charts",
-      "automations": "Workflow automations",
-      "api": "API + Webhooks",
-      "support": "Support",
-      "supportDedicated": "Dedicated",
-      "supportPriority": "Priority",
-      "supportEmail": "Email",
-      "contracts": "Contracts & e-signature",
-      "audit": "Audit log",
-      "aiCredits": "AI credits"
-    },
-    "faqTitle": "Frequently asked questions",
     "faq": {
       "1": {
         "q": "Can I really use the Free plan forever?",
         "a": "Yes. The Free plan is fully featured for up to two users with no time limit and no credit card."
-      },
-      "2": {
-        "q": "What happens when I add a third user?",
-        "a": "You'll be asked to upgrade an admin to Standard or Premium before the new user can register. Existing users keep working without interruption."
-      },
-      "3": {
-        "q": "Which payment methods do you accept?",
-        "a": "All major credit and debit cards via Stripe Checkout. SEPA and bank transfer are available on yearly plans on request."
       },
       "4": {
         "q": "Can I cancel anytime?",
@@ -1181,29 +1007,11 @@
         "q": "Is my data really mine?",
         "a": "Absolutely. We are AGPL-3.0 open source. Export your data anytime; on cancellation we keep it for 30 days for accidental-undelete, then erase on request."
       },
-      "6": {
-        "q": "How does the AI scoring work?",
-        "a": "Each lead gets a 0-100 score based on filled fields, logged activities and historical context. We use an advanced AI model for reasoning with a heuristic fallback if the provider is offline. Fully transparent: you always see which model answered and on what data."
-      },
       "7": {
         "q": "Can I self-host Gallo CRM?",
         "a": "Yes. The source is public under AGPL-3.0. Clone the repo, run docker compose up, and your instance is live in 5 minutes. We ship up-to-date Docker images you can deploy on any Docker host."
-      },
-      "8": {
-        "q": "What integrations are available?",
-        "a": "Stripe for billing, WhatsApp Business for messaging, plus a REST API and outgoing webhooks for custom integrations. Email and calendar sync, Slack and more are on the public roadmap."
-      },
-      "9": {
-        "q": "Is Gallo CRM GDPR compliant?",
-        "a": "Yes. EU data residency, at-rest and in-transit encryption, immutable audit logs, self-service export and right-to-erasure implemented. A Data Processing Agreement is available on Premium plans."
-      },
-      "10": {
-        "q": "What does Premium support include?",
-        "a": "Email support with a 4-business-hour response target, a 90-minute guided onboarding session, and a dedicated account manager for teams of 10+."
       }
     },
-    "ctaTitle": "Ready to take your pipeline seriously?",
-    "ctaSubtitle": "Sign up free in under 30 seconds. Upgrade only when you need it.",
     "stripeNotConfigured": "Stripe is not configured yet on this environment. The Free plan still works.",
     "checkoutCanceled": "Checkout canceled. No charge was made.",
     "plans": {
@@ -1260,7 +1068,8 @@
           "Dedicated account manager"
         ]
       }
-    }
+    },
+    "free": "Free"
   },
   "billing": {
     "title": "Billing",
@@ -1289,25 +1098,26 @@
     "freeBannerBody": "Unlock advanced AI scoring, unlimited assistant, reports and integrations by upgrading to Standard or Premium.",
     "trialEndingSoon": "Your trial ends in {days} days. Add a payment method to keep your features.",
     "seatLimitReachedBanner": "You've reached the Free plan seat limit. Upgrade to keep adding users.",
-    "canceledBanner": "Your subscription will end at the period end. Reactivate from the billing portal anytime."
+    "canceledBanner": "Your subscription will end at the period end. Reactivate from the billing portal anytime.",
+    "invoicesDemo": "Invoices appear here once a card is on file."
   },
   "chatbot": {
     "launcherLabel": "Open the GALLO assistant",
-    "waveHello": "Hi!",
-    "title": "GALLO assistant",
-    "subtitle": "Ask about features, plans & security",
-    "greeting": "Hi! 👋 I'm the GALLO CRM assistant. Ask me anything about features, plans, the free trial, security, or how to get started.",
+    "waveHello": "Cock-a-doodle! Need a hand?",
+    "title": "Hi, I am Gallo",
+    "subtitle": "Ask me anything about the CRM.",
+    "greeting": "Plans, security, getting started: where shall we begin?",
     "placeholder": "Type your question…",
     "send": "Send",
     "close": "Close chat",
     "sending": "Thinking…",
     "error": "I couldn't reach the assistant just now.",
     "retry": "Try again",
-    "fallbackNote": "Offline answer",
     "disclaimer": "AI assistant — answers may be imperfect. No account needed.",
     "suggest1": "What's included in the Free plan?",
     "suggest2": "Is my data secure?",
-    "suggest3": "How do I get started?"
+    "suggest3": "How do I get started?",
+    "ready": "Ready-made questions"
   },
   "legal": {
     "eyebrow": "Legal",
@@ -1670,7 +1480,8 @@
     "newDeal": "New deal",
     "newQuote": "New quote",
     "newContract": "New contract",
-    "newProduct": "New product"
+    "newProduct": "New product",
+    "short": "Search"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1745,6 +1556,29 @@
         "real-estate": "Real estate",
         "whatsapp-sales": "WhatsApp sales",
         "b2b-simple": "Simple B2B"
+      },
+      "stageNames": {
+        "briefing": "Briefing",
+        "proposal-sent": "Proposal sent",
+        "negotiation": "Negotiation",
+        "won": "Won",
+        "lost": "Lost",
+        "demo-scheduled": "Demo scheduled",
+        "demo-done": "Demo done",
+        "trial": "Trial",
+        "discovery": "Discovery",
+        "site-visit": "Site visit",
+        "estimate-sent": "Estimate sent",
+        "contract": "Contract",
+        "visit-scheduled": "Visit scheduled",
+        "visit-done": "Visit done",
+        "proposal": "Proposal",
+        "paperwork": "Paperwork",
+        "new-conversation": "New conversation",
+        "qualified": "Qualified",
+        "offer-sent": "Offer sent",
+        "payment-pending": "Payment pending",
+        "contact": "Contact"
       }
     }
   },
@@ -1765,5 +1599,67 @@
     "done": "Done",
     "progress": "{step} / {total}",
     "replay": "Replay the tour"
+  },
+  "landing": {
+    "title1": "Wake up",
+    "title2": "selling.",
+    "sub": "The CRM that crows when it is time to act.",
+    "openDemo": "Open the demo",
+    "demoNote": "No password. A space of your own for 24 hours.",
+    "opening": "Hatching…",
+    "demoError": "The demo did not open. Try again in a minute.",
+    "signIn": "Sign in",
+    "start": "Create account",
+    "menuProduct": "Inside",
+    "menuPlans": "Plans",
+    "stat1": "languages",
+    "stat2": "click to the demo",
+    "stat3": "for two people",
+    "stat4": "open source",
+    "cardTodayT": "Time to call",
+    "cardTodayD": "The day starts with the next action.",
+    "cardFunnelT": "All in the nest",
+    "cardFunnelD": "Every deal, one clear stage.",
+    "cardTalkT": "Warm talk",
+    "cardTalkD": "WhatsApp next to the deal.",
+    "cardQuoteT": "Golden seal",
+    "cardQuoteD": "From quote to signature.",
+    "statement": "A rooster never waits for the alarm. Neither does your next customer.",
+    "walkTitle": "From first hello to golden egg",
+    "walk1": "Hello",
+    "walk2": "Talk",
+    "walk3": "Quote",
+    "walk4": "Deal",
+    "walk5": "Golden egg",
+    "rowsLabel": "What is in the nest",
+    "row1T": "Today",
+    "row1D": "What to do now",
+    "row2T": "Pipeline",
+    "row2D": "Drag it to yes",
+    "row3T": "Inbox",
+    "row3D": "Team WhatsApp",
+    "row4T": "Quotes",
+    "row4D": "Ready-made PDF",
+    "row5T": "Assistant",
+    "row5D": "Ask, it answers",
+    "push1": "Less spreadsheet",
+    "push2": "More golden eggs",
+    "plansTitle": "Start with one egg",
+    "plansMore": "Full plan",
+    "ctaTitle": "Cock-a-doodle. Your turn.",
+    "screenAlt": "CRM Gallo dashboard with the demo data",
+    "roosterAlt": "The CRM Gallo rooster holding a plain egg and a golden egg",
+    "next": "Next",
+    "scrollDown": "Scroll down",
+    "source": "Code on GitHub"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Manager",
+    "sales_agent": "Sales",
+    "support_agent": "Support",
+    "viewer": "Viewer",
+    "member": "Member",
+    "owner": "Owner"
   }
 }

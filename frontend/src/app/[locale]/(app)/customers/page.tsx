@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -77,7 +78,7 @@ export default function CustomersPage() {
 
   async function handleDelete(customer: Customer) {
     const ok = await confirm({
-      title: tCommon("confirmDelete"),
+      title: tCommon("confirmTrash"),
       tone: "danger",
       confirmLabel: tCommon("delete"),
     });
@@ -110,12 +111,14 @@ export default function CustomersPage() {
     },
     {
       id: "company",
+      phone: true,
       header: t("company"),
       sortValue: (c) => c.company?.toLowerCase() ?? null,
       cell: (c) => c.company ?? "—",
     },
     {
       id: "country",
+      phone: true,
       header: t("country"),
       sortValue: (c) => c.country ?? null,
       cell: (c) => c.country ?? "—",
@@ -163,8 +166,8 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline">
             <a href={api.exportUrl("customer")}>
@@ -182,12 +185,12 @@ export default function CustomersPage() {
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("search")}
-          className="pl-9"
+          className="rounded-full border-transparent pl-11"
         />
       </div>
 
@@ -207,9 +210,7 @@ export default function CustomersPage() {
       )}
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       <Card className="overflow-hidden">

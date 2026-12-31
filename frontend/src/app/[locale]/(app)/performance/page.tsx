@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Stat } from "@/components/ui/stat";
+import { Segmented } from "@/components/ui/segmented";
+import { Notice } from "@/components/notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +16,7 @@ import { ChartTooltip } from "@/components/charts/tooltip";
 import { CHART_COLORS, STAGE_COLORS } from "@/components/charts/palette";
 import { useConfirm } from "@/components/confirm-dialog";
 import { ReportsView } from "@/components/reports-view";
-import { cn } from "@/lib/utils";
+import { cn, dayDate, numberLocale } from "@/lib/utils";
 import { type GoalMetric, type GoalPeriod, type SalesGoal } from "@/lib/api";
 import {
   useCreateGoal,
@@ -91,7 +94,10 @@ export default function PerformancePage() {
     [locale],
   );
   const intFmt = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const pctFmt = (n: number) => `${(n * 100).toFixed(1)}%`;
+  const pctFmt = useCallback(
+    (n: number) => n.toLocaleString(numberLocale(locale), { style: "percent", maximumFractionDigits: 1 }),
+    [locale],
+  );
 
   async function handleCreateGoal(e: React.FormEvent) {
     e.preventDefault();
@@ -121,7 +127,7 @@ export default function PerformancePage() {
         stage: f.stage,
         label: tStages(f.stage),
         count: f.count,
-        color: STAGE_COLORS[f.stage] ?? CHART_COLORS.blue,
+        color: STAGE_COLORS[f.stage] ?? CHART_COLORS.dusk,
       })),
     [summary, tStages],
   );
@@ -130,23 +136,22 @@ export default function PerformancePage() {
     if (!summary) return [];
     const days = (n: number | null) => (n == null ? "—" : t("daysValue", { days: n }));
     return [
-      { label: t("wonValue"), value: moneyFmt.format(summary.won_value_eur), accent: "from-emerald-500/15 to-emerald-500/0" },
-      { label: t("wonCount"), value: intFmt.format(summary.won_count), accent: "from-indigo-500/15 to-indigo-500/0" },
-      { label: t("winRate"), value: pctFmt(summary.win_rate), accent: "from-violet-500/15 to-violet-500/0" },
-      { label: t("lostCount"), value: intFmt.format(summary.lost_count), accent: "from-rose-500/15 to-rose-500/0" },
-      { label: t("avgDays"), value: days(summary.avg_days_to_close), accent: "from-cyan-500/15 to-cyan-500/0" },
-      { label: t("medianDays"), value: days(summary.median_days_to_close), accent: "from-blue-500/15 to-blue-500/0" },
-      { label: t("leadConversion"), value: pctFmt(summary.lead_conversion_rate), accent: "from-amber-500/15 to-amber-500/0" },
-      { label: t("leadsLost"), value: intFmt.format(summary.leads_lost), accent: "from-rose-500/15 to-rose-500/0" },
+      { label: t("wonValue"), value: moneyFmt.format(summary.won_value_eur) },
+      { label: t("wonCount"), value: intFmt.format(summary.won_count) },
+      { label: t("winRate"), value: pctFmt(summary.win_rate) },
+      { label: t("lostCount"), value: intFmt.format(summary.lost_count) },
+      { label: t("avgDays"), value: days(summary.avg_days_to_close) },
+      { label: t("medianDays"), value: days(summary.median_days_to_close) },
+      { label: t("leadConversion"), value: pctFmt(summary.lead_conversion_rate) },
+      { label: t("leadsLost"), value: intFmt.format(summary.leads_lost) },
     ];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summary, moneyFmt, intFmt, t]);
+  }, [summary, moneyFmt, intFmt, t, pctFmt]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {tab === "reports" ? tReports("title") : t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -154,57 +159,26 @@ export default function PerformancePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {/* Performance | Report — one analytics screen (skills.md §4) */}
-          <div className="inline-flex rounded-md border p-0.5" role="tablist">
-            {(
-              [
-                { key: "performance" as const, label: tNav("performance") },
-                { key: "reports" as const, label: tNav("reports") },
-              ]
-            ).map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                onClick={() => switchTab(key)}
-                className={cn(
-                  "rounded px-3 py-1.5 text-sm font-medium transition-colors",
-                  tab === key
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            value={tab}
+            onChange={switchTab}
+            options={[
+              { value: "performance", label: tNav("performance") },
+              { value: "reports", label: tNav("reports") },
+            ]}
+          />
           {tab === "performance" && (
-            <div className="flex rounded-md border bg-card p-0.5">
-              {PERIODS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPeriod(p)}
-                  className={
-                    "rounded px-3 py-1 text-sm font-medium transition-colors " +
-                    (period === p
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:text-foreground")
-                  }
-                >
-                  {t(`period.${p}`)}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              value={period}
+              onChange={setPeriod}
+              options={PERIODS.map((p) => ({ value: p, label: t(`period.${p}`) }))}
+            />
           )}
         </div>
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       {tab === "reports" ? (
@@ -212,33 +186,21 @@ export default function PerformancePage() {
       ) : (
         <>
       {/* KPI tiles */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map(({ label, value, accent }) => (
-          <Card key={label} className="relative overflow-hidden">
-            <div aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accent}`} />
-            <div className="relative">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {label}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-semibold">{loading ? "—" : value}</div>
-              </CardContent>
-            </div>
-          </Card>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {cards.map(({ label, value }) => (
+          <Stat key={label} label={label} value={loading ? "—" : value} />
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Leaderboard */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("leaderboard")}</CardTitle>
+            <CardTitle>{t("leaderboard")}</CardTitle>
           </CardHeader>
           <CardContent>
             {!summary || summary.leaderboard.length === 0 ? (
-              <p className="py-8 text-center text-xs text-muted-foreground">{t("noData")}</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t("noData")}</p>
             ) : (
               <ul className="space-y-2">
                 {summary.leaderboard.map((row, i) => (
@@ -263,18 +225,26 @@ export default function PerformancePage() {
         {/* Lead funnel */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("funnel")}</CardTitle>
+            <CardTitle>{t("funnel")}</CardTitle>
           </CardHeader>
-          <CardContent className="h-56">
+          <CardContent className="h-72">
             {funnelData.every((d) => d.count === 0) ? (
               <p className="grid h-full place-items-center text-xs text-muted-foreground">{t("noData")}</p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={funnelData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" interval={0} />
-                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} width={24} />
+                <BarChart layout="vertical" data={funnelData} margin={{ top: 0, right: 8, left: 8, bottom: 0 }}>
+                  <XAxis type="number" hide allowDecimals={false} />
+                  <YAxis
+                    type="category"
+                    dataKey="label"
+                    tick={{ fontSize: 13 }}
+                    stroke="hsl(var(--muted-foreground))"
+                    axisLine={false}
+                    tickLine={false}
+                    width={130}
+                  />
                   <Tooltip content={<ChartTooltip valueFormatter={(n) => intFmt.format(n)} />} />
-                  <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                  <Bar dataKey="count" radius={12} barSize={22}>
                     {funnelData.map((d, i) => (
                       <Cell key={i} fill={d.color} />
                     ))}
@@ -289,7 +259,7 @@ export default function PerformancePage() {
       {/* Goals */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("goals")}</CardTitle>
+          <CardTitle>{t("goals")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={handleCreateGoal} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
@@ -341,7 +311,7 @@ export default function PerformancePage() {
           </form>
 
           {goals.length === 0 ? (
-            <p className="py-4 text-center text-xs text-muted-foreground">{t("noGoals")}</p>
+            <p className="py-4 text-center text-sm text-muted-foreground">{t("noGoals")}</p>
           ) : (
             <ul className="space-y-3">
               {goals.map((goal) => {
@@ -349,14 +319,14 @@ export default function PerformancePage() {
                 const reached = goal.attainment_pct >= 1;
                 const fmt = goal.metric === "revenue" ? moneyFmt.format : (n: number) => intFmt.format(n);
                 return (
-                  <li key={goal.id} className="rounded-md border p-3">
+                  <li key={goal.id} className="rounded-3xl bg-muted/60 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-sm">
                         <Badge variant="secondary">
                           {goal.metric === "revenue" ? t("metricRevenue") : t("metricDealCount")}
                         </Badge>
                         <span className="text-muted-foreground">
-                          {t(`period.${goal.period}`)} · {goal.period_start}
+                          {t(`period.${goal.period}`)} · {dayDate(goal.period_start).toLocaleDateString(locale)}
                         </span>
                       </div>
                       <div className="flex items-center gap-3 text-sm">
@@ -376,7 +346,7 @@ export default function PerformancePage() {
                         </Button>
                       </div>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted">
                       <div
                         className={"h-full rounded-full " + (reached ? "bg-emerald-500" : "bg-primary")}
                         style={{ width: `${pct * 100}%` }}

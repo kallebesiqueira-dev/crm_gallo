@@ -4,26 +4,19 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, CreditCard, HelpCircle, LogOut, Mail, Search, Settings, Sparkles, TrendingUp } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
+import { AlertTriangle, HelpCircle, Mail, Search, Sparkles, TrendingUp } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { MobileNav } from "@/components/mobile-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ConfirmProvider } from "@/components/confirm-dialog";
-import { PlanBadge } from "@/components/plan-badge";
 import { OrgSwitcher } from "@/components/org-switcher";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { AssistantPanel } from "@/components/assistant-panel";
-import { AvatarUpload } from "@/components/avatar-upload";
+import { UserMenu } from "@/components/user-menu";
 import { SupportDialog } from "@/components/support-dialog";
 import { GlobalSearch } from "@/components/global-search";
 import { ShortcutsHelp } from "@/components/shortcuts-help";
+import { MagicField } from "@/components/magic-field";
 import { TourGuide } from "@/components/tour-guide";
 import { CurrencyProvider } from "@/components/currency-provider";
 import { Button } from "@/components/ui/button";
@@ -36,13 +29,9 @@ import {
 } from "@/lib/api";
 import { clearToken, getToken, isExpired, onTokenChange } from "@/lib/auth";
 
-const menuItemClass =
-  "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none data-[highlighted]:bg-accent";
-
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const locale = useLocale();
-  const tAuth = useTranslations("auth");
   const tBilling = useTranslations("billing");
   const tNav = useTranslations("nav");
   const tSearch = useTranslations("search");
@@ -215,26 +204,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // Trial / seat-limit / canceled banners.
   const banner = billingBanner(billing, locale, tBilling);
 
-  // Topbar: identity bits for the avatar.
-  const fullName = user?.full_name || user?.email || "";
-  const initials =
-    fullName
-      .split(" ")
-      .map((p) => p[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "U";
-  const roleLabel = user?.role
-    ? user.role.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-    : "";
-
   return (
     <ConfirmProvider>
       <CurrencyProvider initial={user?.display_currency ?? "EUR"} locale={locale}>
-      <div className="flex min-h-dvh bg-muted/30">
+      <div className="flex min-h-dvh bg-background">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-50 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur-xl sm:px-4">
+          <header className="sticky top-0 z-50 flex h-[4.25rem] items-center gap-2 bg-background/85 px-3 backdrop-blur-xl sm:px-6">
             <div className="flex shrink-0 items-center gap-2">
               <MobileNav />
               <div className="hidden sm:block">
@@ -245,21 +221,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-muted/50 px-3 text-left text-sm text-muted-foreground transition hover:border-primary/40 md:max-w-md"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-card px-4 text-left text-sm text-muted-foreground outline-none transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:max-w-md"
             >
               <Search className="h-4 w-4 shrink-0" />
-              <span className="flex-1 truncate">{tSearch("placeholder")}</span>
-              <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] font-medium lg:inline">
+              <span className="flex-1 truncate sm:hidden">{tSearch("short")}</span>
+              <span className="hidden flex-1 truncate sm:block">{tSearch("placeholder")}</span>
+              <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-xs font-medium lg:inline">
                 ⌘K
               </kbd>
             </button>
 
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <div className="flex items-center rounded-full border bg-muted/40 p-0.5">
+              <div className="flex h-11 items-center rounded-full bg-card px-1">
                 <Link
                   href={`/${locale}/inbox`}
                   aria-label={tNav("inbox")}
-                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground sm:grid"
+                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground sm:grid"
                 >
                   <Mail className="h-4 w-4" />
                 </Link>
@@ -272,92 +249,37 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     setAssistantOpen(true);
                   }}
                   aria-label={tNav("assistant")}
-                  className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground"
+                  className="grid h-10 w-10 place-items-center rounded-full sm:h-9 sm:w-9 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                 >
                   <Sparkles className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setSupportOpen(true)}
-                  aria-label="Help"
-                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground sm:grid"
+                  aria-label={tNav("help")}
+                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground sm:grid"
                 >
                   <HelpCircle className="h-4 w-4" />
                 </button>
               </div>
               <LanguageSwitcher />
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="flex h-9 items-center gap-2 rounded-full border bg-background py-0.5 pl-0.5 pr-2 text-left transition hover:bg-accent"
-                    aria-label={fullName}
-                  >
-                    {user ? (
-                      <AvatarUpload entityType="user" entityId={user.id} fallback={initials} size={28} />
-                    ) : (
-                      <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xs font-semibold text-white">
-                        {initials}
-                      </span>
-                    )}
-                    <span className="hidden max-w-[7rem] truncate text-sm font-medium sm:inline">{fullName}</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={8}
-                  className="z-50 w-64 rounded-xl border bg-popover p-1.5 shadow-lg"
-                >
-                  <div className="flex items-center gap-3 px-2.5 py-2">
-                    {user ? (
-                      <AvatarUpload entityType="user" entityId={user.id} fallback={initials} size={36} />
-                    ) : (
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xs font-semibold text-white">
-                        {initials}
-                      </span>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold leading-5">{fullName}</div>
-                      <div className="truncate text-xs leading-5 text-muted-foreground">{roleLabel}</div>
-                      {billing ? (
-                        <div className="mt-1">
-                          <PlanBadge plan={billing.plan} />
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="mx-2 my-1 h-px bg-border" role="separator" />
-                  <DropdownMenuItem className={menuItemClass} onSelect={() => router.push(`/${locale}/settings`)}>
-                    <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    {tNav("settings")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={menuItemClass} onSelect={() => router.push(`/${locale}/billing`)}>
-                    <CreditCard className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    {tNav("billing")}
-                  </DropdownMenuItem>
-                  <ThemeToggle variant="menu" />
-                  <div className="mx-2 my-1 h-px bg-border" role="separator" />
-                  <DropdownMenuItem
-                    className={`${menuItemClass} text-rose-600 data-[highlighted]:bg-rose-500/10 data-[highlighted]:text-rose-700 dark:text-rose-400`}
-                    onSelect={() => logout()}
-                  >
-                    <LogOut className="h-4 w-4 shrink-0" />
-                    {tAuth("logout")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {user && (
+                <UserMenu user={user} plan={billing?.plan} onHelp={() => setSupportOpen(true)} onLogout={logout} />
+              )}
             </div>
           </header>
 
           {banner}
 
-          <main className="flex-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</main>
+          <main className="flex flex-1 flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pt-1">
+            <MagicField className="flex-1">{children}</MagicField>
+          </main>
         </div>
       </div>
       <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} />
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
-      <TourGuide />
+      <TourGuide autoStart={!!user && !user.email.endsWith("@demo.gallo-crm.dev")} />
       <AssistantPanel
         open={assistantOpen}
         initialPrompt={assistantPrompt}

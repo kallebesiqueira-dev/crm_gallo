@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,7 @@ import { setToken } from "@/lib/auth";
 const CAPTCHA_ON = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function LoginPage() {
+  const tSign = useTranslations("signatures");
   const tAuth = useTranslations("auth");
   const tMarketing = useTranslations("marketing");
   const locale = useLocale();
@@ -92,7 +93,7 @@ export default function LoginPage() {
       // 403 with the exact `email_not_verified` detail → the account
       // exists but hasn't confirmed its email. Show the verify + resend
       // UI instead of the generic error.
-      if (e instanceof ApiError && e.status === 403 && e.message === "email_not_verified") {
+      if (e instanceof ApiError && e.status === 403 && e.detail === "email_not_verified") {
         setNeedsVerification(true);
       } else {
         setError(e instanceof Error ? e.message : "Login failed");
@@ -131,44 +132,8 @@ export default function LoginPage() {
     }
   }
 
-  const benefits = [
-    tMarketing("benefitFreeTier"),
-    tMarketing("benefitNoCard"),
-    tMarketing("benefitCancel"),
-  ];
-
   return (
-    <AuthShell
-      brand={
-        <div className="flex flex-col items-center gap-7 text-center lg:px-6">
-          <div className="relative">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-violet-600/25 blur-3xl"
-            />
-            <Image
-              src="/gallo-login.png"
-              alt="GALLO CRM"
-              width={245}
-              height={439}
-              priority
-              sizes="(min-width: 1024px) 260px, 45vw"
-              className="h-auto w-auto max-h-[58vh] select-none drop-shadow-[0_24px_60px_rgba(124,58,237,0.30)]"
-            />
-          </div>
-          <ul className="space-y-3">
-            {benefits.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-sm">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-500">
-                  <Check className="h-3 w-3" />
-                </span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      }
-    >
+    <AuthShell>
       <div className="space-y-6">
         {mfaToken ? (
           <>
@@ -201,9 +166,7 @@ export default function LoginPage() {
                 </p>
               </div>
               {error && (
-                <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </div>
+                <Notice>{error}</Notice>
               )}
               <Button type="submit" className="w-full" disabled={busy} size="lg">
                 {busy ? tAuth("mfaVerifying") : tAuth("mfaVerify")}
@@ -230,7 +193,7 @@ export default function LoginPage() {
             </div>
 
             {oauthError && (
-              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
                 {oauthError === "account_disabled" ? tAuth("oauthDisabled") : tAuth("oauthNoEmail")}
               </div>
             )}
@@ -245,7 +208,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
+                  placeholder={tSign("signerEmailPlaceholder")}
                 />
               </div>
               <div className="space-y-2">
@@ -272,7 +235,7 @@ export default function LoginPage() {
               </div>
 
               {needsVerification && (
-                <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+                <div className="space-y-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
                   <div>{tAuth("loginNotVerified")}</div>
                   {resendDone ? (
                     <p className="text-emerald-600 dark:text-emerald-400">
@@ -293,9 +256,7 @@ export default function LoginPage() {
               )}
 
               {error && (
-                <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </div>
+                <Notice>{error}</Notice>
               )}
 
               <Turnstile
@@ -330,7 +291,7 @@ export default function LoginPage() {
                   {googleEnabled && (
                     <a
                       href={`${API_URL}/api/auth/oauth/google/start`}
-                      className="flex w-full items-center justify-center gap-2.5 rounded-md border bg-background px-4 py-2.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent"
+                      className="flex w-full items-center justify-center gap-2.5 rounded-full border border-input bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
                     >
                       <GoogleIcon className="h-[18px] w-[18px]" />
                       {tAuth("continueWithGoogle")}
@@ -338,7 +299,7 @@ export default function LoginPage() {
                   )}
                   <a
                     href={`${API_URL}/api/auth/oauth/microsoft/start`}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-md border bg-background px-4 py-2.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-input bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
                   >
                     <MicrosoftIcon className="h-[18px] w-[18px]" />
                     {tAuth("continueWithMicrosoft")}

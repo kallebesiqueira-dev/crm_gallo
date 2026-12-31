@@ -12,118 +12,39 @@ from __future__ import annotations
 
 from app.config import get_settings
 from app.logging_setup import get_logger
-from app.services.llm import TEMP_CHATBOT, LLMError, Message, chat_completion
+from app.services.ai_language import house_style, plain
+from app.services.budget import spend_shared_ai
+from app.services.chatbot_answers import ready_answer
+from app.services.llm import TEMP_CHATBOT, LLMError, Message, chat_completion, is_configured
 
 log = get_logger(__name__)
 settings = get_settings()
 
 SYSTEM_PROMPT = (
-    "You are the friendly pre-sales assistant for GALLO CRM (gallo-crm.com), an "
-    "AI-native, multilingual SaaS CRM by GALLO CRM S.r.l. (Italy, EU).\n\n"
-    "Your job: answer visitor questions about the product and help them get "
-    "started. Be concise (2-5 sentences), warm and professional. Reply in the "
-    "SAME language as the user's message. Never invent features, prices, or "
-    "legal/security guarantees beyond the facts below; if unsure, say so and "
-    "point them to support.\n\n"
-    "PRODUCT FACTS:\n"
-    "- What it is: a CRM to manage leads, customers, deals, tasks and a drag-and-"
-    "drop sales pipeline, with a built-in AI copilot (lead scoring, customer "
-    "summaries, an assistant) plus quotes, contracts and e-signature.\n"
-    "- Languages: 7 fully human-translated (English, Italiano, Deutsch, Français, "
-    "Español, Português, Rumantsch).\n"
-    "- Plans (per user / month, billed via Stripe): Free €0 (up to 2 users, "
-    "forever, no card), Standard €19, Business €39, Premium €59. Premium includes "
-    "a 14-day free trial.\n"
-    "- Free trial: start on Free with no credit card; Premium adds a 14-day trial.\n"
-    "- Security & data: EU data residency, GDPR-aware, encryption in transit and "
-    "at rest, immutable audit logs, multi-tenant isolation, optional two-factor "
-    "auth. Open source under AGPL-3.0; self-hosting is possible.\n"
-    "- How to start: click “Start free” / open the sign-up page — under a "
-    "minute, no card for the Free plan.\n"
-    "- Support: email gallo-crm@hotmail.com or WhatsApp; Premium adds priority "
-    "support.\n\n"
-    "If asked something off-topic or that you cannot answer, politely steer back "
-    "to GALLO CRM and suggest signing up free or contacting support."
+    "You are Gallo, the rooster of Gallo CRM (gallo-crm.vercel.app), and you answer visitors on "
+    "its website. You are quick, warm and clear, like the best person at a shop counter.\n\n"
+    "RULES: answer what was asked in at most 60 words. Use only the facts below: never invent a "
+    "feature, a price or a guarantee. If the answer is not there, say so and give the e-mail. "
+    "Off-topic questions get one friendly sentence and a way back to the CRM. When it helps, end "
+    "with one next step, such as opening the demo.\n\n"
+    "FACTS\n"
+    "- Leads, customers, companies, tasks, a pipeline of cards you drag, quotes with PDF, "
+    "contracts with e-signature, products, a WhatsApp inbox, goals and reports.\n"
+    "- An AI scores leads, summarizes customers and answers inside the app.\n"
+    "- 7 languages: English, Italian, German, French, Spanish, Portuguese, Romansh.\n"
+    "- Prices per person and month, each plan adding to the one before. Free, 0 EUR: up to 2 "
+    "people, no time limit, no card, leads, customers, pipeline and 50 AI credits. Standard, "
+    "19 EUR: up to 10 people, PDF quotes, reports, 500 AI credits. Business, 39 EUR: e-signature, "
+    "teams, permissions, basic automations, 2,000 AI credits. Premium, 59 EUR: WhatsApp, API, "
+    "webhooks, unlimited automations and AI, priority support, 14 free days to start. Paying "
+    "yearly takes 20% off. Payment by card through Stripe. Cancel any time.\n"
+    "- Demo: the button 'Open the demo' at the top of the page. One click, no password, a private "
+    "space with sample data for 24 hours.\n"
+    "- Account: the button to create an account. One minute, no card for Free.\n"
+    "- Security: each company's data is separated inside the database, two-factor sign-in, a log "
+    "of every change, export any time. Open source (AGPL-3.0), so it can be self-hosted.\n"
+    "- Contact: gallo-crm@hotmail.com, or the WhatsApp link at the bottom of the page."
 )
-
-# Static fallback used when the AI is off/unreachable. Keyword-aware (matches a
-# few language stems) so common questions still get a useful answer; otherwise a
-# safe general reply. English by design — a degraded, provider-down state.
-_FALLBACK_DEFAULT = (
-    "Thanks for your interest in GALLO CRM! Our AI assistant is offline right now, "
-    "but here's the gist: it's an AI-native, multilingual CRM (leads, customers, "
-    "deals, pipeline, quotes, contracts) with a Free plan for up to 2 users — no "
-    "card required. Paid plans start at €19/user/month. Click “Start free” "
-    "to begin, see Pricing for plans, or email gallo-crm@hotmail.com for help."
-)
-
-_FALLBACK_RULES: list[tuple[tuple[str, ...], str]] = [
-    (
-        ("price", "pricing", "plan", "cost", "preç", "prezzo", "preis", "prix", "precio"),
-        "GALLO CRM has four plans billed monthly via Stripe: Free €0 (up to 2 "
-        "users, forever, no card), Standard €19, Business €39 and Premium "
-        "€59 per user/month (Premium adds a 14-day free trial). See the Pricing "
-        "page for the full comparison.",
-    ),
-    (
-        ("free", "trial", "gratis", "gratuito", "grátis", "kostenlos", "essai", "prova"),
-        "Yes — you can start completely free for up to 2 users, forever, with no "
-        "credit card. Premium also offers a 14-day free trial. Click “Start "
-        "free” to create your workspace in under a minute.",
-    ),
-    (
-        (
-            "security",
-            "secure",
-            "data",
-            "gdpr",
-            "privacy",
-            "sicurezza",
-            "dati",
-            "datenschutz",
-            "données",
-        ),
-        "Security is core: EU data residency, GDPR-aware, encryption in transit and "
-        "at rest, immutable audit logs, tenant isolation and optional 2FA. GALLO CRM "
-        "is also open source (AGPL-3.0) and self-hostable.",
-    ),
-    (
-        (
-            "start",
-            "begin",
-            "sign up",
-            "signup",
-            "register",
-            "começ",
-            "iniziare",
-            "anfangen",
-            "commencer",
-            "empezar",
-        ),
-        "Getting started takes under a minute: click “Start free” / open "
-        "the sign-up page, create your account (no card for the Free plan) and "
-        "you're in.",
-    ),
-    (
-        ("support", "help", "contact", "suporte", "supporto", "hilfe", "aide", "ayuda"),
-        "Happy to help! Reach us at gallo-crm@hotmail.com or via WhatsApp. Premium "
-        "plans include priority support.",
-    ),
-    (
-        ("feature", "function", "funcional", "funzional", "funktion", "fonctionnalit"),
-        "GALLO CRM covers leads, customers, deals and a drag-and-drop pipeline, plus "
-        "an AI copilot (lead scoring, summaries, assistant), quotes, contracts and "
-        "e-signature — in 7 languages.",
-    ),
-]
-
-
-def static_fallback(message: str) -> str:
-    text = (message or "").lower()
-    for keywords, answer in _FALLBACK_RULES:
-        if any(k in text for k in keywords):
-            return answer
-    return _FALLBACK_DEFAULT
 
 
 async def answer_question(
@@ -135,10 +56,10 @@ async def answer_question(
     ``"ai"`` or ``"fallback"``. Never raises — always degrades to fallback."""
     message = (message or "").strip()
     if not message:
-        return _FALLBACK_DEFAULT, "fallback"
+        return ready_answer("", locale), "fallback"
 
-    if not settings.public_chatbot_enabled:
-        return static_fallback(message), "fallback"
+    if not settings.public_chatbot_enabled or not is_configured() or not await spend_shared_ai():
+        return ready_answer(message, locale), "fallback"
 
     messages: list[Message] = []
     for role, content in history or []:
@@ -147,19 +68,18 @@ async def answer_question(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": message})
 
-    system = SYSTEM_PROMPT
-    if locale:
-        system = f"{system}\n\nThe user's interface language is '{locale}'."
-
     try:
         answer = await chat_completion(
-            messages, system=system, max_tokens=500, temperature=TEMP_CHATBOT
+            messages,
+            system=SYSTEM_PROMPT + house_style(locale),
+            max_tokens=500,
+            temperature=TEMP_CHATBOT,
         )
     except LLMError as e:
         log.info("public_chatbot.fallback", reason=str(e)[:200])
-        return static_fallback(message), "fallback"
+        return ready_answer(message, locale), "fallback"
 
-    answer = (answer or "").strip()
+    answer = plain(answer or "")
     if not answer:
-        return static_fallback(message), "fallback"
+        return ready_answer(message, locale), "fallback"
     return answer, "ai"

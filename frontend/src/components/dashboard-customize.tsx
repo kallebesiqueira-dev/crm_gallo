@@ -37,7 +37,7 @@ export function DashboardCustomize({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground shadow-sm transition hover:border-primary/40"
+        className="inline-flex items-center h-10 gap-2 rounded-full border border-input bg-card px-4 text-sm font-medium text-foreground transition hover:bg-accent"
       >
         <Settings2 className="h-4 w-4 text-primary" />
         {t("customize")}
@@ -45,8 +45,8 @@ export function DashboardCustomize({
       </button>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-1.5 w-60 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl sm:left-auto sm:right-0">
-          <div className="px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="absolute left-0 z-50 mt-1.5 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border bg-popover p-1.5 text-popover-foreground shadow-xl">
+          <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
             {t("customizeHint")}
           </div>
           {items.map((it) => {

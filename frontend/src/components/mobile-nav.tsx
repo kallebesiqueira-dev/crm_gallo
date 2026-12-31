@@ -2,13 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { NAV } from "@/components/sidebar";
+import { NavBrand, NavPlan, NavSections } from "@/components/sidebar";
 
 /**
  * Mobile navigation — a slide-in drawer + hamburger, shown only below `md`
@@ -26,7 +23,6 @@ export function MobileNav() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  const locale = useLocale();
   const tNav = useTranslations("nav");
   const tApp = useTranslations("app");
 
@@ -57,9 +53,9 @@ export function MobileNav() {
         type="button"
         data-tour="nav"
         onClick={() => setOpen(true)}
-        aria-label="Open navigation menu"
+        aria-label={tNav("openMenu")}
         aria-expanded={open}
-        className="-ml-1 grid h-9 w-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+        className="-ml-1 grid h-11 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
       >
         <Menu className="h-5 w-5" />
       </button>
@@ -78,54 +74,22 @@ export function MobileNav() {
               onClick={() => setOpen(false)}
               aria-hidden="true"
             />
-            <div className="absolute inset-y-0 left-0 flex w-72 max-w-[82vw] flex-col border-r bg-card shadow-xl">
-              <div className="flex items-center justify-between border-b px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
-                <Link
-                  href={`/${locale}/dashboard`}
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2"
-                  aria-label={tApp("name")}
-                >
-                  <Image
-                    src="/gallo-logo.png"
-                    alt={tApp("name")}
-                    width={32}
-                    height={32}
-                    className="h-8 w-8 rounded-lg object-contain"
-                  />
-                  <span className="text-sm font-semibold">GALLO CRM</span>
-                </Link>
+            <div className="absolute inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col rounded-r-[2rem] bg-card shadow-xl">
+              <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+                <NavBrand />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close menu"
-                  className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  aria-label={tNav("closeMenu")}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="flex-1 space-y-1 overflow-y-auto px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                {NAV.map(({ href, label, icon: Icon }) => {
-                  const fullPath = `/${locale}/${href}`;
-                  const active = pathname === fullPath || pathname?.startsWith(`${fullPath}/`);
-                  return (
-                    <Link
-                      key={href}
-                      href={fullPath}
-                      onClick={() => setOpen(false)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                        active
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                      )}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{tNav(label)}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
+              <NavSections onNavigate={() => setOpen(false)} />
+              <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-0">
+                <NavPlan onNavigate={() => setOpen(false)} />
+              </div>
             </div>
           </div>,
           document.body,

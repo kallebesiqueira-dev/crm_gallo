@@ -4,12 +4,12 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useRef,
   useState,
 } from "react";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { EggShape } from "@/components/dashboard/egg";
+import { isDemoNote } from "@/lib/error-text";
 
 type Variant = "default" | "success" | "error" | "warning";
 
@@ -24,8 +24,6 @@ interface ToastContextValue {
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
-
-let externalToast: ((message: string, variant?: Variant) => void) | null = null;
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -43,18 +41,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [dismiss]
   );
 
-  // Expose for imperative use outside React (e.g. api.ts catch blocks)
-  useEffect(() => {
-    externalToast = toast;
-    return () => { externalToast = null; };
-  }, [toast]);
-
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-4 right-4 z-[100] flex flex-col-reverse gap-2"
+        className="pointer-events-none fixed inset-x-3 bottom-4 z-[100] flex flex-col-reverse gap-2 sm:left-auto sm:right-4"
       >
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} onDismiss={dismiss} />
@@ -71,44 +63,21 @@ function ToastItem({
   toast: Toast;
   onDismiss: (id: string) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.opacity = "0";
-    el.style.transform = "translateY(8px)";
-    requestAnimationFrame(() => {
-      el.style.transition = "opacity 150ms, transform 150ms";
-      el.style.opacity = "1";
-      el.style.transform = "translateY(0)";
-    });
-  }, []);
+  const tCommon = useTranslations("common");
+  const demo = isDemoNote(t.message);
+  const egg = demo ? "won" : { success: "qualified", error: "proposal_sent", warning: "won", default: "new" }[t.variant];
 
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg",
-        "min-w-[260px] max-w-[380px] text-sm",
-        t.variant === "error" &&
-          "border-destructive/40 bg-destructive/10 text-destructive",
-        t.variant === "success" &&
-          "border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-400",
-        t.variant === "warning" &&
-          "border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
-        (t.variant === "default" || !t.variant) &&
-          "border bg-background text-foreground"
-      )}
-    >
+    <div className="gallo-pop pointer-events-auto flex w-full items-center gap-3 rounded-3xl bg-ink py-3 pl-4 pr-2 text-sm text-cream shadow-2xl sm:w-auto sm:min-w-72 sm:max-w-sm">
+      <EggShape stage={egg} className="h-8 w-auto shrink-0" />
       <span className="flex-1 leading-snug">{t.message}</span>
       <button
         type="button"
         onClick={() => onDismiss(t.id)}
-        aria-label="Dismiss"
-        className="mt-0.5 shrink-0 opacity-60 hover:opacity-100"
+        aria-label={tCommon("close")}
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-cream/70 outline-none transition-colors hover:bg-white/10 hover:text-cream focus-visible:ring-2 focus-visible:ring-sun"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="h-4 w-4" />
       </button>
     </div>
   );
@@ -118,9 +87,4 @@ export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error("useToast must be used inside <ToastProvider>");
   return ctx.toast;
-}
-
-/** Imperative toast for use outside React components (catch blocks in api.ts). */
-export function showToast(message: string, variant: Variant = "default") {
-  externalToast?.(message, variant);
 }

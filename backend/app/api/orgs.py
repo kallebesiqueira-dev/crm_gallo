@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import record_audit
 from app.database import get_db
+from app.demo import block_demo_writes
 from app.deps import get_current_org_id, get_current_user, require_roles
 from app.models import Currency, Organization, OrgMembership, User, UserRole
 from app.schemas import (
@@ -200,7 +201,13 @@ async def list_org_members(
     ]
 
 
-@router.post("", response_model=OrgOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=OrgOut,
+    status_code=status.HTTP_201_CREATED,
+    # A second workspace would outlive the demo.
+    dependencies=[Depends(block_demo_writes)],
+)
 async def create_org(
     payload: OrgCreate,
     user: User = Depends(get_current_user),

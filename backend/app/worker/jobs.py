@@ -50,7 +50,6 @@ from app.models import (
     Quote,
     Task,
     TaskStatus,
-    User,
     WebhookDelivery,
     WebhookEndpoint,
     WhatsAppAccount,
@@ -510,6 +509,7 @@ async def generate_deal_pdf(ctx: dict, deal_id: str, organization_id: str) -> di
     double-clicks. The lazy WeasyPrint import lives in `app.pdf.render`.
     """
     from app.pdf import TEMPLATE_DEAL_SUMMARY, render_pdf, store_pdf_attachment
+    from app.pdf.context import deal_context
 
     SessionLocal = ctx["SessionLocal"]
     deal_uuid = uuid.UUID(deal_id)
@@ -539,46 +539,9 @@ async def generate_deal_pdf(ctx: dict, deal_id: str, organization_id: str) -> di
             )
             return {"status": "missing"}
 
-        org_name = (
-            await db.execute(select(Organization.name).where(Organization.id == org_uuid))
-        ).scalar_one_or_none() or "CRM Gallo"
-
-        customer_name = None
-        if deal.customer_id is not None:
-            cust = (
-                await db.execute(
-                    select(Customer.first_name, Customer.last_name, Customer.company).where(
-                        Customer.id == deal.customer_id
-                    )
-                )
-            ).first()
-            if cust is not None:
-                full = f"{cust.first_name} {cust.last_name}".strip()
-                customer_name = f"{full} ({cust.company})" if cust.company else full
-
-        owner_name = None
-        if deal.owner_id is not None:
-            owner_name = (
-                await db.execute(select(User.full_name).where(User.id == deal.owner_id))
-            ).scalar_one_or_none()
-
         deal_pk = deal.id
         filename = f"deal-{deal.title[:40].strip()}.pdf".replace("/", "-")
-        context = {
-            "org_name": org_name,
-            "deal_title": deal.title,
-            "value": deal.value,
-            "currency": deal.currency.value,
-            "stage": deal.stage.value,
-            "customer_name": customer_name,
-            "owner_name": owner_name,
-            "expected_close_date": (
-                deal.expected_close_date.isoformat() if deal.expected_close_date else None
-            ),
-            "created_at": deal.created_at.strftime("%Y-%m-%d"),
-            "description": deal.notes,
-            "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
-        }
+        context = await deal_context(db, deal)
 
     # Phase 2 — render with NO DB connection held. WeasyPrint's write_pdf()
     # is synchronous and CPU-bound (~seconds, tens of seconds on a cold
@@ -639,6 +602,7 @@ async def generate_quote_pdf(ctx: dict, quote_id: str, organization_id: str) -> 
     from sqlalchemy.orm import selectinload
 
     from app.pdf import TEMPLATE_QUOTE, render_pdf, store_pdf_attachment
+    from app.pdf.context import quote_context
 
     SessionLocal = ctx["SessionLocal"]
     quote_uuid = uuid.UUID(quote_id)
@@ -670,58 +634,9 @@ async def generate_quote_pdf(ctx: dict, quote_id: str, organization_id: str) -> 
             )
             return {"status": "missing"}
 
-        org_name = (
-            await db.execute(select(Organization.name).where(Organization.id == org_uuid))
-        ).scalar_one_or_none() or "CRM Gallo"
-
-        customer_name = None
-        if quote.customer_id is not None:
-            cust = (
-                await db.execute(
-                    select(Customer.first_name, Customer.last_name, Customer.company).where(
-                        Customer.id == quote.customer_id
-                    )
-                )
-            ).first()
-            if cust is not None:
-                full = f"{cust.first_name} {cust.last_name}".strip()
-                customer_name = f"{full} ({cust.company})" if cust.company else full
-
-        owner_name = None
-        if quote.owner_id is not None:
-            owner_name = (
-                await db.execute(select(User.full_name).where(User.id == quote.owner_id))
-            ).scalar_one_or_none()
-
         quote_pk = quote.id
         filename = f"quote-{quote.number}-v{quote.version}.pdf".replace("/", "-")
-        context = {
-            "org_name": org_name,
-            "number": quote.number,
-            "version": quote.version,
-            "status": quote.status.value,
-            "title": quote.title,
-            "currency": quote.currency.value,
-            "customer_name": customer_name,
-            "owner_name": owner_name,
-            "valid_until": quote.valid_until.isoformat() if quote.valid_until else None,
-            "created_at": quote.created_at.strftime("%Y-%m-%d"),
-            "notes": quote.notes,
-            "subtotal": quote.subtotal,
-            "tax_rate": quote.tax_rate,
-            "tax_amount": quote.tax_amount,
-            "total": quote.total,
-            "line_items": [
-                {
-                    "description": item.description,
-                    "quantity": item.quantity,
-                    "unit_price": item.unit_price,
-                    "line_total": item.line_total,
-                }
-                for item in quote.line_items
-            ],
-            "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
-        }
+        context = await quote_context(db, quote)
 
     # Phase 2 — render with NO DB connection held. Synchronous CPU-bound
     # WeasyPrint call is offloaded so it doesn't block arq's event loop
@@ -776,6 +691,7 @@ async def generate_contract_pdf(ctx: dict, contract_id: str, organization_id: st
     presigned-URL path. Same retry/idempotency note as the quote job.
     """
     from app.pdf import TEMPLATE_CONTRACT, render_pdf, store_pdf_attachment
+    from app.pdf.context import contract_context
 
     SessionLocal = ctx["SessionLocal"]
     contract_uuid = uuid.UUID(contract_id)
@@ -801,52 +717,9 @@ async def generate_contract_pdf(ctx: dict, contract_id: str, organization_id: st
             )
             return {"status": "missing"}
 
-        org_name = (
-            await db.execute(select(Organization.name).where(Organization.id == org_uuid))
-        ).scalar_one_or_none() or "CRM Gallo"
-
-        customer_name = None
-        if contract.customer_id is not None:
-            cust = (
-                await db.execute(
-                    select(Customer.first_name, Customer.last_name, Customer.company).where(
-                        Customer.id == contract.customer_id
-                    )
-                )
-            ).first()
-            if cust is not None:
-                full = f"{cust.first_name} {cust.last_name}".strip()
-                customer_name = f"{full} ({cust.company})" if cust.company else full
-
-        owner_name = None
-        if contract.owner_id is not None:
-            owner_name = (
-                await db.execute(select(User.full_name).where(User.id == contract.owner_id))
-            ).scalar_one_or_none()
-
         contract_pk = contract.id
         filename = f"contract-{contract.number}-v{contract.version}.pdf".replace("/", "-")
-        context = {
-            "org_name": org_name,
-            "number": contract.number,
-            "version": contract.version,
-            "status": contract.status.value,
-            "title": contract.title,
-            "currency": contract.currency.value,
-            "customer_name": customer_name,
-            "owner_name": owner_name,
-            "value": contract.value,
-            "effective_date": (
-                contract.effective_date.isoformat() if contract.effective_date else None
-            ),
-            "end_date": contract.end_date.isoformat() if contract.end_date else None,
-            "auto_renew": contract.auto_renew,
-            "renewal_term_months": contract.renewal_term_months,
-            "created_at": contract.created_at.strftime("%Y-%m-%d"),
-            "body": contract.body,
-            "notes": contract.notes,
-            "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
-        }
+        context = await contract_context(db, contract)
 
     # Phase 2 — render with NO DB connection held (see generate_deal_pdf).
     pdf_bytes = await asyncio.to_thread(render_pdf, TEMPLATE_CONTRACT, context)

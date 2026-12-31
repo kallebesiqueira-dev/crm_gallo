@@ -35,6 +35,8 @@ export type Column<T> = {
   sortValue?: (row: T) => string | number | null | undefined;
   headerClassName?: string;
   cellClassName?: string;
+  /** Also on the second line of the row on a phone. */
+  phone?: boolean;
   /** Tailwind width hint for the skeleton cell while loading. */
   skeletonClassName?: string;
 };
@@ -114,12 +116,48 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={cn("overflow-auto", maxHeightClassName)}>
+    <>
+      {/* A phone gets rows it can read without scrolling sideways. */}
+      <ul className="divide-y divide-border/60 sm:hidden">
+        {loading
+          ? Array.from({ length: skeletonRows }).map((_, i) => (
+              <li key={i} className="space-y-2 px-4 py-4">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-56" />
+              </li>
+            ))
+          : sorted.map((row) => {
+              const id = getRowId(row);
+              const [first, ...rest] = columns;
+              const actions = rest.find((c) => c.id === "actions");
+              return (
+                <li key={id} className={cn("flex items-center gap-3 py-3 pl-4 pr-2", selectedIds?.has(id) && "bg-primary/5")}>
+                  {selectable && (
+                    <Checkbox
+                      aria-label={selectRowLabel}
+                      checked={selectedIds!.has(id)}
+                      onCheckedChange={() => onToggleRow!(id)}
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 break-words">
+                    {first.cell(row)}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      {rest.filter((c) => c.phone).map((c) => (
+                        <span key={c.id}>{c.cell(row)}</span>
+                      ))}
+                    </div>
+                  </div>
+                  {actions && <div className="shrink-0">{actions.cell(row)}</div>}
+                </li>
+              );
+            })}
+      </ul>
+      <div className={cn("hidden overflow-auto sm:block", maxHeightClassName)}>
       <table className={cn("w-full text-sm", minWidthClassName)}>
-        <thead className="sticky top-0 z-20 bg-muted/95 text-xs uppercase tracking-wider text-muted-foreground shadow-[inset_0_-1px_0_hsl(var(--border))] backdrop-blur supports-[backdrop-filter]:bg-muted/80">
+        <thead className="sticky top-0 z-20 bg-card text-sm text-muted-foreground shadow-[inset_0_-1px_0_hsl(var(--border))]">
           <tr>
             {selectable && (
-              <th className="w-10 px-4 py-3 text-left font-medium">
+              <th className="w-10 px-4 py-4 text-left font-medium">
                 <Checkbox
                   aria-label={selectAllLabel}
                   checked={allSelected ? true : someSelected ? "indeterminate" : false}
@@ -133,7 +171,7 @@ export function DataTable<T>({
                 <th
                   key={col.id}
                   className={cn(
-                    "px-4 py-3 font-medium",
+                    "px-4 py-4 font-medium",
                     alignClass(col.align),
                     col.headerClassName,
                   )}
@@ -173,7 +211,7 @@ export function DataTable<T>({
                 <tr key={`sk-${i}`} className="border-t">
                   {selectable && (
                     <td className="px-4 py-3">
-                      <Skeleton className="h-4 w-4 rounded" />
+                      <Skeleton className="h-5 w-5" />
                     </td>
                   )}
                   {columns.map((col) => (
@@ -191,8 +229,8 @@ export function DataTable<T>({
                     key={id}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     className={cn(
-                      "border-t transition-colors",
-                      isSelected ? "bg-primary/5" : "hover:bg-muted/40",
+                      "border-t border-border/60 transition-colors first:border-t-0",
+                      isSelected ? "bg-primary/5" : "hover:bg-accent/40",
                       onRowClick && "cursor-pointer",
                     )}
                   >
@@ -218,6 +256,7 @@ export function DataTable<T>({
               })}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }

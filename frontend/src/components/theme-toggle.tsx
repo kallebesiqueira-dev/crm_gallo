@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const menuRow =
-  "flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-foreground outline-none transition-colors hover:bg-accent focus-visible:bg-accent";
+  "flex h-11 w-full items-center gap-3 rounded-2xl px-3 text-base text-foreground outline-none transition-colors hover:bg-accent focus-visible:bg-accent";
 
 export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "menu" }) {
   const t = useTranslations("common");
@@ -27,9 +27,9 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "menu" })
         aria-pressed={dark}
       >
         {dark ? (
-          <Sun className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <Sun className="h-5 w-5 shrink-0 text-muted-foreground" />
         ) : (
-          <Moon className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <Moon className="h-5 w-5 shrink-0 text-muted-foreground" />
         )}
         <span className="flex-1 text-left">{t("theme")}</span>
         <span

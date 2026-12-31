@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Paperclip, Sparkles, X } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,26 +68,26 @@ export function SupportDialog({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4"
+      className="fixed inset-0 z-[100] grid place-items-center bg-ink/50 backdrop-blur-sm p-4"
       onClick={close}
       role="presentation"
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-xl border bg-background p-5 shadow-2xl"
+        className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-[2rem] bg-card p-6 shadow-2xl gallo-pop"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold">{t("title")}</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight">{t("title")}</h2>
           <button
             type="button"
             onClick={close}
             aria-label={t("cancel")}
-            className="text-muted-foreground transition hover:text-foreground"
+            className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -97,7 +98,7 @@ export function SupportDialog({ open, onClose }: { open: boolean; onClose: () =>
             close();
             window.dispatchEvent(new Event("gallo:tour-start"));
           }}
-          className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg border border-input py-2 text-sm font-medium text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+          className="mb-4 flex w-full items-center justify-center gap-2 h-11 rounded-full border border-input text-sm font-medium text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
         >
           <Sparkles className="h-4 w-4" />
           {tTour("replay")}
@@ -144,7 +145,7 @@ export function SupportDialog({ open, onClose }: { open: boolean; onClose: () =>
               />
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-input px-3 py-2.5 text-sm text-muted-foreground transition hover:border-primary/50">
+            <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-input px-3 py-2.5 text-sm text-muted-foreground transition hover:border-primary/50">
               <Paperclip className="h-4 w-4 shrink-0" />
               <span className="flex-1 truncate">{screenshot ? screenshot.name : t("attach")}</span>
               <input
@@ -157,7 +158,7 @@ export function SupportDialog({ open, onClose }: { open: boolean; onClose: () =>
 
             <p className="text-xs text-muted-foreground">{t("autoInfo")}</p>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <Notice>{error}</Notice>}
 
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="ghost" onClick={close}>

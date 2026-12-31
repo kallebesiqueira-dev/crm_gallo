@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { defaultLocale } from "@/i18n/config";
+import { headers } from "next/headers";
+import { defaultLocale, locales } from "@/i18n/config";
 
 /**
  * Top-level redirect shim for `/sign/{token}`.
@@ -18,5 +19,7 @@ export default async function SignRedirect({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  redirect(`/${defaultLocale}/sign/${token}`);
+  const asked = ((await headers()).get("accept-language") ?? "").toLowerCase().split(",").map((l) => l.trim().slice(0, 2));
+  const locale = asked.find((l) => (locales as readonly string[]).includes(l)) ?? defaultLocale;
+  redirect(`/${locale}/sign/${token}`);
 }

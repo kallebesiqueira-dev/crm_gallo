@@ -11,6 +11,7 @@ from app.cookies import ACCESS_TOKEN_COOKIE
 from app.database import get_db, set_current_org_id
 from app.models import Organization, OrgMembership, User, UserRole
 from app.security import decode_token
+from app.services.budget import spend_demo_change
 
 settings = get_settings()
 
@@ -75,7 +76,28 @@ async def get_current_user(
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise credentials_exc
+    if user.is_demo:
+        await _limit_demo(request, user)
     return user
+
+
+_DEMO_BODY_BYTES = 16_000
+
+
+async def _limit_demo(request: Request, user: User) -> None:
+    """Keep one anonymous visitor from filling the database."""
+    path = request.url.path
+    if (
+        request.method in {"GET", "HEAD", "OPTIONS"}
+        or path.startswith(("/api/auth/", "/api/assistant/"))
+        or getattr(request.state, "demo_change_counted", False)
+    ):
+        return
+    request.state.demo_change_counted = True
+    size = request.headers.get("content-length", "0")
+    too_big = not size.isdigit() or int(size) > _DEMO_BODY_BYTES
+    if too_big or not await spend_demo_change(user.last_active_org_id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="demo_not_available")
 
 
 def require_roles(*allowed: UserRole):
@@ -179,7 +201,7 @@ async def get_current_org_id(
     # them out of the very endpoints they need to do so. The membership
     # lookup only runs while the flag is on AND the user hasn't enrolled
     # yet, so an enrolled user (the steady state) pays nothing.
-    if settings.mfa_required_for_privileged and not user.mfa_enabled:
+    if settings.mfa_required_for_privileged and not user.mfa_enabled and not user.is_demo:
         if await holds_privileged_role(db, user.id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

@@ -16,6 +16,7 @@ import {
   Send,
   Trash2,
 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
@@ -25,6 +26,7 @@ import { SignaturePanel } from "@/components/signature-panel";
 import { PageSpinner } from "@/components/page-spinner";
 import { api, type Contract, type DocumentTemplate, type FileAttachment } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import { dayDate, money } from "@/lib/utils";
 import { STATUS_VARIANT } from "../status";
 
 export default function ContractDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -46,7 +48,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
   const [error, setError] = useState<string | null>(null);
   const pollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const money = (n: number) => (contract ? `${contract.currency} ${n.toFixed(2)}` : n.toFixed(2));
+  const amount = (n: number) => money(n, contract?.currency ?? "EUR", locale);
 
   const loadDocs = useCallback(async () => {
     try {
@@ -142,7 +144,12 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
     setError(null);
     const before = docs.length;
     try {
-      await api.generateContractPdf(token, id);
+      const { download_url } = await api.generateContractPdf(token, id);
+      if (download_url) {
+        await api.downloadPdf(download_url, `${contract?.number ?? id}.pdf`, locale);
+        setGenerating(false);
+        return;
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
       setGenerating(false);
@@ -181,7 +188,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
-  if (error && !contract) return <p className="text-sm text-destructive">{error}</p>;
+  if (error && !contract) return <Notice>{error}</Notice>;
   if (!contract) return <PageSpinner />;
 
   const isDraft = contract.status === "draft";
@@ -191,14 +198,14 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
   const canResend = contract.status !== "draft";
 
   const fmtDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString(locale) : "—";
+    d ? dayDate(d).toLocaleDateString(locale) : "—";
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">{contract.title}</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{contract.title}</h1>
             <Badge variant={STATUS_VARIANT[contract.status]}>
               {t(`statuses.${contract.status}`)}
             </Badge>
@@ -224,7 +231,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
                 <Send className="h-4 w-4" />
                 {t("send")}
               </Button>
-              <Button size="sm" variant="destructive" disabled={busy} onClick={handleDelete}>
+              <Button size="sm" variant="danger" disabled={busy} onClick={handleDelete}>
                 <Trash2 className="h-4 w-4" />
                 {tCommon("delete")}
               </Button>
@@ -251,7 +258,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
             </Button>
           )}
           {(isSigned || isActive) && (
-            <Button size="sm" variant="destructive" disabled={busy} onClick={handleTerminate}>
+            <Button size="sm" variant="danger" disabled={busy} onClick={handleTerminate}>
               <Ban className="h-4 w-4" />
               {t("terminate")}
             </Button>
@@ -265,7 +272,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
         </div>
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <Notice>{error}</Notice>}
 
       {contract.superseded_by && (
         <Card>
@@ -283,7 +290,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-x-8 gap-y-3 p-6 text-sm sm:grid-cols-2">
-          <Field label={t("value")} value={money(contract.value)} />
+          <Field label={t("value")} value={amount(contract.value)} />
           <Field label={t("currency")} value={contract.currency} />
           <Field label={t("effectiveDate")} value={fmtDate(contract.effective_date)} />
           <Field label={t("endDate")} value={fmtDate(contract.end_date)} />
@@ -319,7 +326,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
             <div className="min-w-[200px] flex-1 space-y-1.5">
               <label
                 htmlFor="apply-template"
-                className="text-xs uppercase tracking-wider text-muted-foreground"
+                className="text-xs text-muted-foreground"
               >
                 {tTpl("applyToContract")}
               </label>
@@ -348,7 +355,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
       {contract.body && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("termsSection")}</CardTitle>
+            <CardTitle>{t("termsSection")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="whitespace-pre-wrap text-sm">{contract.body}</p>
@@ -359,7 +366,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
       {contract.notes && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("notes")}</CardTitle>
+            <CardTitle>{t("notes")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="whitespace-pre-wrap text-sm">{contract.notes}</p>
@@ -370,7 +377,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">{t("documents")}</CardTitle>
+            <CardTitle>{t("documents")}</CardTitle>
             <Button size="sm" variant="outline" disabled={generating} onClick={generatePdf}>
               {generating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -385,7 +392,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
           {docs.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noDocuments")}</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border">
               {docs.map((doc) => (
                 <li key={doc.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                   <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -394,9 +401,9 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
                     type="button"
                     onClick={() => download(doc)}
                     aria-label={t("generatePdf")}
-                    className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="inline-grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                   </button>
                 </li>
               ))}
@@ -417,7 +424,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-xs uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className="font-medium tabular-nums">{value}</span>
     </div>
   );

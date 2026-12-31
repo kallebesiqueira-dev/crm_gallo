@@ -17,13 +17,15 @@ import {
 } from "@dnd-kit/core";
 import { useDraggable } from "@dnd-kit/core";
 import { Plus, Trash2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/confirm-dialog";
 import { api, ApiError, type Deal, type DealStage } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { EggShape } from "@/components/dashboard/egg";
+import { cn, dayDate, money } from "@/lib/utils";
 import { ActionIcon } from "@/lib/action-icons";
 
 const STAGES: DealStage[] = [
@@ -34,13 +36,6 @@ const STAGES: DealStage[] = [
   "won",
   "lost",
 ];
-
-const CURRENCY_SYMBOL: Record<string, string> = { EUR: "€", CHF: "CHF ", USD: "$", GBP: "£" };
-
-function formatMoney(value: number, currency: string, locale: string) {
-  const symbol = CURRENCY_SYMBOL[currency] ?? "";
-  return `${symbol}${value.toLocaleString(locale, { maximumFractionDigits: 0 })}`;
-}
 
 export default function PipelinePage() {
   const t = useTranslations("pipeline");
@@ -54,7 +49,7 @@ export default function PipelinePage() {
 
   async function handleDelete(deal: Deal) {
     const ok = await confirm({
-      title: tCommon("confirmDelete"),
+      title: tCommon("confirmTrash"),
       tone: "danger",
       confirmLabel: tCommon("delete"),
     });
@@ -124,8 +119,8 @@ export default function PipelinePage() {
     const moving = deals.find((d) => d.id === dealId);
     if (!moving || moving.stage === targetStage) return;
 
-    const targetMax = Math.max(0, ...byStage[targetStage].map((d) => d.sort_index));
-    const newSortIndex = targetMax + 1;
+    // The card lands on top of its new column, where the person is looking.
+    const newSortIndex = Math.min(1, ...byStage[targetStage].map((d) => d.sort_index)) - 1;
 
     setDeals((prev) =>
       prev.map((d) =>
@@ -150,8 +145,8 @@ export default function PipelinePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <Button asChild>
           <Link href={`/${locale}/pipeline/new`}>
             <Plus className="h-4 w-4" />
@@ -161,18 +156,18 @@ export default function PipelinePage() {
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       <DndContext
+        // Refocusing the card after a drop would scroll the page to it.
+        accessibility={{ restoreFocus: false }}
         sensors={sensors}
         collisionDetection={closestCorners}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       >
-        <div className="grid gap-3 overflow-x-auto pb-4 md:grid-cols-3 xl:grid-cols-6">
+        <div className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 xl:mx-0 xl:grid xl:grid-cols-6 xl:px-0">
           {STAGES.map((stage) => (
             <Column
               key={stage}
@@ -210,6 +205,7 @@ function Column({
   deleteLabel?: string;
 }) {
   const locale = useLocale();
+  const t = useTranslations("pipeline");
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const total = deals.reduce((acc, d) => acc + d.value, 0);
 
@@ -217,27 +213,28 @@ function Column({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex min-h-[300px] flex-col rounded-xl border bg-card p-3 transition-colors",
-        isOver && "border-primary bg-primary/5",
+        "magic flex max-h-[calc(100dvh-10.5rem)] min-h-[60dvh] w-[17rem] shrink-0 snap-start flex-col rounded-[1.75rem] bg-card p-3 transition-shadow xl:w-auto",
+        isOver && "ring-2 ring-primary",
       )}
     >
-      <div className="mb-3 flex items-center justify-between">
-        <div>
-          <div className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-sm font-semibold text-transparent dark:from-violet-400 dark:to-fuchsia-400">
+      <div className="mb-3 flex items-center gap-2.5">
+        <EggShape stage={stage} className="h-10 w-8 shrink-0" />
+        <div className="min-w-0">
+          <div className="truncate font-display text-base font-semibold tracking-tight">
             {label}
           </div>
           <div className="text-xs text-muted-foreground">
-            {deals.length} · {formatMoney(total, deals[0]?.currency ?? "EUR", locale)}
+            {deals.length} · {money(total, deals[0]?.currency ?? "EUR", locale, 0)}
           </div>
         </div>
       </div>
-      <div className="space-y-2">
+      <div className="-mx-1 min-h-0 flex-1 space-y-2 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]">
         {deals.map((d) => (
           <DealCard key={d.id} deal={d} onDelete={onDelete} deleteLabel={deleteLabel} />
         ))}
         {deals.length === 0 && (
-          <div className="rounded-md border border-dashed py-6 text-center text-xs text-muted-foreground">
-            ·
+          <div className="rounded-2xl border-2 border-dashed px-3 py-10 text-center text-sm text-muted-foreground">
+            {t("dropHere")}
           </div>
         )}
       </div>
@@ -258,20 +255,16 @@ function DealCard({
 }) {
   const locale = useLocale();
   const t = useTranslations("pipeline");
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: deal.id,
   });
-  const style = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
-    : undefined;
-
   return (
     <Card
       ref={setNodeRef}
-      style={style}
       className={cn(
-        "relative p-3",
-        (dragging || isDragging) && "opacity-60 shadow-lg",
+        "relative rounded-2xl border-0 bg-muted p-3.5 transition-colors hover:bg-accent",
+        dragging && "shadow-2xl",
+        isDragging && !dragging && "opacity-40",
       )}
     >
       {/* Drag handle covers the whole card except the delete button.
@@ -282,7 +275,7 @@ function DealCard({
         {...attributes}
         className="cursor-grab touch-manipulation active:cursor-grabbing"
       >
-        <div className="pr-6 text-sm font-medium">
+        <div className="pr-8 text-base font-medium leading-snug">
           <a
             href={`/${locale}/pipeline/${deal.id}`}
             onPointerDown={(e) => e.stopPropagation()}
@@ -293,32 +286,32 @@ function DealCard({
           </a>
         </div>
         <div className="mt-1 flex items-center justify-between text-xs">
-          <span className="font-mono text-muted-foreground">
-            {formatMoney(deal.value, deal.currency, locale)}
+          <span className="text-sm font-semibold tabular-nums">
+            {money(deal.value, deal.currency, locale, 0)}
           </span>
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="bg-card">
             {deal.probability}%
           </Badge>
         </div>
         {deal.expected_close_date && (
-          <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-            {new Date(deal.expected_close_date).toLocaleDateString(locale)}
+          <div className="mt-1 text-xs text-muted-foreground">
+            {dayDate(deal.expected_close_date).toLocaleDateString(locale)}
           </div>
         )}
         {deal.next_action_at ? (
           <div className={cn(
-            "mt-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px]",
+            "mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs",
             new Date(deal.next_action_at) < new Date()
-              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+              ? "bg-coral text-ink"
               : new Date(deal.next_action_at).toDateString() === new Date().toDateString()
-              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+              ? "bg-sun text-ink"
+              : "bg-card text-muted-foreground",
           )}>
             <ActionIcon type={deal.next_action_type} className="h-3 w-3" />
             <span>{new Date(deal.next_action_at).toLocaleDateString(locale)}</span>
           </div>
         ) : (
-          <div className="mt-1.5 text-[10px] italic text-muted-foreground/40">
+          <div className="mt-1.5 text-xs text-muted-foreground">
             {t("noFollowUp")}
           </div>
         )}
@@ -331,9 +324,9 @@ function DealCard({
             onDelete(deal);
           }}
           aria-label={deleteLabel ?? "delete"}
-          className="absolute right-2 top-2 text-muted-foreground hover:text-destructive"
+          className="absolute right-1 top-1 grid h-10 w-10 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-card hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash2 className="h-4 w-4" />
         </button>
       )}
     </Card>

@@ -265,7 +265,7 @@ async def summarize(
         )
     ).all()
 
-    await ensure_credits(db, org_id)
+    await ensure_credits(db, org_id, user)
     with llm.capture_usage() as usage:
         summary = await summarize_customer(
             customer, user.locale, open_deals=open_deals, open_tasks=open_tasks

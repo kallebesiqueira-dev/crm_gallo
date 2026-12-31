@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,7 +63,7 @@ export default function NewProductPage() {
   return (
     <Card className="mx-auto max-w-3xl">
       <CardHeader>
-        <CardTitle>{t("new")}</CardTitle>
+        <CardTitle className="text-2xl sm:text-3xl">{t("new")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -116,7 +117,7 @@ export default function NewProductPage() {
           <label className="flex items-center gap-2 self-end pb-2 text-sm">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-input"
+              
               checked={form.active}
               onChange={(e) => set("active", e.target.checked)}
             />
@@ -131,7 +132,7 @@ export default function NewProductPage() {
               onChange={(e) => set("description", e.target.value)}
             />
           </div>
-          {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          {error && <Notice className="sm:col-span-2">{error}</Notice>}
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>
               {tLeads("save")}

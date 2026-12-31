@@ -57,7 +57,7 @@ export function CustomFieldsInput({ entityType, value, onChange }: Props) {
 
   return (
     <div className="space-y-3 sm:col-span-2">
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">
+      <div className="text-xs text-muted-foreground">
         {t("sectionTitle")}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -110,7 +110,7 @@ function FieldWidget({
           <input
             id={id}
             type="checkbox"
-            className="h-4 w-4 rounded border-input"
+            
             checked={Boolean(value)}
             onChange={(e) => onChange(e.target.checked)}
           />
@@ -176,7 +176,7 @@ function FieldWidget({
                 <label key={o} className="flex items-center gap-1.5 text-sm">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-input"
+                    
                     checked={checked}
                     onChange={(e) =>
                       onChange(
@@ -243,13 +243,13 @@ export function CustomFieldsDisplay({
 
   return (
     <div className="space-y-2">
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">
+      <div className="text-xs text-muted-foreground">
         {t("sectionTitle")}
       </div>
       <dl className="grid gap-3 sm:grid-cols-2">
         {rows.map((d) => (
           <div key={d.id}>
-            <dt className="text-xs uppercase tracking-wider text-muted-foreground">
+            <dt className="text-xs text-muted-foreground">
               {d.label}
             </dt>
             <dd className="mt-1 text-sm">{formatValue(d, value?.[d.key])}</dd>

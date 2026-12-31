@@ -34,6 +34,7 @@ from app.audit import record_audit
 from app.config import get_settings
 from app.cookies import issue_csrf_token, set_auth_cookies
 from app.database import get_db
+from app.demo import block_demo_writes
 from app.deps import get_current_membership, get_current_org_id, get_current_user
 from app.events import EventType, record_event
 from app.logging_setup import get_logger
@@ -494,6 +495,7 @@ async def register_with_invite(
     "/accept-invite",
     response_model=InviteOut,
     summary="Accept an org invite while already logged in",
+    dependencies=[Depends(block_demo_writes)],
 )
 @limiter.limit(f"{settings.rate_limit_login_per_minute}/minute")
 async def accept_invite_logged_in(

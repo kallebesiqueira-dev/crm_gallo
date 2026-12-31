@@ -306,6 +306,9 @@ class ApiKeyScope(str, enum.Enum):
 # existing `from app.models import SoftDeleteMixin` keeps working.
 from app.mixins import SoftDeleteMixin  # noqa: E402
 
+DEMO_EMAIL_DOMAIN = "demo.gallo-crm.dev"
+SHARED_DEMO_EMAIL = "demo@gallo-crm.dev"
+
 
 class Organization(Base):
     """A tenant. Owns billing, subscriptions, and every domain entity
@@ -593,6 +596,12 @@ class User(Base):
     memberships: Mapped[list[OrgMembership]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+
+    @property
+    def is_demo(self) -> bool:
+        """Belongs to an anonymous demo visitor, or to the shared demo account
+        of scripts/seed_demo.py, whose password is public."""
+        return self.email.endswith(f"@{DEMO_EMAIL_DOMAIN}") or self.email == SHARED_DEMO_EMAIL
 
 
 class Lead(SoftDeleteMixin, Base):

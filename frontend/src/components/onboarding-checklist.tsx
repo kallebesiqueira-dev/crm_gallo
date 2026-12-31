@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, Circle, X, ChevronRight } from "lucide-react";
+import { useCurrentUser } from "@/lib/use-dashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, type OnboardingChecklist, type OnboardingStep } from "@/lib/api";
@@ -19,6 +20,7 @@ const DISMISSED_KEY = "onboarding_dismissed";
 
 export function OnboardingChecklistWidget({ locale }: { locale: string }) {
   const t = useTranslations("onboarding");
+  const user = useCurrentUser().data;
   const [checklist, setChecklist] = useState<OnboardingChecklist | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
@@ -35,14 +37,16 @@ export function OnboardingChecklistWidget({ locale }: { locale: string }) {
     setDismissed(true);
   }
 
+  // The demo company is already set up.
+  if (!user || user.email.endsWith("@demo.gallo-crm.dev")) return null;
   if (dismissed || !checklist || checklist.done) return null;
 
   return (
-    <Card data-tour="checklist" className="border-primary/20 bg-primary/5">
+    <Card data-tour="checklist" className="col-span-full border-0">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle className="text-base">{t("title")}</CardTitle>
+            <CardTitle>{t("title")}</CardTitle>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {t("completed", { completed: checklist.completed, total: checklist.total })}
             </p>

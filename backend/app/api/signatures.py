@@ -41,6 +41,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.audit import record_audit
 from app.config import get_settings
 from app.database import get_db, set_current_org_id
+from app.demo import hidden_from, is_demo_org
 from app.deps import ensure_can_mutate, get_current_org_id, get_current_user
 from app.events import EventType, record_event
 from app.logging_setup import get_logger
@@ -64,6 +65,7 @@ from app.schemas import (
     SignatureSignIn,
 )
 from app.signing import get_provider, store_signature_artifact
+from app.signing.providers import ManualProvider
 from app.webhook_sign import SIGNATURE_HEADER, verify_signature
 
 router = APIRouter(prefix="/api/signatures", tags=["signatures"])
@@ -136,7 +138,7 @@ async def _get_request_or_404(
     return req
 
 
-async def _get_request_by_token(db: AsyncSession, token: str) -> SignatureRequest:
+async def _get_request_by_token(request: Request, db: AsyncSession, token: str) -> SignatureRequest:
     """Resolve a request from its bearer token. Sets the RLS GUC from the
     token's org prefix first so the (RLS-scoped) lookup can see the row."""
     org_id = _org_from_token(token)
@@ -150,7 +152,7 @@ async def _get_request_by_token(db: AsyncSession, token: str) -> SignatureReques
         )
     )
     req = result.scalar_one_or_none()
-    if req is None:
+    if req is None or await hidden_from(request, db, org_id):
         # 404 for a bad/forged token — no signal about which orgs exist.
         raise HTTPException(status_code=404, detail="Signature request not found")
     return req
@@ -278,19 +280,22 @@ async def _complete_signature(
         "signed_at": now.isoformat(),
         "via": via,
     }
-    att = await store_signature_artifact(
-        db,
-        organization_id=req.organization_id,
-        request_id=req.id,
-        filename=f"signature-{doc_number or req.id}-audit.json",
-        audit_trail=audit_trail,
-    )
+    # A demo keeps no files.
+    att = None
+    if not await is_demo_org(db, req.organization_id):
+        att = await store_signature_artifact(
+            db,
+            organization_id=req.organization_id,
+            request_id=req.id,
+            filename=f"signature-{doc_number or req.id}-audit.json",
+            audit_trail=audit_trail,
+        )
 
     req.status = SignatureStatus.signed
     req.signed_at = now
     req.signed_ip = ip
     req.signed_user_agent = user_agent
-    req.signed_document_key = att.storage_key
+    req.signed_document_key = att.storage_key if att else None
 
     await record_audit(
         db,
@@ -299,7 +304,11 @@ async def _complete_signature(
         entity_type="signature_request",
         entity_id=req.id,
         organization_id=req.organization_id,
-        metadata={"provider": req.provider, "via": via, "artifact_id": str(att.id)},
+        metadata={
+            "provider": req.provider,
+            "via": via,
+            "artifact_id": str(att.id) if att else None,
+        },
     )
     await record_event(
         db,
@@ -409,7 +418,8 @@ async def create_signature_request(
         organization_id=org_id,
         quote_id=payload.quote_id,
         contract_id=payload.contract_id,
-        provider=get_settings().signing_provider.lower(),
+        # A demo signs in the app, whatever vendor the server is set up with.
+        provider="manual" if user.is_demo else get_settings().signing_provider.lower(),
         status=SignatureStatus.drafted,
         signer_name=payload.signer_name,
         signer_email=str(payload.signer_email),
@@ -465,7 +475,7 @@ async def send_signature_request(
     req.status = SignatureStatus.sent
     req.sent_at = datetime.now(UTC)
 
-    provider = get_provider()
+    provider = ManualProvider() if user.is_demo else get_provider()
     handle = await provider.create_envelope(req)
     if handle.external_id is not None:
         req.external_id = handle.external_id
@@ -553,11 +563,12 @@ async def delete_signature_request(
 @router.get("/sign/{token}", response_model=SignatureSignContext)
 async def view_signing_page(
     token: str,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> SignatureSignContext:
     """The signer's view of the envelope. No auth — the token is the
     credential. Fetching marks a `sent` request `viewed`."""
-    req = await _get_request_by_token(db, token)
+    req = await _get_request_by_token(request, db, token)
     if req.status in (SignatureStatus.signed, SignatureStatus.countersigned):
         raise HTTPException(status_code=410, detail="This document has already been signed.")
     if req.status in (SignatureStatus.declined, SignatureStatus.cancelled):
@@ -603,7 +614,7 @@ async def submit_signature(
 ) -> SignatureRequestOut:
     """The signer signs (manual provider). Captures IP / user-agent
     server-side as the consent record."""
-    req = await _get_request_by_token(db, token)
+    req = await _get_request_by_token(request, db, token)
     if req.status not in _OPEN_FOR_SIGNER:
         raise HTTPException(
             status_code=409,
@@ -618,16 +629,17 @@ async def submit_signature(
         via="manual",
     )
     await db.commit()
-    return _to_out(await _get_request_by_token(db, token))
+    return _to_out(await _get_request_by_token(request, db, token))
 
 
 @router.post("/sign/{token}/decline", response_model=SignatureRequestOut)
 async def decline_signature(
     token: str,
     payload: SignatureDeclineIn,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> SignatureRequestOut:
-    req = await _get_request_by_token(db, token)
+    req = await _get_request_by_token(request, db, token)
     if req.status not in _OPEN_FOR_SIGNER:
         raise HTTPException(
             status_code=409,
@@ -643,7 +655,7 @@ async def decline_signature(
         payload={"signature_request_id": req.id, **_doc_ref(req)},
     )
     await db.commit()
-    return _to_out(await _get_request_by_token(db, token))
+    return _to_out(await _get_request_by_token(request, db, token))
 
 
 # ---------- inbound vendor webhook ----------

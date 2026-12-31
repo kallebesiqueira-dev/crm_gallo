@@ -10,9 +10,10 @@ import {
   Loader2,
   Trash2,
 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { api, type Notification } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, dateTime } from "@/lib/utils";
 
 /**
  * Header bell — unread badge + dropdown of recent notifications.
@@ -141,13 +142,13 @@ export function NotificationsBell() {
         type="button"
         onClick={() => (open ? setOpen(false) : openDropdown())}
         aria-label={t("bell")}
-        className="relative inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full sm:h-9 sm:w-9 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
       >
         <Bell className="h-4 w-4" />
         {unread > 0 && (
           <span
             className={cn(
-              "absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10px] font-medium leading-tight text-destructive-foreground",
+              "absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-xs font-medium leading-tight text-destructive-foreground",
             )}
           >
             {unread > 99 ? "99+" : unread}
@@ -156,9 +157,9 @@ export function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="fixed left-2 right-2 top-full z-50 mt-2 rounded-md border bg-popover text-popover-foreground shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:w-96 sm:shadow-md">
-          <div className="flex items-center justify-between border-b px-3 py-2">
-            <div className="text-sm font-semibold">{t("title")}</div>
+        <div className="fixed left-3 right-3 top-full z-50 mt-1 overflow-hidden rounded-[1.75rem] bg-popover text-popover-foreground shadow-2xl ring-1 ring-border sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-96">
+          <div className="flex items-center justify-between border-b px-5 py-3">
+            <div className="font-display text-lg font-semibold tracking-tight">{t("title")}</div>
             {unread > 0 && (
               <Button
                 type="button"
@@ -166,12 +167,12 @@ export function NotificationsBell() {
                 variant="ghost"
                 onClick={markAll}
                 disabled={busy}
-                className="h-7 gap-1 text-xs"
+                
               >
                 {busy ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
-                  <CheckCheck className="h-3 w-3" />
+                  <CheckCheck className="h-4 w-4" />
                 )}
                 {t("markAllRead")}
               </Button>
@@ -182,16 +183,14 @@ export function NotificationsBell() {
               <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
             </div>
           ) : items.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              {t("empty")}
-            </p>
+            <EmptyState compact title={t("empty")} />
           ) : (
             <ul className="max-h-[400px] divide-y overflow-y-auto">
               {items.map((n) => (
                 <li
                   key={n.id}
                   className={cn(
-                    "group flex cursor-pointer items-start gap-2 px-3 py-2.5 text-sm transition-colors hover:bg-muted/60",
+                    "group flex cursor-pointer items-start gap-2 px-5 py-3 text-sm transition-colors hover:bg-muted/60",
                     !n.read_at && "bg-primary/5",
                   )}
                   onClick={() => click(n)}
@@ -209,26 +208,26 @@ export function NotificationsBell() {
                       </div>
                     )}
                     <div className="mt-1 text-xs text-muted-foreground">
-                      {formatWhen(n.created_at)}
+                      {dateTime(n.created_at, locale)}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={(e) => dismiss(n, e)}
                     aria-label={t("dismiss")}
-                    className="invisible mt-1 rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive group-hover:visible"
+                    className="inline-grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <div className="border-t px-3 py-2">
+          <div className="border-t p-2">
             <Link
               href={`/${locale}/notifications`}
               onClick={() => setOpen(false)}
-              className="block text-center text-xs font-medium text-primary hover:underline"
+              className="block rounded-full py-2.5 text-center text-sm font-medium text-primary hover:bg-accent"
             >
               {t("viewAll")}
             </Link>
@@ -237,18 +236,4 @@ export function NotificationsBell() {
       )}
     </div>
   );
-}
-
-function formatWhen(iso: string): string {
-  try {
-    const d = new Date(iso);
-    const now = Date.now();
-    const diffMin = Math.round((now - d.getTime()) / 60_000);
-    if (diffMin < 1) return "just now";
-    if (diffMin < 60) return `${diffMin}m ago`;
-    if (diffMin < 60 * 24) return `${Math.round(diffMin / 60)}h ago`;
-    return d.toLocaleDateString();
-  } catch {
-    return iso;
-  }
 }

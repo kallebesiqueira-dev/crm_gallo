@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { useTranslations } from "next-intl";
 import { Copy, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -126,12 +128,12 @@ export function MfaCard({ onEnabled }: { onEnabled?: () => void } = {}) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        {loadError && <p className="text-sm text-destructive">{loadError}</p>}
+        {loadError && <Notice>{loadError}</Notice>}
 
         {/* Fresh backup codes — render at the top so they can't be
             scrolled past by accident. */}
         {freshBackupCodes && (
-          <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
             <div className="mb-2 font-semibold text-amber-700 dark:text-amber-300">
               {t("backupCodesTitle")}
             </div>
@@ -188,7 +190,7 @@ export function MfaCard({ onEnabled }: { onEnabled?: () => void } = {}) {
             <p className="text-sm text-muted-foreground">{t("disabledBody")}</p>
             <Button onClick={startSetup}>{t("enableButton")}</Button>
             {enrollError && (
-              <p className="text-sm text-destructive">{enrollError}</p>
+              <Notice>{enrollError}</Notice>
             )}
           </div>
         )}
@@ -207,26 +209,16 @@ function EnrollSection(props: {
   onCancel: () => void;
 }) {
   const t = useTranslations("mfa");
-  // We don't ship a QR rendering library — instead we use the
-  // openly-hosted Google Chart API to render the otpauth:// URI as a
-  // PNG QR. Acceptable in dev; production should swap for a
-  // client-side renderer (e.g. `qrcode.react`) to avoid third-party
-  // requests during enrollment.
-  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(props.setup.provisioning_uri)}`;
   return (
     <form onSubmit={props.onSubmit} className="space-y-4">
       <div className="grid gap-4 md:grid-cols-[200px_1fr]">
-        <img
-          src={qrSrc}
-          alt="MFA QR code"
-          width={200}
-          height={200}
-          className="rounded-md border bg-white p-2"
-        />
+        <div className="w-fit rounded-3xl bg-white p-4">
+          <QRCodeSVG value={props.setup.provisioning_uri} size={168} title={t("enrollScanHint")} />
+        </div>
         <div className="space-y-2 text-sm">
           <p className="text-muted-foreground">{t("enrollScanHint")}</p>
           <div>
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               {t("enrollManualKey")}
             </Label>
             <code className="mt-1 block break-all rounded bg-muted px-2 py-1 font-mono text-xs">
@@ -249,7 +241,7 @@ function EnrollSection(props: {
           placeholder="123456"
         />
       </div>
-      {props.error && <p className="text-sm text-destructive">{props.error}</p>}
+      {props.error && <Notice>{props.error}</Notice>}
       <div className="flex gap-2">
         <Button type="submit" disabled={props.busy}>
           {props.busy ? t("enrolling") : t("enrollConfirm")}
@@ -275,7 +267,7 @@ function DisableSection(props: {
   const t = useTranslations("mfa");
   return (
     <form onSubmit={props.onSubmit} className="space-y-4">
-      <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
+      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
         <p className="font-medium text-emerald-700 dark:text-emerald-300">
           {t("enabledBanner")}
         </p>
@@ -309,7 +301,7 @@ function DisableSection(props: {
           />
         </div>
       </div>
-      {props.error && <p className="text-sm text-destructive">{props.error}</p>}
+      {props.error && <Notice>{props.error}</Notice>}
       <Button type="submit" variant="destructive" disabled={props.busy}>
         {props.busy ? t("disabling") : t("disableButton")}
       </Button>

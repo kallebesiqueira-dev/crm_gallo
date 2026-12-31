@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Pencil, Trash2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -15,6 +16,7 @@ import { NotesPanel } from "@/components/notes-panel";
 import { PageSpinner } from "@/components/page-spinner";
 import { useToast } from "@/components/toast-provider";
 import { useCompanyRollup, useDeleteCompany } from "@/lib/use-companies";
+import { dateTime, money } from "@/lib/utils";
 
 export default function CompanyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -47,7 +49,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
   }
 
   if (rollupQuery.isError && !data) {
-    return <p className="text-sm text-destructive">{(rollupQuery.error as Error).message}</p>;
+    return <Notice>{(rollupQuery.error as Error).message}</Notice>;
   }
   if (!data) return <PageSpinner />;
 
@@ -63,14 +65,14 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
                 <CardTitle className="break-words text-2xl">{company.name}</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">{company.industry ?? "—"}</p>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                 <Button asChild size="sm">
                   <Link href={`/${locale}/companies/${company.id}/edit`}>
                     <Pencil className="h-4 w-4" />
                     {tCommon("edit")}
                   </Link>
                 </Button>
-                <Button type="button" variant="destructive" size="sm" onClick={handleDelete}>
+                <Button type="button" variant="danger" size="sm" onClick={handleDelete}>
                   <Trash2 className="h-4 w-4" />
                   {tCommon("delete")}
                 </Button>
@@ -85,11 +87,11 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
             <Field label={t("size")} value={company.size != null ? String(company.size) : null} />
             <Field
               label={t("created")}
-              value={new Date(company.created_at).toLocaleString(locale)}
+              value={dateTime(company.created_at, locale)}
             />
             {company.address && (
               <div className="sm:col-span-2">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {t("address")}
                 </div>
                 <p className="mt-1 text-sm">{company.address}</p>
@@ -97,7 +99,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
             )}
             {company.notes && (
               <div className="sm:col-span-2">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {t("notes")}
                 </div>
                 <p className="mt-1 whitespace-pre-wrap text-sm">{company.notes}</p>
@@ -107,7 +109,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
               <CustomFieldsDisplay entityType="company" value={company.custom_fields} />
             </div>
             <div className="sm:col-span-2">
-              <div className="mb-1.5 text-xs uppercase tracking-wider text-muted-foreground">
+              <div className="mb-1.5 text-xs text-muted-foreground">
                 {tTags("title")}
               </div>
               <EntityTags entityType="company" entityId={company.id} />
@@ -122,7 +124,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("customers")}</CardTitle>
+            <CardTitle>{t("customers")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {customers.length === 0 && leads.length === 0 ? (
@@ -154,7 +156,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("deals")}</CardTitle>
+            <CardTitle>{t("deals")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {deals.length === 0 ? (
@@ -163,12 +165,12 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
               deals.map((d) => (
                 <Link
                   key={d.id}
-                  href={`/${locale}/pipeline`}
+                  href={`/${locale}/pipeline/${d.id}`}
                   className="flex items-center justify-between text-sm hover:underline"
                 >
                   <span className="text-primary">{d.title}</span>
                   <span className="text-muted-foreground">
-                    {d.value.toLocaleString(locale, { style: "currency", currency: d.currency })}
+                    {money(d.value, d.currency, locale, 0)}
                   </span>
                 </Link>
               ))
@@ -183,7 +185,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
 function Field({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 break-words text-sm">{value || "—"}</div>
     </div>
   );

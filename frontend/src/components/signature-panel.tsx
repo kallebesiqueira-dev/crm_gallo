@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, Loader2, Plus, Send, X } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
@@ -35,6 +36,7 @@ export function SignaturePanel({
   documentStatus: string;
 }) {
   const t = useTranslations("signatures");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const confirm = useConfirm();
 
@@ -109,7 +111,8 @@ export function SignaturePanel({
 
   async function copyLink(url: string, id: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      // The page opens in the language of whoever sent it.
+      await navigator.clipboard.writeText(url.replace(/\/sign\/(?=[^/]+$)/, `/${locale}/sign/`));
       setCopiedId(id);
       setTimeout(() => setCopiedId((c) => (c === id ? null : c)), 2000);
     } catch {
@@ -156,7 +159,7 @@ export function SignaturePanel({
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base">{t("panelTitle")}</CardTitle>
+          <CardTitle>{t("panelTitle")}</CardTitle>
           {canRequest && !creating && (
             <Button size="sm" variant="outline" onClick={() => setCreating(true)}>
               <Plus className="h-4 w-4" />
@@ -166,14 +169,16 @@ export function SignaturePanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         {!canRequest && requests.length === 0 && (
-          <p className="text-sm text-muted-foreground">{t("requestOnlyWhenSent")}</p>
+          <p className="text-sm text-muted-foreground">
+            {documentStatus === "draft" ? t("requestOnlyWhenSent") : t("empty")}
+          </p>
         )}
 
         {creating && (
-          <form onSubmit={handleCreate} className="space-y-3 rounded-md border p-3">
+          <form onSubmit={handleCreate} className="space-y-3 rounded-3xl bg-muted/60 p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="signerName">{t("signerName")}</Label>
@@ -227,10 +232,10 @@ export function SignaturePanel({
         {requests.length === 0 && !creating ? (
           canRequest && <p className="text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y overflow-hidden rounded-2xl border">
             {requests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5 text-sm">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-40">
                   <p className="truncate font-medium">{r.signer_name}</p>
                   <p className="truncate text-xs text-muted-foreground">{r.signer_email}</p>
                 </div>
@@ -238,7 +243,7 @@ export function SignaturePanel({
                 <div className="flex items-center gap-1">
                   {r.status === "drafted" && (
                     <Button size="sm" disabled={busy} onClick={() => handleSend(r.id)}>
-                      <Send className="h-3.5 w-3.5" />
+                      <Send className="h-4 w-4" />
                       {t("sendForSigning")}
                     </Button>
                   )}
@@ -250,9 +255,9 @@ export function SignaturePanel({
                       onClick={() => handleCopy(r.id)}
                     >
                       {copiedId === r.id ? (
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-4 w-4" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-4 w-4" />
                       )}
                       {copiedId === r.id ? t("copied") : t("copyLink")}
                     </Button>
@@ -265,7 +270,7 @@ export function SignaturePanel({
                       onClick={() => handleCancel(r.id)}
                       aria-label={t("cancelRequest")}
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </Button>
                   )}
                 </div>

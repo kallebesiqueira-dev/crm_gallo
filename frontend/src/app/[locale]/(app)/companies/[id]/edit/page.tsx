@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -98,7 +99,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   }
 
   if (loading) return <p className="text-sm text-muted-foreground">{tCommon("loading")}</p>;
-  if (error) return <p className="text-sm text-destructive">{error}</p>;
+  if (error) return <Notice>{error}</Notice>;
 
   return (
     <Card className="mx-auto max-w-3xl">
@@ -110,7 +111,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
             fallback={form.name.slice(0, 2).toUpperCase() || "?"}
             size={64}
           />
-          <CardTitle>
+          <CardTitle className="text-2xl sm:text-3xl">
             {tCommon("edit")} — {form.name}
           </CardTitle>
         </div>
@@ -142,7 +143,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
             value={customFields}
             onChange={setCustomFields}
           />
-          {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          {error && <Notice className="sm:col-span-2">{error}</Notice>}
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>{tLeads("save")}</Button>
             <Button type="button" variant="ghost" onClick={() => router.push(`/${locale}/companies/${id}`)}>

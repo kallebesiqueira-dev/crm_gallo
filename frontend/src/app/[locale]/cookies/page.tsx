@@ -179,15 +179,15 @@ function CookieCategory({
   examples: string[];
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 backdrop-blur-sm">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 backdrop-blur-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-foreground">{label}</span>
-        <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+        <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-xs font-medium text-muted-foreground">
           {tag}
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-      <ul className="mt-2 ml-5 list-disc space-y-1 text-xs text-muted-foreground/80">
+      <ul className="mt-2 ml-5 list-disc space-y-1 text-xs text-muted-foreground">
         {examples.map((e) => (
           <li key={e}>{e}</li>
         ))}

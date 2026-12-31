@@ -1,35 +1,44 @@
-# CRM Gallo — UML (complete)
+# Drawings of the henhouse
 
-> **Source of truth:** generated from `backend/app/models.py`, `docker-compose.yml`,
-> the API routers and the worker, on 2026-06-01. Keep it in sync when the schema changes.
->
-> **How to view:** these are [Mermaid](https://mermaid.js.org) diagrams — they render
-> natively on GitHub and in VS Code (install the *Markdown Preview Mermaid Support*
-> extension, then open the preview). To export a PNG/SVG (like the ones in `../../uml_crm/`):
-> `npx -y @mermaid-js/mermaid-cli -i docs/UML.md -o docs/uml.png`.
+The UML of Gallo CRM, drawn from the code: `backend/app/models.py`, the routers, the worker,
+`docker-compose.yml` and `frontend/src`. GitHub draws the diagrams by itself. In VS Code the
+extension *Markdown Preview Mermaid Support* does the same.
+
+Reading marks: `«FK»` is a foreign key, `«poly»` a pointer without one, `«computed»` a property that
+has no column. In the table maps, `||` is exactly one, `|o` zero or one, `o{` zero or many.
+
+Change a table, a flow or a container, and the drawing changes in the same pull request.
+
+[Back to the README](../README.md)
 
 ## Contents
-1. [Domain class diagram — Identity, Tenancy & Auth](#1-class--identity-tenancy--auth)
-2. [Domain class diagram — CRM Core](#2-class--crm-core)
-3. [Domain class diagram — Collaboration & Timeline](#3-class--collaboration--timeline)
-4. [Domain class diagram — Eventing, Integration & Audit](#4-class--eventing-integration--audit)
-5. [Enumerations](#5-enumerations)
-6. [Entity-Relationship map (all tables)](#6-entity-relationship-map-all-tables)
-7. [Component / architecture diagram](#7-component--architecture-diagram)
-8. [Deployment diagram (docker-compose)](#8-deployment-diagram-docker-compose)
-9. [Use-case diagram (actors & roles)](#9-use-case-diagram-actors--roles)
-10. [Sequence — Authentication + refresh rotation](#10-sequence--authentication--refresh-rotation)
-11. [Sequence — Async AI lead scoring](#11-sequence--async-ai-lead-scoring)
-12. [Sequence — Outbox → outgoing webhook](#12-sequence--outbox--outgoing-webhook)
-13. [Sequence — Stripe billing](#13-sequence--stripe-billing)
-14. [State — Deal pipeline & Webhook endpoint](#14-state--deal-pipeline--webhook-endpoint)
-15. [Domain class diagram — Quotes, Contracts, Products & Documents](#15-class--quotes-contracts-products--documents)
-16. [Domain class diagram — Omnichannel, Public API & Automation](#16-class--omnichannel-public-api--automation)
-17. [Domain class diagram — Segmentation, Custom Fields, Imports, FX & Usage](#17-class--segmentation-custom-fields-imports-fx--usage)
+
+1. [Who belongs where: identity and tenancy](#1-who-belongs-where-identity-and-tenancy)
+2. [The core: leads, customers, deals, tasks](#2-the-core-leads-customers-deals-tasks)
+3. [Around a record: notes, files, history](#3-around-a-record-notes-files-history)
+4. [The plumbing: events, webhooks, audit](#4-the-plumbing-events-webhooks-audit)
+5. [Quotes, contracts, products](#5-quotes-contracts-products)
+6. [WhatsApp, keys, forms, automations](#6-whatsapp-keys-forms-automations)
+7. [Companies, custom fields, tags, imports, goals](#7-companies-custom-fields-tags-imports-goals)
+8. [Every value a field can have](#8-every-value-a-field-can-have)
+9. [The table map](#9-the-table-map)
+10. [The fence: which tables the database guards](#10-the-fence-which-tables-the-database-guards)
+11. [Components](#11-components)
+12. [Containers (docker compose)](#12-containers-docker-compose)
+13. [Who can do what](#13-who-can-do-what)
+14. [Sequence: signing in, and a stolen token](#14-sequence-signing-in-and-a-stolen-token)
+15. [Sequence: scoring a lead](#15-sequence-scoring-a-lead)
+16. [Sequence: an event leaves the building](#16-sequence-an-event-leaves-the-building)
+17. [Sequence: paying](#17-sequence-paying)
+18. [States: deal, quote, contract, signature, webhook](#18-states-deal-quote-contract-signature-webhook)
+19. [With a worker, and without one](#19-with-a-worker-and-without-one)
+20. [The demo: one click, one company](#20-the-demo-one-click-one-company)
+21. [The rooster: what he reads, what he says](#21-the-rooster-what-he-reads-what-he-says)
+22. [The front end](#22-the-front-end)
 
 ---
 
-## 1. Class — Identity, Tenancy & Auth
+## 1. Who belongs where: identity and tenancy
 
 ```mermaid
 classDiagram
@@ -45,6 +54,8 @@ classDiagram
         +datetime trial_ends_at
         +str stripe_customer_id
         +str stripe_subscription_id
+        +int retention_months
+        +Currency default_currency
         +datetime created_at
         +datetime updated_at
     }
@@ -64,6 +75,7 @@ classDiagram
         +datetime mfa_enrolled_at
         +UUID last_active_org_id  «FK»
         +UUID team_id  «FK»
+        +bool is_demo  «computed»
         +datetime created_at
         +datetime updated_at
     }
@@ -85,6 +97,14 @@ classDiagram
         +datetime created_at
     }
     class PasswordResetToken {
+        +UUID id
+        +UUID user_id  «FK»
+        +str token  «unique»
+        +datetime expires_at
+        +datetime used_at
+        +datetime created_at
+    }
+    class EmailVerificationToken {
         +UUID id
         +UUID user_id  «FK»
         +str token  «unique»
@@ -114,26 +134,26 @@ classDiagram
     Organization "1" --> "0..*" OrgInvite : invites
     User "0..1" --> "0..*" OrgInvite : created
     User "1" --> "0..*" PasswordResetToken : requests
+    User "1" --> "0..*" EmailVerificationToken : confirms
     User "1" --> "0..*" MfaBackupCode : owns
     Organization "1" --> "0..*" Team : groups
     Team "0..1" --> "0..*" User : members
     Organization "0..1" <-- "0..*" User : last_active_org
 ```
 
-> `OrgMembership` is the M:N junction (composite PK `user_id + organization_id`) — the same
-> person can be `admin` in one org and `sales_agent` in another. `User.role` is the legacy
-> single-tenant column kept until every call-site reads `OrgMembership.role` (ADR-013).
+`OrgMembership` holds the role, so one person can be `admin` in one company and `sales_agent` in
+another. `User.role` is left over from the single-company days; permissions read the membership.
+Everyone who signs up gets a company of their own and is its admin. Colleagues arrive by invitation.
+
+`User.is_demo` is computed from the address of the account. It is true for a visitor of the
+one-click demo ([chapter 20](#20-the-demo-one-click-one-company)).
 
 ---
 
-## 2. Class — CRM Core
+## 2. The core: leads, customers, deals, tasks
 
 ```mermaid
 classDiagram
-    class SoftDeleteMixin {
-        <<mixin>>
-        +datetime deleted_at
-    }
     class Lead {
         +UUID id
         +UUID organization_id  «FK»
@@ -156,6 +176,11 @@ classDiagram
         +float ai_conversion_probability
         +str ai_risk_analysis
         +datetime ai_scored_at
+        +UUID company_id  «FK»
+        +dict custom_fields
+        +datetime contact_consent_at
+        +str consent_source
+        +int version  «optimistic lock»
         +UUID owner_id  «FK»
         +datetime created_at
         +datetime updated_at
@@ -173,8 +198,14 @@ classDiagram
         +str address
         +str website
         +str notes
+        +str avatar_key
         +str ai_summary
         +datetime ai_summary_updated_at
+        +UUID company_id  «FK»
+        +dict custom_fields
+        +datetime contact_consent_at
+        +str consent_source
+        +int version  «optimistic lock»
         +UUID owner_id  «FK»
         +datetime created_at
         +datetime updated_at
@@ -189,6 +220,10 @@ classDiagram
         +int probability
         +date expected_close_date
         +str notes
+        +UUID company_id  «FK»
+        +dict custom_fields
+        +NextActionType next_action_type
+        +datetime next_action_at
         +UUID team_id  «FK»
         +int sort_index
         +int version  «optimistic lock»
@@ -209,6 +244,7 @@ classDiagram
         +UUID customer_id  «FK»
         +UUID deal_id  «FK»
         +UUID lead_id  «FK»
+        +int version  «optimistic lock»
         +datetime created_at
         +datetime updated_at
     }
@@ -235,12 +271,6 @@ classDiagram
         +datetime updated_at
     }
 
-    SoftDeleteMixin <|-- Lead
-    SoftDeleteMixin <|-- Customer
-    SoftDeleteMixin <|-- Deal
-    SoftDeleteMixin <|-- Task
-    SoftDeleteMixin <|-- Pipeline
-    SoftDeleteMixin <|-- PipelineStage
 
     Customer "0..1" --> "0..*" Deal : has
     Pipeline "1" *-- "1..*" PipelineStage : columns
@@ -249,13 +279,17 @@ classDiagram
     Lead "0..1" --> "0..*" Task : about
 ```
 
-> All six are tenant-scoped via `organization_id` and soft-deletable (trash bin).
-> `Pipeline`/`PipelineStage` are the customer-defined funnels that will eventually replace
-> the hardcoded `LeadStage`/`DealStage` enums (kept as a denormalised cache during migration).
+All six carry `deleted_at`, so deleting means moving to the trash. A `PipelineStage` finds its
+company through its pipeline; the others have `organization_id` themselves.
+
+Where there is a `version`, an edit sends the version it last read in `If-Match`. A stale one gets
+`412`, a missing one `428`. The same rule covers companies and products.
+
+`next_action_type` and `next_action_at` are the follow-up that the first screen is built on.
 
 ---
 
-## 3. Class — Collaboration & Timeline
+## 3. Around a record: notes, files, history
 
 ```mermaid
 classDiagram
@@ -315,14 +349,13 @@ classDiagram
     SoftDeleteMixin <|-- FileAttachment
 ```
 
-> `Note`, `Activity` and `FileAttachment` are **polymorphic** by `(entity_type, entity_id)` —
-> they attach to a `Lead`, `Customer` or `Deal` (and any future `Quote`/`Contract`) with **no
-> DB-level FK**, so adding a new host entity needs no migration. `Activity` is append-only
-> (user-facing timeline); `Notification` is a per-user inbox (not soft-deletable).
+Notes, activities and files point at their record with `(entity_type, entity_id)` and no foreign
+key, so a new kind of record can have them without a migration. The history (`Activity`) only grows.
+A `Notification` belongs to one person.
 
 ---
 
-## 4. Class — Eventing, Integration & Audit
+## 4. The plumbing: events, webhooks, audit
 
 ```mermaid
 classDiagram
@@ -385,474 +418,12 @@ classDiagram
     WebhookEndpoint "1" *-- "0..*" WebhookDelivery : attempts
 ```
 
-> `OutboxEvent`, `WebhookEndpoint/Delivery` are **not** RLS'd — the worker drains across all
-> tenants in one pass; admin reads filter by `organization_id` explicitly. `StripeEvent` is the
-> idempotency log so a re-delivered Stripe webhook never double-applies (ADR-011).
+`StripeEvent` remembers each event Stripe sent, so a repeated one changes nothing. A webhook secret
+is shown once, when the endpoint is created.
 
 ---
 
-## 5. Enumerations
-
-```mermaid
-classDiagram
-    class UserRole {
-        <<enumeration>>
-        admin
-        manager
-        sales_agent
-        support_agent
-        client
-    }
-    class LeadStage {
-        <<enumeration>>
-        new
-        contacted
-        qualified
-        proposal_sent
-        negotiation
-        won
-        lost
-    }
-    class DealStage {
-        <<enumeration>>
-        new
-        qualified
-        proposal_sent
-        negotiation
-        won
-        lost
-    }
-    class Currency {
-        <<enumeration>>
-        EUR
-        CHF
-        USD
-        GBP
-    }
-    class TaskStatus {
-        <<enumeration>>
-        todo
-        in_progress
-        done
-    }
-    class TaskPriority {
-        <<enumeration>>
-        low
-        medium
-        high
-    }
-    class Plan {
-        <<enumeration>>
-        free
-        standard
-        premium
-    }
-    class BillingCycle {
-        <<enumeration>>
-        monthly
-        yearly
-    }
-    class PipelineKind {
-        <<enumeration>>
-        lead
-        deal
-    }
-    class EventType {
-        <<enumeration>>
-        lead.created
-        lead.stage_changed
-        deal.created
-        deal.stage_changed
-        deal.won
-        deal.lost
-    }
-```
-
-> `Activity.type` and `Notification.type` are string slugs whose vocabularies live in the API
-> layer (`app.activities.ActivityType`, `app.notifications.NotificationType`) so adding a new
-> kind needs no migration. `EventType` is the outbox vocabulary (`app.events`).
-
----
-
-## 6. Entity-Relationship map (all tables)
-
-```mermaid
-erDiagram
-    ORGANIZATIONS ||--o{ ORG_MEMBERSHIPS : ""
-    USERS ||--o{ ORG_MEMBERSHIPS : ""
-    ORGANIZATIONS ||--o{ ORG_INVITES : invites
-    USERS |o--o{ ORG_INVITES : created
-    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
-    USERS ||--o{ MFA_BACKUP_CODES : owns
-    ORGANIZATIONS ||--o{ TEAMS : groups
-    TEAMS |o--o{ USERS : members
-    ORGANIZATIONS |o--o{ USERS : last_active
-
-    ORGANIZATIONS ||--o{ LEADS : scopes
-    ORGANIZATIONS ||--o{ CUSTOMERS : scopes
-    ORGANIZATIONS ||--o{ DEALS : scopes
-    ORGANIZATIONS ||--o{ TASKS : scopes
-    ORGANIZATIONS ||--o{ PIPELINES : scopes
-    PIPELINES ||--o{ PIPELINE_STAGES : columns
-    USERS |o--o{ LEADS : owns
-    USERS |o--o{ DEALS : owns
-    USERS |o--o{ CUSTOMERS : owns
-    USERS |o--o{ TASKS : assigned
-    TEAMS |o--o{ LEADS : scopes
-    TEAMS |o--o{ DEALS : scopes
-    CUSTOMERS |o--o{ DEALS : has
-    CUSTOMERS |o--o{ TASKS : about
-    DEALS |o--o{ TASKS : about
-    LEADS |o--o{ TASKS : about
-
-    ORGANIZATIONS ||--o{ NOTES : scopes
-    ORGANIZATIONS ||--o{ ACTIVITIES : scopes
-    ORGANIZATIONS ||--o{ FILE_ATTACHMENTS : scopes
-    ORGANIZATIONS ||--o{ NOTIFICATIONS : scopes
-    USERS |o--o{ NOTIFICATIONS : receives
-    USERS |o--o{ ACTIVITIES : acts
-    USERS |o--o{ NOTES : authors
-
-    ORGANIZATIONS |o--o{ AUDIT_LOGS : "may scope"
-    USERS |o--o{ AUDIT_LOGS : acts
-    ORGANIZATIONS |o--o{ OUTBOX_EVENTS : "may scope"
-    ORGANIZATIONS ||--o{ WEBHOOK_ENDPOINTS : owns
-    WEBHOOK_ENDPOINTS ||--o{ WEBHOOK_DELIVERIES : attempts
-
-    NOTES }o..|| LEADS : "poly entity"
-    ACTIVITIES }o..|| LEADS : "poly entity"
-    FILE_ATTACHMENTS }o..|| LEADS : "poly entity"
-
-    ORGANIZATIONS ||--o{ COMPANIES : scopes
-    COMPANIES |o--o{ LEADS : links
-    COMPANIES |o--o{ CUSTOMERS : links
-    ORGANIZATIONS ||--o{ PRODUCTS : scopes
-    ORGANIZATIONS ||--o{ DOCUMENT_TEMPLATES : owns
-    ORGANIZATIONS ||--o{ CUSTOM_FIELD_DEFINITIONS : defines
-    ORGANIZATIONS ||--o{ TAGS : owns
-    TAGS ||--o{ ENTITY_TAGS : applied
-    ORGANIZATIONS ||--o{ SAVED_SEGMENTS : owns
-    ORGANIZATIONS ||--o{ WEB_FORMS : owns
-    ORGANIZATIONS ||--o{ IMPORT_JOBS : runs
-
-    ORGANIZATIONS ||--o{ QUOTES : scopes
-    QUOTES ||--o{ QUOTE_LINE_ITEMS : "line items"
-    DEALS |o--o{ QUOTES : has
-    CUSTOMERS |o--o{ QUOTES : for
-    ORGANIZATIONS ||--o{ CONTRACTS : scopes
-    QUOTES |o--o{ CONTRACTS : "converted to"
-    CONTRACTS |o--o{ DOCUMENT_TEMPLATES : "rendered from"
-    ORGANIZATIONS ||--o{ SIGNATURE_REQUESTS : scopes
-    QUOTES |o--o{ SIGNATURE_REQUESTS : "e-sign"
-    CONTRACTS |o--o{ SIGNATURE_REQUESTS : "e-sign"
-
-    ORGANIZATIONS ||--o{ WHATSAPP_ACCOUNTS : owns
-    WHATSAPP_ACCOUNTS ||--o{ CONVERSATIONS : threads
-    CONVERSATIONS ||--o{ MESSAGES : contains
-    LEADS |o--o{ CONVERSATIONS : "linked to"
-    CUSTOMERS |o--o{ CONVERSATIONS : "linked to"
-    USERS |o--o{ CONVERSATIONS : assignee
-
-    ORGANIZATIONS ||--o{ API_KEYS : owns
-    ORGANIZATIONS ||--o{ AUTOMATION_RULES : owns
-    AUTOMATION_RULES ||--o{ AUTOMATION_RUNS : logs
-    ORGANIZATIONS ||--o{ SALES_GOALS : scopes
-    USERS |o--o{ SALES_GOALS : "owner/team"
-
-    ORGANIZATIONS ||--o{ LLM_USAGE : scopes
-    USERS |o--o{ LLM_USAGE : "by (nullable)"
-    ORGANIZATIONS ||--o{ STRIPE_EVENTS : "billing log"
-    USERS ||--o{ EMAIL_VERIFICATION_TOKENS : verifies
-    FX_RATES }o..o{ ORGANIZATIONS : "global ref (no FK)"
-```
-
-> The 45 tenant + reference tables: `organizations · org_memberships · org_invites · users · teams ·
-> password_reset_tokens · email_verification_tokens · mfa_backup_codes · leads · customers · companies ·
-> deals · tasks · pipelines · pipeline_stages · products · quotes · quote_line_items · contracts ·
-> signature_requests · document_templates · custom_field_definitions · tags · entity_tags · saved_segments ·
-> web_forms · import_jobs · notes · activities · file_attachments · notifications · audit_logs ·
-> outbox_events · webhook_endpoints · webhook_deliveries · api_keys · automation_rules · automation_runs ·
-> sales_goals · whatsapp_accounts · conversations · messages · stripe_events · fx_rates · llm_usage`.
-> `fx_rates` is **global reference data** (no `organization_id`, no RLS); everything else is tenant-scoped.
-
-> Cardinality legend: `||` = exactly one, `|o` = zero-or-one (nullable FK / `SET NULL`),
-> `o{` = zero-or-many. Polymorphic links (`}o..||`) are shown against `LEADS` for illustration —
-> the same `(entity_type, entity_id)` pair also targets `CUSTOMERS` and `DEALS` with no real FK.
-
----
-
-## 7. Component / architecture diagram
-
-```mermaid
-flowchart LR
-    Browser["Browser / SPA"]
-
-    subgraph FE["Next.js 15 frontend :3030"]
-        Next["App Router + i18n middleware<br/>(7 locales) + cookie/CSRF client"]
-    end
-
-    subgraph BE["FastAPI backend :8001"]
-        API["API routers /api/*"]
-        Deps["deps: auth + RLS GUC + role guards"]
-        Svc["services: llm · ai_scoring · ai_assistant · stripe"]
-        Prod["events: record_event (outbox producer)"]
-    end
-
-    subgraph WK["Arq worker"]
-        Jobs["score_lead · drain_outbox (5s) · deliver_webhook"]
-    end
-
-    subgraph DATA["Data stores"]
-        PG[("PostgreSQL 16 + pgvector<br/>RLS · outbox_events")]
-        REDIS[("Redis 7<br/>rate-limit · sessions · refresh · arq queue")]
-        MINIO[("MinIO / S3<br/>file attachments")]
-    end
-
-    subgraph EXT["External services"]
-        LLM["Anthropic Claude / Ollama"]
-        STRIPE["Stripe"]
-        HOOKS["Customer webhook receivers"]
-    end
-
-    Browser --> Next -->|"cookie + X-CSRF-Token"| API
-    API --> Deps --> PG
-    API --> Svc
-    Svc --> LLM
-    Svc --> STRIPE
-    API --> REDIS
-    API --> MINIO
-    API -->|"enqueue"| REDIS
-    Prod -->|"outbox row (same tx)"| PG
-    REDIS -->|"dequeue"| Jobs
-    Jobs --> PG
-    Jobs --> LLM
-    Jobs -->|"POST signed (HMAC)"| HOOKS
-    STRIPE -->|"webhook (signed)"| API
-```
-
----
-
-## 8. Deployment diagram (docker-compose)
-
-```mermaid
-flowchart TB
-    subgraph host["Docker Compose host"]
-        fe["frontend<br/>npm run dev<br/>:3030 → 3000"]
-        be["backend<br/>alembic upgrade head && uvicorn<br/>:8001 → 8000"]
-        wk["worker<br/>arq app.worker.settings.WorkerSettings"]
-        db[("db — pgvector/pgvector:pg16<br/>:5433 → 5432")]
-        rd[("redis:7-alpine<br/>:6380 → 6379")]
-        mn[("minio<br/>:9000 API · :9001 console")]
-        ol["ollama<br/>:11434"]
-    end
-
-    fe -->|"depends_on"| be
-    be -->|"healthcheck"| db
-    be --> rd
-    be --> mn
-    be --> ol
-    wk --> db
-    wk --> rd
-    wk --> mn
-    wk --> ol
-```
-
-> Single-replica note: the backend runs `alembic upgrade head` on every start. For multi-replica
-> deploys, move migrations into a one-shot release job so replicas don't race (ADR-012).
-
----
-
-## 9. Use-case diagram (actors & roles)
-
-```mermaid
-flowchart LR
-    visitor(("Visitor"))
-    agent(("Sales / Support Agent"))
-    manager(("Manager"))
-    admin(("Org Admin"))
-    stripe(("Stripe"))
-    receiver(("Webhook receiver"))
-
-    visitor --> UC_register["Register / Login / MFA / Reset password"]
-    visitor --> UC_pricing["View public pricing"]
-
-    agent --> UC_crud["Manage leads / customers / deals / tasks"]
-    agent --> UC_kanban["Pipeline kanban (drag-drop)"]
-    agent --> UC_ai["AI lead scoring + assistant chat"]
-    agent --> UC_notes["Notes · attachments · activity timeline"]
-    agent --> UC_notif["Notifications inbox"]
-
-    manager --> UC_crud
-    manager --> UC_reports["Reports & dashboard"]
-    manager --> UC_audit["View audit log"]
-    manager --> UC_pipelines["Configure pipelines & teams"]
-
-    admin --> UC_org["Manage org · invites · seats"]
-    admin --> UC_billing["Billing & plan (Stripe portal)"]
-    admin --> UC_webhooks["Manage webhook endpoints"]
-    admin --> UC_trash["Empty trash / hard delete"]
-
-    UC_billing -.-> stripe
-    UC_webhooks -.-> receiver
-```
-
-> Roles are hierarchical in practice: `manager` ⊇ `sales_agent` abilities, `admin` ⊇ `manager`.
-> Destructive ops (hard delete, empty trash) and webhook/billing management are admin/manager-gated.
-
----
-
-## 10. Sequence — Authentication + refresh rotation
-
-```mermaid
-sequenceDiagram
-    actor U as User
-    participant FE as Frontend
-    participant API as FastAPI
-    participant R as Redis
-    participant DB as Postgres
-
-    U->>FE: email + password (+ TOTP if MFA on)
-    FE->>API: POST /api/auth/login
-    API->>DB: verify_password (constant-time, even on unknown email)
-    API->>R: create session + store refresh token
-    API-->>FE: Set-Cookie access(15m) + refresh(30d) + csrf
-    Note over FE,API: subsequent calls send cookie + X-CSRF-Token
-
-    FE->>API: GET /api/leads
-    API->>DB: SET app.current_org_id (RLS GUC); SELECT scoped
-    API-->>FE: 200 leads (own org only)
-
-    Note over FE: access token expires
-    FE->>API: POST /api/auth/refresh (refresh cookie)
-    API->>R: validate + ROTATE refresh token
-    alt reused (already-rotated) token
-        API->>R: revoke ALL user sessions (steal signal)
-        API-->>FE: 401 reuse_detected
-    else valid
-        API-->>FE: Set-Cookie new access + rotated refresh
-    end
-```
-
----
-
-## 11. Sequence — Async AI lead scoring
-
-```mermaid
-sequenceDiagram
-    actor U as User
-    participant API as FastAPI
-    participant R as Redis (arq queue)
-    participant W as Worker
-    participant LLM as Claude / Ollama
-    participant DB as Postgres
-
-    U->>API: POST /api/leads/{id}/score-async
-    API->>R: enqueue score_lead(lead_id, org_id)
-    API-->>U: 202 Accepted (job id)
-    R->>W: dispatch score_lead
-    W->>DB: SET app.current_org_id; load lead
-    W->>LLM: score lead (heuristic fallback if down)
-    W->>DB: UPDATE ai_* + Activity(ai_scored) + AuditLog; commit
-    W-->>R: JobResult (status, score)
-    U->>API: poll job status
-    API->>R: read JobResult
-    API-->>U: scored (score, priority, next action)
-```
-
----
-
-## 12. Sequence — Outbox → outgoing webhook
-
-```mermaid
-sequenceDiagram
-    participant API as FastAPI
-    participant DB as Postgres
-    participant W as Worker (cron 5s)
-    participant R as Redis (arq)
-    participant EP as Webhook receiver
-
-    API->>DB: domain mutation + INSERT outbox_events (same tx)
-    loop every 5 seconds
-        W->>DB: claim rows FOR UPDATE SKIP LOCKED (backoff 2^attempt)
-        W->>W: dispatch_event → in-process subscribers + fanout
-        W->>R: enqueue deliver_webhook per matching endpoint
-        W->>DB: mark processed_at (or attempt_count++, last_error)
-    end
-    R->>W: dispatch deliver_webhook
-    W->>EP: POST body + X-CRM-Signature (HMAC-SHA256)
-    alt 2xx
-        W->>DB: WebhookDelivery status=success; consecutive_failures=0
-    else non-2xx / timeout
-        W->>DB: WebhookDelivery status=failed; consecutive_failures++
-        W->>R: arq Retry(defer=2^attempt) up to 8 tries
-        Note over W,DB: consecutive_failures ≥ 10 → auto-pause endpoint
-    end
-```
-
----
-
-## 13. Sequence — Stripe billing
-
-```mermaid
-sequenceDiagram
-    actor U as Admin
-    participant FE as Frontend
-    participant API as FastAPI
-    participant S as Stripe
-    participant DB as Postgres
-
-    U->>FE: pick Standard / Premium plan
-    FE->>API: POST /api/billing/checkout
-    API->>S: create Checkout Session (metadata: organization_id)
-    API-->>FE: redirect to Stripe Checkout
-    U->>S: enter payment details
-    S->>API: webhook checkout.session.completed (signed)
-    API->>DB: INSERT stripe_events (dedupe by event id)
-    alt already processed
-        API-->>S: 200 (no-op)
-    else first time
-        API->>DB: Organization.plan / stripe_* updated + AuditLog
-        API-->>S: 200
-    end
-    Note over U,S: later — Customer Portal handles cancel / card update,<br/>subscription.deleted webhook downgrades the org
-```
-
----
-
-## 14. State — Deal pipeline & Webhook endpoint
-
-**Deal stage lifecycle** (`DealStage`; a deal can be marked `lost` from any open stage):
-
-```mermaid
-stateDiagram-v2
-    [*] --> new
-    new --> qualified
-    qualified --> proposal_sent
-    proposal_sent --> negotiation
-    negotiation --> won
-    new --> lost
-    qualified --> lost
-    proposal_sent --> lost
-    negotiation --> lost
-    won --> [*]
-    lost --> [*]
-```
-
-**Webhook endpoint health** (auto-pause after repeated failures):
-
-```mermaid
-stateDiagram-v2
-    [*] --> active
-    active --> active : delivery 2xx (reset failures)
-    active --> paused : consecutive_failures ≥ 10
-    paused --> active : admin PATCH unpause (resets counter)
-    active --> [*] : deleted
-    paused --> [*] : deleted
-```
-
----
-
-## 15. Class — Quotes, Contracts, Products & Documents
+## 5. Quotes, contracts, products
 
 ```mermaid
 classDiagram
@@ -861,6 +432,7 @@ classDiagram
         +UUID organization_id  «FK»
         +str name
         +str sku
+        +str description
         +ProductType type
         +Decimal price
         +str currency
@@ -884,6 +456,8 @@ classDiagram
         +Decimal tax_rate
         +Decimal tax_amount
         +Decimal total
+        +str notes
+        +UUID owner_id  «FK»
         +UUID superseded_by  «FK»
         +datetime sent_at
         +datetime accepted_at
@@ -916,7 +490,11 @@ classDiagram
         +bool auto_renew
         +int renewal_term_months
         +str body
+        +str notes
+        +UUID owner_id  «FK»
+        +UUID superseded_by  «FK»
         +UUID applied_template_id  «FK»
+        +datetime sent_at
         +datetime signed_at
         +datetime activated_at
         +datetime terminated_at
@@ -928,13 +506,21 @@ classDiagram
         +UUID contract_id  «FK»
         +str provider
         +SignatureStatus status
+        +str message
+        +str external_id
+        +UUID owner_id  «FK»
         +str signer_name
         +str signer_email
         +str sign_token
         +UUID document_attachment_id  «FK»
         +str signed_document_key
+        +datetime sent_at
+        +datetime viewed_at
         +datetime signed_at
         +datetime declined_at
+        +str decline_reason
+        +str signed_ip
+        +str signed_user_agent
     }
     class DocumentTemplate {
         +UUID id
@@ -953,9 +539,13 @@ classDiagram
     Product ..> QuoteLineItem : "pre-fills"
 ```
 
+A sent document is frozen. Sending it again with changes makes a new version, and the old one points
+to it through `superseded_by`. Line items keep no link to the catalogue: a product fills in the line,
+and a later price change does not rewrite old quotes.
+
 ---
 
-## 16. Class — Omnichannel, Public API & Automation
+## 6. WhatsApp, keys, forms, automations
 
 ```mermaid
 classDiagram
@@ -965,8 +555,10 @@ classDiagram
         +str phone_number_id
         +str waba_id
         +str display_phone_number
+        +str verified_name
         +str access_token  «encrypted»
         +WhatsAppAccountStatus status
+        +UUID created_by_user_id  «FK»
     }
     class Conversation {
         +UUID id
@@ -979,6 +571,8 @@ classDiagram
         +UUID customer_id  «FK»
         +ConversationStatus status
         +datetime last_message_at
+        +str last_message_preview
+        +datetime last_inbound_at  «24 h window»
         +int unread_count
         +UUID assignee_id  «FK»
     }
@@ -990,8 +584,12 @@ classDiagram
         +MessageDirection direction
         +MessageType type
         +str body
+        +str media_id
+        +str media_url
+        +str context_wa_message_id  «reply to»
         +str media_storage_key
         +MessageStatus status
+        +str error
         +UUID sender_user_id  «FK»
         +datetime timestamp
     }
@@ -1005,6 +603,7 @@ classDiagram
         +datetime last_used_at
         +datetime expires_at
         +datetime revoked_at
+        +UUID created_by_user_id  «FK»
     }
     class WebForm {
         +UUID id
@@ -1015,17 +614,20 @@ classDiagram
         +str redirect_url
         +bool active
         +int submission_count
+        +UUID created_by_user_id  «FK»
     }
     class AutomationRule {
         +UUID id
         +UUID organization_id  «FK»
         +str name
+        +str description
         +bool enabled
         +AutomationTrigger trigger
         +AutomationAction action
         +str action_config  «JSON»
         +int run_count
         +datetime last_run_at
+        +UUID created_by_user_id  «FK»
     }
     class AutomationRun {
         +UUID id
@@ -1042,9 +644,13 @@ classDiagram
     AutomationRule "1" --> "*" AutomationRun
 ```
 
+The WhatsApp access token is encrypted at rest. `last_inbound_at` decides whether a free message may
+be sent: 24 hours after the contact last wrote, only approved templates go out. A run of an
+automation has a unique `idempotency_key`, so the same event cannot fire a rule twice.
+
 ---
 
-## 17. Class — Segmentation, Custom Fields, Imports, FX & Usage
+## 7. Companies, custom fields, tags, imports, goals
 
 ```mermaid
 classDiagram
@@ -1055,6 +661,9 @@ classDiagram
         +str industry
         +str website
         +str email
+        +str phone
+        +str address
+        +str notes
         +str country
         +int size
         +str avatar_key
@@ -1062,16 +671,13 @@ classDiagram
         +UUID owner_id  «FK»
         +int version
     }
-    class CustomFieldDefinition {
+    class SavedSegment {
         +UUID id
         +UUID organization_id  «FK»
         +str entity_type
-        +str key
-        +str label
-        +CustomFieldType field_type
-        +list options
-        +bool required
-        +int position
+        +str name
+        +dict filters
+        +UUID created_by_id  «FK»
     }
     class Tag {
         +UUID id
@@ -1086,13 +692,21 @@ classDiagram
         +str entity_type
         +UUID entity_id
     }
-    class SavedSegment {
+    Tag "1" --> "*" EntityTag
+```
+
+```mermaid
+classDiagram
+    class CustomFieldDefinition {
         +UUID id
         +UUID organization_id  «FK»
         +str entity_type
-        +str name
-        +dict filters
-        +UUID created_by_id  «FK»
+        +str key
+        +str label
+        +CustomFieldType field_type
+        +list options
+        +bool required
+        +int position
     }
     class ImportJob {
         +UUID id
@@ -1101,12 +715,16 @@ classDiagram
         +ImportMode mode
         +ImportStatus status
         +str filename
+        +str content_type
         +str storage_key
         +int total_rows
         +int created_count
         +int updated_count
+        +int skipped_count
         +int error_count
         +list error_report
+        +str error_message
+        +UUID created_by_user_id  «FK»
         +datetime finished_at
     }
     class SalesGoal {
@@ -1119,6 +737,10 @@ classDiagram
         +GoalMetric metric
         +Decimal target
     }
+```
+
+```mermaid
+classDiagram
     class FxRate {
         +str base  «PK»
         +str quote  «PK»
@@ -1127,7 +749,6 @@ classDiagram
         +str source
         +datetime fetched_at
     }
-    note for FxRate "Global reference data — no organization_id, no RLS."
     class LlmUsage {
         +UUID id
         +UUID organization_id  «FK»
@@ -1139,14 +760,573 @@ classDiagram
         +int output_tokens
         +datetime created_at
     }
-    Tag "1" --> "*" EntityTag
 ```
 
-> ER cardinality legend (used in §6): `||` exactly one · `|o` zero-or-one · `o{` zero-or-many ·
-> `}o..||` polymorphic (no real FK).
+`FxRate` belongs to nobody: exchange rates are the same for every company.
 
 ---
 
-*Generated by reverse-engineering the live code. If you change `models.py`, the API surface,
-the worker, or `docker-compose.yml`, update the affected diagram here in the same PR.*
-*Last reconciled against the schema: 2026-06-18 (45 tables).*
+## 8. Every value a field can have
+
+| Group | Name | Values |
+|---|---|---|
+| People | `UserRole` | admin, manager, sales_agent, support_agent, client |
+| Sales | `LeadStage` | new, contacted, qualified, proposal_sent, negotiation, won, lost |
+| | `DealStage` | new, qualified, proposal_sent, negotiation, won, lost |
+| | `NextActionType` | call, whatsapp, email, proposal, meeting, follow_up, contract, chase, other |
+| | `PipelineKind` | lead, deal |
+| | `Currency` | EUR, CHF, USD, GBP |
+| Work | `TaskStatus` | todo, in_progress, done |
+| | `TaskPriority` | low, medium, high |
+| | `GoalPeriod` | month, quarter, year |
+| | `GoalMetric` | revenue, deal_count |
+| Paper | `QuoteStatus` | draft, sent, accepted, declined, expired |
+| | `ContractStatus` | draft, sent, signed, active, terminated, expired |
+| | `SignatureStatus` | drafted, sent, viewed, signed, declined, countersigned, cancelled |
+| | `DocumentType` | contract |
+| | `ProductType` | product, service |
+| Plans | `Plan` | free, standard, business, premium |
+| | `BillingCycle` | monthly, yearly |
+| Doors | `ApiKeyScope` | read, write |
+| | `ConversationChannel` | whatsapp (in use), instagram and messenger (reserved) |
+| | `ConversationStatus` | open, closed, archived |
+| | `WhatsAppAccountStatus` | active, disabled |
+| | `MessageDirection` | inbound, outbound |
+| | `MessageStatus` | received, pending, sent, delivered, read, failed |
+| Imports | `ImportEntityType` | lead, customer |
+| | `ImportMode` | create, upsert |
+| | `ImportStatus` | pending, processing, completed, failed |
+| Fields | `CustomFieldType` | text, textarea, number, date, boolean, select, multiselect, url, email |
+| Rules | `AutomationTrigger` | lead_created, deal_created, deal_won, deal_lost, deal_stage_changed, customer_created, task_overdue, user_invited, lead_stale |
+| | `AutomationAction` | create_task, send_notification, change_stage |
+
+Events that leave through the outbox (`app/events.py`):
+
+| About | Events |
+|---|---|
+| Lead | `lead.created`, `lead.stage_changed` |
+| Deal | `deal.created`, `deal.stage_changed`, `deal.won`, `deal.lost` |
+| Quote | `quote.created`, `quote.sent`, `quote.accepted`, `quote.declined` |
+| Contract | `contract.created`, `contract.sent`, `contract.signed`, `contract.activated`, `contract.terminated` |
+| Signature | `signature.requested`, `signature.viewed`, `signature.signed`, `signature.declined`, `signature.cancelled` |
+| The rest | `customer.created`, `task.overdue`, `user.invited` |
+
+---
+
+## 9. The table map
+
+One drawing with every table is a plate of spaghetti, so here are four. The lines to `ORGANIZATIONS`
+are left out: a table that belongs to a company has `organization_id`, and that is all they would say.
+
+**People and access**
+
+```mermaid
+erDiagram
+    direction LR
+    ORGANIZATIONS ||--o{ ORG_MEMBERSHIPS : has
+    USERS ||--o{ ORG_MEMBERSHIPS : "works in"
+    ORGANIZATIONS ||--o{ ORG_INVITES : invites
+    ORGANIZATIONS ||--o{ TEAMS : has
+    TEAMS |o--o{ USERS : members
+    USERS ||--o{ PASSWORD_RESET_TOKENS : asks
+    USERS ||--o{ EMAIL_VERIFICATION_TOKENS : confirms
+    USERS ||--o{ MFA_BACKUP_CODES : keeps
+    USERS ||..o{ AUTH_REFRESH_SESSIONS : "signed in"
+    USERS ||..o{ AUTH_REFRESH_TOMBSTONES : "used tokens"
+```
+
+**Selling**
+
+```mermaid
+erDiagram
+    COMPANIES |o--o{ LEADS : employs
+    COMPANIES |o--o{ CUSTOMERS : employs
+    CUSTOMERS |o--o{ DEALS : has
+    PIPELINES ||--o{ PIPELINE_STAGES : columns
+    DEALS |o--o{ TASKS : about
+    CUSTOMERS |o--o{ TASKS : about
+    DEALS |o--o{ QUOTES : has
+    QUOTES ||--o{ QUOTE_LINE_ITEMS : lists
+    QUOTES |o--o{ CONTRACTS : becomes
+    DOCUMENT_TEMPLATES |o--o{ CONTRACTS : fills
+    QUOTES |o--o{ SIGNATURE_REQUESTS : signs
+    CONTRACTS |o--o{ SIGNATURE_REQUESTS : signs
+```
+
+**Talking and automating**
+
+```mermaid
+erDiagram
+    direction LR
+    WHATSAPP_ACCOUNTS ||--o{ CONVERSATIONS : receives
+    CONVERSATIONS ||--o{ MESSAGES : contains
+    LEADS |o--o{ CONVERSATIONS : writes
+    CUSTOMERS |o--o{ CONVERSATIONS : writes
+    USERS |o--o{ CONVERSATIONS : answers
+    AUTOMATION_RULES ||--o{ AUTOMATION_RUNS : logs
+    WEBHOOK_ENDPOINTS ||--o{ WEBHOOK_DELIVERIES : attempts
+    OUTBOX_EVENTS ||..o{ WEBHOOK_DELIVERIES : causes
+```
+
+**Around the records**
+
+```mermaid
+erDiagram
+    direction LR
+    TAGS ||--o{ ENTITY_TAGS : marks
+    USERS |o--o{ NOTES : writes
+    USERS |o--o{ ACTIVITIES : does
+    USERS |o--o{ FILE_ATTACHMENTS : uploads
+    USERS ||--o{ NOTIFICATIONS : reads
+    USERS |o--o{ AUDIT_LOGS : causes
+    USERS |o--o{ SAVED_SEGMENTS : saves
+    USERS |o--o{ IMPORT_JOBS : starts
+    USERS |o--o{ SALES_GOALS : aims
+    USERS |o--o{ LLM_USAGE : spends
+```
+
+Tables with no line at all: `products`, `custom_field_definitions`, `web_forms`, `api_keys`,
+`stripe_events`, `fx_rates`.
+
+**47 tables.** 45 are classes in `models.py`. The other two, `auth_refresh_sessions` and
+`auth_refresh_tombstones`, are written with plain SQL in `app/sql_sessions.py` and used when there is
+no Redis.
+
+---
+
+## 10. The fence: which tables the database guards
+
+```mermaid
+flowchart TB
+    R["Request with a session"] --> O["get_current_org_id<br/>checks the membership"]
+    O --> C["ContextVar<br/>the company of this request"]
+    C --> B["Every BEGIN<br/>set_config app.current_org_id, local"]
+    B --> P{"Policy tenant_isolation"}
+    P -->|"same company"| Y["Rows"]
+    P -->|"another company, or none set"| N["Nothing"]
+```
+
+The API connects as `crm_app`, a role that cannot bypass row-level security. The setting is local to
+the transaction and disappears at `COMMIT`, so a pooled connection never carries one company into the
+next request.
+
+| Guard | Tables |
+|---|---|
+| Policy forced (31) | activities, api_keys, audit_logs, automation_rules, companies, contracts, conversations, custom_field_definitions, customers, deals, document_templates, entity_tags, file_attachments, import_jobs, leads, llm_usage, messages, notes, notifications, pipeline_stages, pipelines, products, quote_line_items, quotes, sales_goals, saved_segments, signature_requests, tags, tasks, teams, web_forms |
+| Filtered in the code | automation_runs, email_verification_tokens, mfa_backup_codes, org_invites, org_memberships, organizations, outbox_events, password_reset_tokens, stripe_events, users, webhook_deliveries, webhook_endpoints, whatsapp_accounts |
+| Shared by everyone | fx_rates |
+| Session store | auth_refresh_sessions, auth_refresh_tombstones: only hashes of tokens, closed to every role but `crm_app` |
+
+The second row is a choice with a reason. Sign-in has to read people and memberships before it knows
+the company, an incoming WhatsApp message finds its company through the number, and the worker empties
+the outbox for everybody in one pass.
+
+---
+
+## 11. Components
+
+```mermaid
+flowchart LR
+    Browser["Browser"] --> Next["Next.js 16<br/>App Router, 7 languages"]
+    Next -->|"cookie + X-CSRF-Token"| API
+
+    subgraph BE["FastAPI"]
+        API["Routers /api"] --> Deps["Guards: session,<br/>company, role"]
+        API --> Svc["Services: AI, billing,<br/>quotes, exchange rates"]
+        API --> Ev["record_event"]
+        API --> Pdf["PDF drawn in process"]
+    end
+
+    subgraph DATA["Storage"]
+        PG[("PostgreSQL 16<br/>RLS, outbox")]
+        RD[("Redis 7<br/>limits, sessions, queue")]
+        S3[("S3 / MinIO<br/>files")]
+    end
+
+    subgraph WK["Arq worker"]
+        Jobs["Jobs and schedules"]
+    end
+
+    Deps --> PG
+    Ev -->|"same transaction"| PG
+    API --> RD
+    API --> S3
+    RD --> Jobs
+    Jobs --> PG
+    Jobs --> S3
+    Svc --> LLM["AI model"]
+    Svc <--> Stripe["Stripe"]
+    Jobs --> LLM
+    Jobs --> Out["Webhooks, WhatsApp,<br/>e-mail, ECB rates"]
+```
+
+---
+
+## 12. Containers (docker compose)
+
+```mermaid
+flowchart LR
+    fe["frontend<br/>next dev<br/>localhost:3030"] --> be["backend<br/>migrations, then uvicorn<br/>localhost:8001"]
+    wk["worker<br/>arq"]
+    be --> db[("db<br/>PostgreSQL 16<br/>localhost:5433")]
+    be --> rd[("redis<br/>localhost:6380")]
+    be --> mn[("minio<br/>localhost:9000<br/>console 9001")]
+    be --> ol["ollama<br/>localhost:11434"]
+    wk --> db
+    wk --> rd
+    wk --> mn
+    wk --> ol
+    pull["ollama-pull<br/>runs once"] -->|"downloads the model"| ol
+```
+
+The backend applies the migrations each time it starts. That is fine for one copy. With several,
+run `alembic upgrade head` once per release instead.
+
+---
+
+## 13. Who can do what
+
+```mermaid
+flowchart LR
+    V(("Visitor")) --> V1["Open the demo"]
+    V --> V2["Ask the rooster"]
+    V --> V3["Send a web form"]
+    V --> V4["Sign a document by private link"]
+
+    S(("Seller")) --> S1["Leads, customers, deals, tasks"]
+    S --> S2["Quotes and contracts"]
+    S --> S3["Inbox, notes, files"]
+    S --> S4["AI score and assistant"]
+
+    M(("Manager")) --> M1["Edit records of the whole company"]
+    M --> M2["Pipelines, teams, goals, templates"]
+    M --> M3["Audit log, trash"]
+
+    A(("Admin")) --> A1["People and invitations"]
+    A --> A2["Plan and billing"]
+    A --> A3["API keys and webhooks"]
+    A --> A4["Data protection, empty the trash"]
+```
+
+Each one also has everything of the one above, except the visitor. A seller reads the whole company
+but edits only their own records.
+
+---
+
+## 14. Sequence: signing in, and a stolen token
+
+```mermaid
+sequenceDiagram
+    actor U as Person
+    participant W as Next.js
+    participant A as FastAPI
+    participant S as Session store
+    participant D as PostgreSQL
+    U->>W: e-mail, password, code if MFA is on
+    W->>A: POST /api/auth/login
+    A->>D: check the password, same time for an unknown e-mail
+    A->>S: keep the refresh token
+    A-->>W: cookies: access 15 min, refresh 30 days, csrf
+    Note over W,A: every change sends X-CSRF-Token
+    W->>A: POST /api/auth/refresh
+    A->>S: is this token still live?
+    alt live
+        A->>S: swap it for a new one, remember the old for 5 min
+        A-->>W: new cookies
+    else already swapped
+        A->>S: close every session of this person
+        A-->>W: 401
+    end
+```
+
+The session store is Redis when `REDIS_URL` starts with `redis://` or `rediss://`. With any other
+value, such as `memory://`, it is PostgreSQL: a refresh token still works when the next request lands
+on another machine. The tables keep only SHA-256 hashes.
+
+---
+
+## 15. Sequence: scoring a lead
+
+```mermaid
+sequenceDiagram
+    actor U as Person
+    participant A as FastAPI
+    participant R as Redis queue
+    participant W as Worker
+    participant M as AI model
+    participant D as PostgreSQL
+    U->>A: score this lead
+    alt now
+        A->>M: company, budget, stage and notes, no name
+        A->>D: score, reason, next action, audit line
+        A-->>U: the result
+    else in the background
+        A->>R: job score_lead
+        A-->>U: 202, job id
+        R->>W: score_lead
+        W->>M: company, budget, stage and notes, no name
+        W->>D: score, reason, next action, audit line
+    end
+    Note over A,M: no model, or a failed answer: a rule-based score
+```
+
+---
+
+## 16. Sequence: an event leaves the building
+
+```mermaid
+sequenceDiagram
+    participant A as FastAPI
+    participant D as PostgreSQL
+    participant W as Worker
+    participant R as Redis queue
+    participant E as Your server
+    A->>D: the change and its event, one transaction
+    loop every 5 seconds
+        W->>D: take events, FOR UPDATE SKIP LOCKED
+        W->>W: run the automations
+        W->>R: one job per webhook that listens
+        W->>D: done, or one more failed attempt
+    end
+    R->>W: deliver_webhook
+    W->>E: POST signed with HMAC-SHA256
+    alt 2xx
+        W->>D: delivered, failures back to 0
+    else error or timeout
+        W->>D: failed, failures + 1
+        W->>R: again later, up to 8 tries
+    end
+```
+
+An event that fails waits 2, 4, 8 seconds and so on. After ten attempts it stays in the table with
+its last error, and admins find it under `GET /api/outbox?status=failed`. A job that runs out of tries
+goes to the list `arq:dead`, which only a platform operator can read.
+
+---
+
+## 17. Sequence: paying
+
+```mermaid
+sequenceDiagram
+    actor U as Admin
+    participant A as FastAPI
+    participant S as Stripe
+    participant D as PostgreSQL
+    U->>A: choose a plan
+    A->>S: create a Checkout session
+    A-->>U: go to Stripe
+    U->>S: card details, which never touch this app
+    S->>A: signed webhook
+    A->>D: was this event seen before?
+    alt seen
+        A-->>S: 200, nothing changes
+    else new
+        A->>D: new plan and audit line
+        A-->>S: 200
+    end
+```
+
+| Plan | Person / month | People | AI credits / month |
+|---|---|---|---|
+| Free | €0 | 2 | 50 |
+| Standard | €19 | 10 | 500 |
+| Business | €39 | no limit | 2,000 |
+| Premium | €59, 14 days free | no limit | no limit |
+
+Paying by the year takes 20% off. The source is `backend/app/billing/catalog.py`.
+
+---
+
+## 18. States: deal, quote, contract, signature, webhook
+
+**Deal.** The usual road. The board lets you drop a card on any column, so a lost deal can come back.
+
+```mermaid
+stateDiagram-v2
+    [*] --> new
+    new --> qualified
+    qualified --> proposal_sent
+    proposal_sent --> negotiation
+    negotiation --> won
+    new --> lost
+    qualified --> lost
+    proposal_sent --> lost
+    negotiation --> lost
+    won --> [*]
+    lost --> [*]
+```
+
+**Quote.** `expired` exists in the database, but nothing sets it yet.
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> sent
+    sent --> accepted
+    sent --> declined
+    accepted --> [*]
+    declined --> [*]
+```
+
+**Contract.** Same remark about `expired`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> sent
+    sent --> signed
+    signed --> active
+    signed --> terminated
+    active --> terminated
+    terminated --> [*]
+```
+
+**Signature.** The signer opens a private link, no account needed. Signing also moves the quote to
+`accepted` or the contract to `signed`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> drafted
+    drafted --> sent
+    sent --> viewed
+    sent --> signed
+    viewed --> signed
+    sent --> declined
+    viewed --> declined
+    drafted --> cancelled
+    sent --> cancelled
+    viewed --> cancelled
+    signed --> [*]
+    declined --> [*]
+    cancelled --> [*]
+```
+
+**Webhook endpoint.** It pauses itself after ten failures in a row. One delivery that works sets the count back to zero, and an admin can switch a paused one on again.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> active
+    active --> paused : ten failures
+    paused --> active : admin
+```
+
+---
+
+## 19. With a worker, and without one
+
+```mermaid
+flowchart LR
+    Q{"REDIS_URL starts with<br/>redis:// or rediss://?"}
+    Q -->|yes| F["Full install"]
+    Q -->|"no, e.g. memory://"| L["Light install<br/>the hosted demo"]
+    F --> F1["Sessions and limits in Redis"]
+    F --> F2["Jobs in the Arq queue"]
+    L --> L1["Sessions in PostgreSQL"]
+    L --> L2["Limits in the memory<br/>of each process"]
+    L --> L3["Scores and PDFs made<br/>while you wait"]
+    L --> L4["The rest of the jobs<br/>do not run"]
+```
+
+| Job | When | Without a worker |
+|---|---|---|
+| `drain_outbox` | every 5 s | events wait in the table |
+| `deliver_webhook`, `send_email`, `send_whatsapp_message`, `mirror_whatsapp_media`, `mark_whatsapp_read` | on request | not available |
+| `process_import` | on request | not available |
+| `generate_quote_pdf`, `generate_contract_pdf`, `generate_deal_pdf` | on request, saved as a file of the record | `GET /api/quotes/{id}/pdf` and its two siblings return the file at once and store nothing |
+| `score_lead` | on request | scored inside the request |
+| `scan_stale_leads` | every hour | not run |
+| `prune_expired_invites` | 03:17 UTC | not run |
+| `prune_webhook_deliveries` | 03:41 UTC | not run |
+| `enforce_retention` | 04:23 UTC | not run |
+| `refresh_fx_rates` | at start and 05:11 UTC | built-in rates |
+| `scan_overdue_tasks` | 06:07 UTC | not run |
+
+---
+
+## 20. The demo: one click, one company
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant W as Next.js
+    participant A as FastAPI
+    participant D as PostgreSQL
+    V->>W: Open the demo
+    W->>A: POST /api/auth/demo with the language
+    A->>D: delete workspaces older than 24 h, or the oldest above 100
+    A->>D: company and its admin, password known to nobody
+    Note over A,D: new transaction, app.current_org_id = this company
+    A->>D: sample rows, one INSERT per table, dates counted from now
+    A-->>W: session cookies
+    W-->>V: Dashboard
+```
+
+What a visitor touches falls in one of three groups:
+
+```mermaid
+flowchart LR
+    C["Click in a demo"] --> K{"Would it reach<br/>somebody outside?"}
+    K -->|no| R["Real<br/>deals, quotes, contracts, tasks,<br/>notes, goals, tags, trash, PDF"]
+    K -->|"yes, and it can be played"| S["Played<br/>WhatsApp: the customer answers<br/>Signature: only in your browser<br/>Forms: a token the web cannot use"]
+    K -->|"yes, and it cannot"| X["Closed, 403<br/>invitations, webhooks, API keys, billing,<br/>uploads, imports, new companies,<br/>connecting a WhatsApp number"]
+```
+
+A signing link made in a demo answers `404` to everybody else. Otherwise a stranger could write any
+text, put our address on it and send it around.
+
+A workspace has 40 AI actions and 400 changes. `SHARED_AI_DAILY_LIMIT` (500) caps the AI answers of all demos
+and the landing page chat in one day; after that, ready answers take over. The code is in `backend/app/demo/`.
+
+---
+
+## 21. The rooster: what he reads, what he says
+
+```mermaid
+flowchart TB
+    G["Question on the landing page"] --> G1{"Model reachable?"}
+    G1 -->|yes| G2["Model + the facts of the product<br/>chatbot.py"]
+    G1 -->|no| G3["Ready answer by topic, 7 languages<br/>chatbot_answers.py"]
+
+    Y["Question inside the app"] --> Y0["Credits left this month?<br/>ai_credits.py"]
+    Y0 --> Y1["Brief: 20 deals, 10 leads, 10 tasks,<br/>won this month and last<br/>ai_context.py"]
+    Y1 --> Y2{"Model reachable?"}
+    Y2 -->|yes| Y3["Model, streamed"]
+    Y2 -->|no| Y4["One plain sentence<br/>in the language of the page"]
+
+    G2 --> H["Language and plain text<br/>ai_language.py"]
+    Y3 --> H
+    H --> P["Paragraphs and lists<br/>plain-text.ts"]
+```
+
+The brief is read behind the fence, so it can only hold rows of one company. The model gets text and
+returns text: it has no tool to change a record.
+
+---
+
+## 22. The front end
+
+```mermaid
+flowchart TB
+    M["middleware.ts<br/>picks the language"] --> L["app/[locale]"]
+    L --> P1["Landing, pricing,<br/>legal pages, sign-in"]
+    L --> P2["(app): dashboard, hoje, pipeline,<br/>inbox, quotes, contracts and more"]
+    L --> P3["sign/[token], invite/[token]"]
+
+    P1 --> C1["components/landing"]
+    P1 --> C2["components/marketing"]
+    P2 --> C3["components/dashboard"]
+    P2 --> C4["components/*.tsx<br/>one file per panel"]
+    C1 --> R["components/rooster<br/>one picture and a shader"]
+    C2 --> R
+    C3 --> U["components/ui"]
+    C4 --> U
+
+    C3 --> H["lib/use-*.ts<br/>React Query, one per resource"]
+    C4 --> H
+    H --> A["lib/api.ts<br/>cookies, CSRF, one shared refresh"]
+    A --> T["lib/api-types.ts<br/>generated from openapi.json"]
+```
+
+`messages/` holds the texts, one file per language, all with the same keys. In production the browser
+calls `/api` on the address of the site, and Next.js passes it on to `API_PROXY_URL`.

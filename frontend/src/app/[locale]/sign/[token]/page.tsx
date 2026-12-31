@@ -1,13 +1,14 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, FileSignature, Loader2, ShieldAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { ApiError, api, type SignatureSignContext } from "@/lib/api";
+import { money } from "@/lib/utils";
 
 /**
  * /[locale]/sign/[token] — the unauthenticated signer surface for the
@@ -25,6 +26,7 @@ type Phase = "loading" | "ready" | "signed" | "declined" | "gone" | "notfound";
 export default function SignPage({ params }: PageProps) {
   const { token } = use(params);
   const t = useTranslations("signatures");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
 
   const [ctx, setCtx] = useState<SignatureSignContext | null>(null);
@@ -75,7 +77,6 @@ export default function SignPage({ params }: PageProps) {
     }
   }
 
-  const money = (n: number, c: string) => `${c} ${n.toFixed(2)}`;
 
   if (phase === "loading") {
     return (
@@ -94,7 +95,7 @@ export default function SignPage({ params }: PageProps) {
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-destructive/10 text-destructive">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("sign.unavailableTitle")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("sign.unavailableTitle")}</h1>
           <p className="text-sm text-muted-foreground">
             {phase === "gone" ? t("sign.alreadyDone") : t("sign.notFound")}
           </p>
@@ -110,7 +111,7 @@ export default function SignPage({ params }: PageProps) {
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("sign.signedTitle")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("sign.signedTitle")}</h1>
           <p className="text-sm text-muted-foreground">{t("sign.signedBody")}</p>
         </div>
       </AuthShell>
@@ -124,7 +125,7 @@ export default function SignPage({ params }: PageProps) {
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">
             <X className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("sign.declinedTitle")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("sign.declinedTitle")}</h1>
           <p className="text-sm text-muted-foreground">{t("sign.declinedBody")}</p>
         </div>
       </AuthShell>
@@ -140,26 +141,26 @@ export default function SignPage({ params }: PageProps) {
             <FileSignature className="h-3 w-3 text-primary" />
             {ctx!.organization_name}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {t("sign.heading", { org: ctx!.organization_name })}
           </h1>
         </div>
 
-        <div className="rounded-lg border bg-card p-4">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-2xl border bg-card p-4">
+          <p className="text-xs text-muted-foreground">
             {t(`sign.documentLabel.${ctx!.document_type}`, { number: ctx!.document_number })}
           </p>
           <p className="mt-1 font-medium">{ctx!.document_title}</p>
           <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
             <span className="text-muted-foreground">{t("sign.totalLabel")}</span>
             <span className="font-semibold tabular-nums">
-              {money(ctx!.document_total, ctx!.document_currency)}
+              {money(ctx!.document_total, ctx!.document_currency, locale)}
             </span>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {error}
           </div>
         )}

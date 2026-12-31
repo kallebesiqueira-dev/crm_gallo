@@ -246,6 +246,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Demo
+         * @description Create a private sample workspace and sign the visitor in to it.
+         */
+        post: operations["open_demo_api_auth_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -1198,7 +1218,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Download Contract Pdf
+         * @description Draw the contract as a PDF and return the file. Stores nothing and needs
+         *     no worker, so it answers on every deployment.
+         */
+        get: operations["download_contract_pdf_api_contracts__contract_id__pdf_get"];
         put?: never;
         /**
          * Generate Contract Pdf Endpoint
@@ -1207,7 +1232,8 @@ export interface paths {
          *     The worker renders the document and attaches it to the contract, so it
          *     surfaces in `GET /api/attachments?entity_type=contract&...` and
          *     downloads via the existing presigned-URL endpoint. Idempotent within a
-         *     5-minute window — a double-click returns `{queued: false}`.
+         *     5-minute window — a double-click returns `{queued: false}`. On a server without
+         *     a worker the answer carries `download_url`, the GET below.
          */
         post: operations["generate_contract_pdf_endpoint_api_contracts__contract_id__pdf_post"];
         delete?: never;
@@ -1537,7 +1563,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Download Deal Pdf
+         * @description Draw the deal as a PDF and return the file. Stores nothing and needs
+         *     no worker, so it answers on every deployment.
+         */
+        get: operations["download_deal_pdf_api_deals__deal_id__pdf_get"];
         put?: never;
         /**
          * Generate Deal Pdf Endpoint
@@ -1546,7 +1577,8 @@ export interface paths {
          *     The worker renders the document and attaches it to the deal, so the
          *     result shows up in `GET /api/attachments?entity_type=deal&...` and
          *     downloads via the existing presigned-URL endpoint. Idempotent within
-         *     a 5-minute window — a double-click returns `{queued: false}`.
+         *     a 5-minute window — a double-click returns `{queued: false}`. On a server
+         *     without a worker the answer carries `download_url`, the GET below.
          */
         post: operations["generate_deal_pdf_endpoint_api_deals__deal_id__pdf_post"];
         delete?: never;
@@ -2619,7 +2651,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Download Quote Pdf
+         * @description Draw the quote as a PDF and return the file. Stores nothing and needs
+         *     no worker, so it answers on every deployment.
+         */
+        get: operations["download_quote_pdf_api_quotes__quote_id__pdf_get"];
         put?: never;
         /**
          * Generate Quote Pdf Endpoint
@@ -2628,7 +2665,8 @@ export interface paths {
          *     The worker renders the document and attaches it to the quote, so it
          *     surfaces in `GET /api/attachments?entity_type=quote&...` and downloads
          *     via the existing presigned-URL endpoint. Idempotent within a 5-minute
-         *     window — a double-click returns `{queued: false}`.
+         *     window — a double-click returns `{queued: false}`. On a server without
+         *     a worker the answer carries `download_url`, the GET below.
          */
         post: operations["generate_quote_pdf_endpoint_api_quotes__quote_id__pdf_post"];
         delete?: never;
@@ -4062,11 +4100,8 @@ export interface components {
         };
         /** AssistantRequest */
         AssistantRequest: {
-            /**
-             * History
-             * @default []
-             */
-            history: components["schemas"]["ChatMessage"][];
+            /** History */
+            history?: components["schemas"]["ChatMessage"][];
             /**
              * Locale
              * @default en
@@ -4344,8 +4379,11 @@ export interface components {
         ChatMessage: {
             /** Content */
             content: string;
-            /** Role */
-            role: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
         };
         /** ChatTurn */
         ChatTurn: {
@@ -5359,6 +5397,14 @@ export interface components {
             title?: string | null;
             /** Value */
             value?: number | string | null;
+        };
+        /** DemoRequest */
+        DemoRequest: {
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
         };
         /**
          * DocumentTemplateCreate
@@ -8302,7 +8348,7 @@ export interface operations {
     list_activities_api_activities_get: {
         parameters: {
             query: {
-                entity_type: "lead" | "customer" | "deal";
+                entity_type: "lead" | "customer" | "deal" | "company";
                 entity_id: string;
                 limit?: number;
                 offset?: number;
@@ -8770,6 +8816,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InviteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_demo_api_auth_demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
                 };
             };
             /** @description Validation Error */
@@ -10340,6 +10419,40 @@ export interface operations {
             };
         };
     };
+    download_contract_pdf_api_contracts__contract_id__pdf_get: {
+        parameters: {
+            query?: {
+                /** @description defaults to the user's */
+                locale?: string | null;
+            };
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     generate_contract_pdf_endpoint_api_contracts__contract_id__pdf_post: {
         parameters: {
             query?: never;
@@ -11153,6 +11266,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DealOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_deal_pdf_api_deals__deal_id__pdf_get: {
+        parameters: {
+            query?: {
+                /** @description defaults to the user's */
+                locale?: string | null;
+            };
+            header?: never;
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Validation Error */
@@ -12248,7 +12395,7 @@ export interface operations {
     list_notes_api_notes_get: {
         parameters: {
             query: {
-                entity_type: "lead" | "customer" | "deal";
+                entity_type: "lead" | "customer" | "deal" | "company";
                 entity_id: string;
                 limit?: number;
                 offset?: number;
@@ -13641,6 +13788,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_quote_pdf_api_quotes__quote_id__pdf_get: {
+        parameters: {
+            query?: {
+                /** @description defaults to the user's */
+                locale?: string | null;
+            };
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Validation Error */

@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+const TONES = ["bg-sun text-ink", "bg-coral text-ink", "bg-dusk text-white", "bg-[#ffd9c2] text-ink"];
+
 /**
  * Read-only avatar for lists/cards: fetches the entity's photo (a presigned
- * URL) on mount and shows it, falling back to initials on the brand gradient.
+ * URL) on mount and shows it, falling back to initials on one of the dawn
+ * colours, always the same one for the same entity.
  * Unlike <AvatarUpload> it's not a button, so it's safe to nest inside a
  * <Link>. One small GET per instance — fine for short recent-item lists.
  */
@@ -41,7 +44,8 @@ export function EntityAvatar({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 font-bold text-white",
+        "grid shrink-0 place-items-center overflow-hidden rounded-full font-bold",
+        TONES[parseInt(entityId.slice(0, 2), 16) % TONES.length || 0],
         className,
       )}
       style={{ width: size, height: size, fontSize: size / 2.6 }}

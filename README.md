@@ -1,481 +1,383 @@
-<p align="center">
-  <img src="docs/screenshots/ai-chatbot.png" alt="GALLO CRM — AI sales assistant" width="820">
-</p>
+<a href="https://gallo-crm.vercel.app/en"><img src="frontend/public/landing/og.jpg" alt="Gallo CRM. Wake up selling." width="100%"></a>
 
-<h1 align="center">GALLO CRM</h1>
+<h1>Gallo CRM</h1>
 
-<p align="center">
-  <strong>The CRM that makes sure no opportunity is forgotten.</strong><br>
-  AI-assisted · multi-tenant · multilingual — track leads, run your pipeline, and close more deals.
-</p>
+A CRM that opens on the next thing to do. It follows a deal from the first hello to the signature, in seven languages, and the database itself keeps one company away from another.
 
-<p align="center">
-  <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black?logo=next.js">
-  <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16%2B-336791?logo=postgresql&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white">
-  <img alt="i18n" src="https://img.shields.io/badge/i18n-7%20locales-7c3aed">
-</p>
+**[Open the demo](https://gallo-crm.vercel.app/en)**, one click, no password · [Five-minute tour](docs/demo.md) · [How it works, the film](docs/media/how-it-works.mp4) · [UML](docs/UML.md) · [Public API](docs/api/v1.md)
+
+FastAPI · PostgreSQL with row-level security · Redis · Next.js 16 · React 19 · TypeScript · Docker
+
+[![Backend](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/backend.yml/badge.svg)](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/backend.yml)
+[![Frontend](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/frontend.yml/badge.svg)](https://github.com/kallebesiqueira-dev/crm_gallo/actions/workflows/frontend.yml)
+
+<a href="docs/media/morning.mp4"><img src="docs/media/morning.webp" alt="Film: the landing page, one click into the demo, a task done, and a deal dragged to Won while the golden egg grows" width="100%"></a>
+
+<sub>Recorded in the running app. Click for the full-quality film.</sub>
 
 ---
 
-GALLO CRM is a **production-grade, multi-tenant CRM platform** that carries a deal from first touch to signature — **leads → pipeline → deals → quotes → contracts → e-signature** — with AI lead scoring, a sales assistant, omnichannel messaging, multi-currency, Stripe billing, native GDPR tooling, and a 7-language UI. Tenant data is isolated at the database layer with **PostgreSQL Row-Level Security**, and the auth surface ships mandatory MFA, refresh-token rotation, and a full audit trail.
+## This README is a morning
 
-Its product north star is **action over dashboards**: a follow-up engine and a *"Hoje"* (Today) action center answer the only question a salesperson cares about — *"what do I do next to close?"*
-
-🌐 **Live:** [app.gallo-crm.com](https://app.gallo-crm.com) · **API:** [api.gallo-crm.com](https://api.gallo-crm.com)
-
----
-
-## Table of contents
-
-- [Screenshots](#-screenshots)
-- [Features](#-features)
-- [Architecture](#️-architecture)
-- [Tech stack](#️-tech-stack)
-- [Quick start (Docker)](#-quick-start-docker)
-- [Local development](#-local-development-without-docker)
-- [Configuration](#️-configuration)
-- [Testing](#-testing)
-- [Deployment](#️-deployment)
-- [Public API](#-public-api)
-- [Security model](#-security-model)
-- [Project structure](#-project-structure)
-- [Documentation](#-documentation)
-- [License](#-license)
+| | |
+|---|---|
+| **05:00** | [Why a rooster](#0500--why-a-rooster) |
+| **06:00** | [The demo opens](#0600--the-demo-opens) |
+| **06:20** | [From shell to gold: what it does](#0620--from-shell-to-gold) |
+| **06:40** | [The rooster answers](#0640--the-rooster-answers) |
+| **07:00** | [The fence: how it is built](#0700--the-fence) |
+| **08:00** | [Drawings of the henhouse (UML)](#0800--drawings-of-the-henhouse) |
+| **09:00** | [Keep your own: run it](#0900--keep-your-own) |
+| **10:00** | [Around the yard: folders, tests, deploy](#1000--around-the-yard) |
+| **Night** | [Who guards the door](#night--who-guards-the-door) |
 
 ---
 
-## 📸 Screenshots
+## 05:00 · Why a rooster
 
-> The product in **light & dark**, plus a conversion-focused landing — across a 7-language UI. The hero above shows the built-in **AI assistant**.
+Some deals die on a Tuesday, because nobody called back.
 
-### The app
+So the first screen shows one deal: the one that is late or due, what it is worth and what to do about it. The numbers come after. A rooster is the right animal for the job. He makes noise at the hour when something has to happen, and he has never asked for a report.
 
-|  |  |
-| :---: | :---: |
-| ![Dashboard — light](frontend/public/dash_0.png) | ![Dashboard — dark](frontend/public/dash_dark1.png) |
-| **Dashboard — light** · KPIs, pipeline funnel & today's actions (CHF) | **Dashboard — dark** · same view, themed (EUR display currency) |
-| ![Report — light](frontend/public/dash_1.png) | ![Report — dark](frontend/public/dash_dark.png) |
-| **Report — light** · financial overview, conversion rate & quotes | **Report — dark** · same view, themed |
+<img src="docs/screenshots/dashboard.webp" alt="Dashboard: the next step on a sunrise panel, revenue by month, and the pipeline drawn as five eggs" width="100%">
 
-### The landing
+The pipeline is **the nest**. Each stage is an egg, and the bigger the egg, the more money sits in it. Win a deal and the golden one grows.
 
-|  |  |
-| :---: | :---: |
-| ![Landing](frontend/public/hero.png) | ![All-in-one](frontend/public/mask.png) |
-| **Built for people who sell** · the hero pitch, localized in 7 languages | **All-in-one** · one tool instead of juggling three |
-| ![Pricing](frontend/public/prezzo.png) | ![Sign in](frontend/public/loading1.png) |
-| **Pricing** · Free → Premium, monthly or −20% yearly | **Sign in** · email or Microsoft, MFA-ready |
-| ![Create account](frontend/public/loading2.png) | ![Footer](frontend/public/footer.png) |
-| **Create your account** · free for up to 2 users, no card required | **EU-hosted or self-host** · open-source, AGPL-3.0 |
+## 06:00 · The demo opens
 
----
+A shared demo account goes stale in a day, and whatever one visitor types is what the next one reads. Here each click builds a company of its own.
 
-## 🌐 Live site
+<a href="docs/media/how-it-works.mp4"><img src="docs/media/how-it-works.webp" alt="Film: a click creates a private workspace, row-level security separates two companies, a WhatsApp message gets an answer without leaving the server, an event travels through the outbox, and the workspace is removed after 24 hours" width="100%"></a>
 
-<p align="center"><img src="docs/live-preview.jpg" alt="Current capture of https://gallo-crm.vercel.app" width="900"></p>
+- **Always today.** A small lighting company in the middle of its week: leads, a pipeline, a year of closed deals, quotes, contracts, WhatsApp threads, two colleagues. Every date is counted from the moment of the click, and the deals have names in your language.
+- **Yours alone.** Break it, rename it, win everything. Nobody else sees it.
+- **Contained.** Nothing reaches a real customer. WhatsApp is played out: you write, the customer answers. A signing link opens only in the browser that made it. Invitations, uploads, imports, webhooks, API keys and payments stay closed, and the app says so.
+- **Gone in 24 hours.** Expired workspaces are deleted when the next visitor arrives. At 100 live ones, the oldest makes room.
+- **Rationed.** Each workspace gets 40 AI actions and 400 changes. All demos and the landing page chat also share a daily AI budget; when it runs out, ready answers take over.
 
-<p align="center"><sub>Current capture of https://gallo-crm.vercel.app (12/2026)</sub></p>
+Showing it to somebody? There is a [five-minute script](docs/demo.md), with what to click and what to say. The code is in [`backend/app/demo`](backend/app/demo), and `DEMO_ENABLED=true` opens it in your own install.
 
-## 🧩 Features
+> The hosted demo runs without a background worker. PDFs and lead scores are made while you wait. E-mails, imports, webhooks and new automation rules need the full install.
 
-### Sales core
-- **Leads, Customers, Companies, Deals** — full CRUD, full-text search (Postgres `tsvector`) with a **pg_trgm typo-tolerant fallback**, cursor pagination, soft-delete with **trash & restore**, owner assignment, and **optimistic locking** (`If-Match`/version) on edits.
-- **Follow-up engine** — every active deal can carry a `next_action` (type + date); the kanban surfaces follow-up state (overdue / today / future / done), and the **"Hoje" action center** rolls up overdue & due follow-ups, deals with no next action, stalled deals (>7 days), and today's/overdue tasks.
-- **Configurable pipelines** with a **drag-and-drop kanban** (drop on column or card) + a deal detail page (notes, attachments, activity timeline, stage switcher).
-- **Tasks** (list + month view) · **activity timeline** · **notes** · in-app **notifications** (header bell).
-- **Lead → Customer / Company / Deal conversion** — atomic and dedup-aware, with timeline events.
-- **Versioned Quotes & Contracts** — line items, server-side totals, state machines, **PDF generation** (WeasyPrint in the worker), **merge-field templates**, and **e-signature** on both (signed token + HMAC webhook).
-- **Products / Services catalog** — priced items the tenant sells, pre-fillable into quote & contract line items.
-- **Tags & saved segments**, **custom fields**, and **duplicate detection & merge**.
-- **Web-to-Lead forms** — public, tokenized form endpoints that drop submissions straight into the lead inbox.
-- **Bulk Imports / Exports** — a 3-phase idempotent CSV/XLSX import worker (dedupe by email→phone) + streaming CSV export.
+## 06:20 · From shell to gold
 
-### AI (locale-aware, single-provider abstraction)
-- **Lead scoring** (+ priority, conversion probability, risk analysis, next-best action) and **customer summaries**, with a **heuristic fallback** when no LLM is configured.
-- **Sales-assistant chat** (SSE streaming + history) and a **public landing chatbot**, rate-limited per user/IP.
-- Provider-abstracted: any **OpenAI-compatible** endpoint (Groq in production), **Ollama** (local), or **Anthropic Claude**. Every call site is **locale-aware** (answers in the user's language) and uses a **per-use-case temperature** (deterministic for scoring, warmer for chat). **Per-org token usage** is tracked with an admin summary.
+<img src="frontend/public/landing/row.webp" alt="Five eggs on pedestals, from white to gold" width="100%">
 
-### Omnichannel & integrations
-- **WhatsApp** — Cloud API: accounts, conversations, messages, inbound webhooks, outbound/templated sends, read receipts, team inbox — org-scoped under RLS.
-- **Public REST API** (`/api/v1`) authenticated with **bearer API keys** (sha256-at-rest, scoped, per-key rate limited) — see [docs/api/v1.md](docs/api/v1.md).
-- **Outgoing webhooks** — HMAC-signed, outbox-backed, with retry, auto-pause, secret rotation, a `/test` ping, and delivery metrics.
-- **No-code automations** — trigger → condition → action rules (e.g. `lead.created`, `task.overdue`, `customer.created`).
+| Stage | What the app does there |
+|---|---|
+| **Hello** | Web forms, CSV and XLSX import. A score from 0 to 100 for each lead, with the risk and the next step. The AI model gives it; without one, fixed rules do. |
+| **Talk** | A shared WhatsApp inbox on the official Cloud API. Notes, files and a timeline next to the deal. |
+| **Quote** | Numbered, versioned quotes. Lines come from the product catalogue. PDF. EUR, CHF, USD or GBP. |
+| **Deal** | Contracts from templates, signed by private link (a simple signature, and the page says so). Every deal can carry a next step with a date; the ones without get their own list. |
+| **Golden egg** | Goals, conversion rate, sales cycle, revenue by month, ranking by person. |
 
-### Multi-currency, billing & GDPR
-- **Multi-currency display layer** — per-deal currency (inheriting the org default), a **per-user display currency** (EUR/CHF/USD/GBP), and a live **FX layer** (daily ECB rates via frankfurter.dev, cached with as-of stamping). Stored amounts stay canonical; conversion is display-only.
-- **Stripe billing** — Free / Standard / Business / Premium (monthly + annual −20%), multi-currency price points, Checkout + Customer Portal, signed idempotent webhooks as the source of truth, seats, and a 14-day Premium trial. **Free works with zero Stripe config.**
-- **Native GDPR** — per-contact consent capture, **anonymize-in-place "forget" + data export**, and a per-org retention sweep — surfaced in a settings card.
+All along the way: teams and roles, tags, saved views, custom fields, duplicate merge, trash with restore, no-code automations, signed webhooks, a [public REST API](docs/api/v1.md), Stripe billing and GDPR export and erasure.
 
-### Multi-tenancy & auth
-- **Organizations** isolated by **PostgreSQL Row-Level Security** (transaction-scoped tenant GUC, `ENABLE` + `FORCE`), an org switcher, an **invite flow**, and per-org **seat limits**.
-- **JWT in httpOnly cookies + double-submit CSRF**, **refresh-token rotation** with reuse detection & server-side revocation.
-- **MFA (TOTP)** — **mandatory for admin/manager** — with Fernet-encrypted secrets and backup codes; plus **email verification**, **password reset**, a sessions page, **Microsoft OAuth**, and **Cloudflare Turnstile** on register.
-- **RBAC** + per-resource ownership, and an **RLS-strict audit log** appended on every mutation.
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/pipeline.webp" alt="Pipeline board with one egg per column"><br><b>Pipeline.</b> Drag a card. It lands on top of its new column.</td>
+<td width="50%"><img src="docs/screenshots/today.webp" alt="Today screen listing late and due follow-ups and tasks"><br><b>Today.</b> Late, due, and deals nobody has planned.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/quotes.webp" alt="List of quotes with totals and status"><br><b>Quotes.</b> Numbered, versioned, and on paper in one click.</td>
+<td><img src="docs/screenshots/inbox.webp" alt="WhatsApp inbox with a customer asking for the contract"><br><b>WhatsApp.</b> The whole team, one inbox. In the demo, customers write back.</td>
+</tr>
+</table>
 
-### Insight & onboarding
-- **Action-oriented dashboard** — live KPIs, pipeline value (per-currency + FX-converted headline), funnel, monthly revenue, and a quotes summary.
-- **Performance & KPI screen** — sales goals, win rates, leaderboards, and a financial report tab.
-- **Onboarding** — a computed setup checklist, **7 sector pipeline templates**, and empty-states-with-CTA on every list.
+<img src="docs/screenshots/dashboard-dark.webp" alt="Dashboard in the dark theme" width="100%">
 
-### Platform
-- **Transactional email** (Resend / SMTP / console) with autoescaping templates in all 7 locales.
-- **Background worker** (Arq): scoring, PDF, email, the **outbox + event bus**, webhook delivery, retention/FX/prune crons, and a **dead-letter queue**.
-- **7-language UI** — English, Deutsch, Français, Italiano, Rumantsch, Português, Español — with light/dark mode and CI key-parity.
-- **Observability** — structured JSON logs with per-request `X-Request-ID`, `/health` + `/ready` probes, Sentry (EU) + PostHog (EU), Prometheus metrics, and a reusable [post-deploy smoke](scripts/post_deploy_smoke.py).
+<sub>Before dawn: the dark theme.</sub>
 
----
+<p align="center"><img src="docs/screenshots/phone-dashboard.webp" alt="Dashboard on a phone" width="260">&nbsp;&nbsp;&nbsp;<img src="docs/screenshots/phone-pipeline.webp" alt="Pipeline on a phone" width="260"></p>
 
-## 🏛️ Architecture
+## 06:40 · The rooster answers
 
-Three deployable services + a worker, all sharing one Postgres and one Redis:
+He speaks the language of the page. Three visitors, three languages, same bird:
 
-```
-              ┌────────────┐         ┌─────────────────┐
-  browser ───▶│  frontend  │ ──────▶ │   crm_gallo     │   FastAPI (async)
-   (SPA)      │  Next.js 15│  HTTPS  │   API service   │   — RLS per request
-              └────────────┘         └────────┬────────┘
-                                               │  enqueue (Redis)
-                                               ▼
-   PostgreSQL 16+  ◀── RLS ──▶            ┌──────────┐
-   (tenant data,   ◀───────────────────▶ │  worker  │  Arq jobs + crons
-    outbox, audit)                        └──────────┘  scoring · PDF · email
-        ▲                                       │        outbox drain · FX · webhooks
-        └─────────── Redis 7 ───────────────────┘
-                 (cache · rate limits · job queue)
-```
+<a href="docs/media/answers.mp4"><img src="docs/media/answers.webp" alt="Film: three phones side by side; the rooster answers one visitor in English, one in Portuguese and one in Italian" width="100%"></a>
 
-**Key patterns**
-- **Tenant isolation = shared schema + RLS** (defense-in-depth). Two DB roles: `crm` (owner / Alembic DDL) and `crm_app` (runtime, `NOBYPASSRLS`). Each request/job sets a transaction-scoped `app.current_org_id` GUC; RLS policies filter every tenant table — so a forgotten `WHERE` can't leak across tenants.
-- **Transactional outbox + event bus** — domain mutations append an event in the same transaction; the worker drains it (`FOR UPDATE SKIP LOCKED`, backoff, DLQ) and fans out to webhooks/automations. At-least-once delivery without distributed transactions.
-- **Alembic owns the schema** — no `create_all`; migrations apply on container start.
-- **Money is `Decimal` / minor units, never float**; FX conversion is display-only.
+<sub>Recorded with the AI switched off, so these are his ready answers. They exist in all seven languages.</sub>
 
-A full set of **Mermaid UML diagrams** (class, ER, component, deployment, sequence & state) lives in **[docs/UML.md](docs/UML.md)**.
+He works two shifts:
 
----
+- **At the gate**, on the landing page, he knows the plans, the security and how to start. What he does not know, he is told to admit.
+- **In the yard**, inside the app, he reads a short brief before each answer: up to 20 open deals, ten leads, ten tasks, and what was won this month and last. He suggests and writes. He cannot change a record.
 
-## 🛠️ Tech stack
-
-| Layer       | Choice                                                                 |
-| ----------- | --------------------------------------------------------------------- |
-| Frontend    | Next.js 15 · React 19 · TypeScript · Tailwind · shadcn/ui · framer-motion · recharts |
-| i18n        | next-intl (7 locales, URL-prefixed)                                   |
-| Backend     | FastAPI (async) · SQLAlchemy 2.0 · Pydantic v2 · Alembic · SlowAPI    |
-| Worker      | Arq (Redis-backed jobs, cron, outbox drain)                          |
-| Database    | PostgreSQL 16+ · Row-Level Security                                  |
-| Cache/Queue | Redis 7                                                               |
-| Storage     | S3-compatible (MinIO in dev · Cloudflare R2 in prod)                 |
-| AI          | OpenAI-compatible (Groq in prod) · Ollama · Anthropic — abstracted   |
-| Email       | Resend · SMTP · console (dev)                                        |
-| Payments    | Stripe (Checkout, Customer Portal, webhooks)                         |
-| FX          | European Central Bank rates via frankfurter.dev (cached daily)       |
-| Observability | structlog (JSON) + request-id middleware · Sentry · PostHog · Prometheus |
-| CI/CD       | GitHub Actions (lint · type · test · build · Trivy · e2e) → GHCR → Railway |
-
----
-
-## 🚀 Quick start (Docker)
+**He needs a model to think.** Any provider that speaks the OpenAI format will do. With Groq, two variables on the API are enough:
 
 ```bash
-cp .env.example .env
-# Edit .env — set JWT_SECRET (>= 32 chars). LLM, email, and Stripe keys are optional.
-docker compose up --build
+LLM_PROVIDER=openai_compat
+LLM_API_KEY=your-key
+# already the defaults; set both for another provider
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_MODEL=openai/gpt-oss-120b
 ```
 
-| Service            | URL                            |
-| ------------------ | ------------------------------ |
-| Frontend           | http://localhost:3030          |
-| Backend API + docs | http://localhost:8001/docs     |
-| Liveness / DB ping | http://localhost:8001/health · `/ready` |
+Mistral and Gemini are in [`.env.example`](.env.example), next to Anthropic and a local Ollama. Without a model the gate uses ready answers, lead scores follow fixed rules, and in the yard he says, in your language, that he cannot answer.
 
-The **first account you register becomes the admin** (race-safe via a Postgres advisory lock). The dev stack also brings up Redis, MinIO, and Ollama.
-
----
-
-## 🧑‍💻 Local development (without Docker)
-
-**Backend**
-```bash
-cd backend
-python -m venv .venv && .venv\Scripts\activate    # PowerShell on Windows
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload --port 8001
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant W as Panel
+    participant A as FastAPI
+    participant D as PostgreSQL
+    participant M as AI model
+    P->>W: Which deals are at risk?
+    W->>A: question, page language
+    A->>D: read the brief, inside the fence
+    D-->>A: this company's rows only
+    A->>M: rules + brief + language
+    M-->>A: answer, piece by piece
+    A-->>W: stream
+    W-->>P: clean paragraphs and lists
+    Note over A,M: if the model is down, a plain sentence in the same language
 ```
 
-**Frontend**
-```bash
-cd frontend
-npm install
-NEXT_PUBLIC_API_URL=http://localhost:8001 npm run dev -- -p 3030
+Models love asterisks and hashes, even when asked to stop. [`plain-text.ts`](frontend/src/lib/plain-text.ts) turns them into real lists while the words are still arriving.
+
+<img src="docs/media/come-in.webp" alt="The sign-in page: the rooster holds a golden egg and waves you in with the other hand" width="300" align="right">
+
+**He is one picture.** The turn of the head, the blink, the crowing the swing of the comb and the hand that waves you in come from a small shader that bends a still image ([`rig.ts`](frontend/src/components/rooster/rig.ts)). Without WebGL, or with reduced motion, he stands still.
+
+<br clear="right">
+
+## 07:00 · The fence
+
+Many companies, one database. What happens the day someone forgets a `WHERE`? The deals of the others stay invisible. The API connects as a role that cannot bypass row-level security, and each transaction starts by saying which company it speaks for. Say nothing and you see nothing.
+
+```python
+# backend/app/database.py, simplified
+@event.listens_for(engine.sync_engine, "begin")
+def apply_tenant(conn):
+    conn.exec_driver_sql(f"SELECT set_config('app.current_org_id', '{org_id}', true)")
 ```
 
-> The DB schema is managed by **Alembic** — run `alembic upgrade head` after pulling new migrations.
-> ⚠️ Never run `alembic upgrade head` straight after `--autogenerate` without reviewing the file first (autogen can emit phantom `drop_index` for partial/DESC indexes).
-> ⚠️ New table migrations must **explicitly `GRANT` to `crm_app`** — the runtime role can't be assumed to inherit access.
-
-**API types** — the frontend's `src/lib/api-types.ts` is generated from the backend OpenAPI schema, which is the single source of truth for request/response shapes. After changing any endpoint or Pydantic schema, regenerate both and commit them (CI fails on drift):
-```bash
-cd backend && python -m scripts.dump_openapi > openapi.json   # refresh the schema
-cd ../frontend && npm run gen:api-types                        # regenerate TS types
+```sql
+CREATE POLICY tenant_isolation ON deals
+  USING (organization_id = NULLIF(current_setting('app.current_org_id', true), '')::uuid);
+ALTER TABLE deals FORCE ROW LEVEL SECURITY;
 ```
 
----
-
-## ⚙️ Configuration
-
-All config lives in `.env` (see `.env.example`). The most relevant keys:
-
-| Variable | Purpose |
-| --- | --- |
-| `JWT_SECRET` | **Required.** ≥32 random chars; the app refuses to boot in prod with a weak/default secret. |
-| `DATABASE_URL` / `APP_DATABASE_URL` | Owner role (Alembic DDL) vs runtime role (`crm_app`, RLS-enforcing). |
-| `REDIS_URL` | Sessions, rate limits, Arq queue. |
-| `LLM_PROVIDER` | `openai_compat` (prod, e.g. Groq) · `ollama` (default, local) · `anthropic`. |
-| `LLM_API_KEY` / `LLM_BASE_URL` / `ANTHROPIC_API_KEY` / `OLLAMA_URL` | LLM credentials per provider (optional — heuristic fallback otherwise). |
-| `EMAIL_PROVIDER` | `console` (dev) · `resend` · `smtp`. |
-| `RESEND_API_KEY` / `EMAIL_FROM` | Transactional email (when `EMAIL_PROVIDER=resend`). |
-| `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` | Paid plans (Free works without them). |
-| `S3_ENDPOINT_URL` / `S3_*` | File attachments (MinIO in dev, R2 in prod). |
-| `MFA_REQUIRED_FOR_PRIVILEGED` | When `true`, admin/manager must enroll TOTP before accessing data. |
-| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile on register (fails open if the provider errors). |
-| `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Microsoft OAuth sign-in (optional). |
-| `SENTRY_DSN` / `POSTHOG_API_KEY` | Error tracking & product analytics (EU; optional). |
-
----
-
-## 🧪 Testing
-
-```bash
-# Backend — pytest against the dev Postgres (RLS exercised as crm_app)
-docker compose run --rm backend pytest -q
-
-# Frontend — type-check, lint, unit, i18n key-parity
-cd frontend && npx tsc --noEmit && npm run lint && npm test
-
-# End-to-end (Playwright golden path)
-cd frontend && npm run test:e2e
-```
-
-CI runs the same gates on every PR: ruff · pytest · pip-audit · alembic (backend), tsc · eslint · vitest · i18n-parity (frontend), Trivy (images), Playwright smoke (e2e), and gitleaks/trufflehog (secrets).
-
-After a deploy, run the unauthenticated smoke against any environment:
-```bash
-python scripts/post_deploy_smoke.py --api https://api.gallo-crm.com --app https://app.gallo-crm.com
-```
-
----
-
-## ☁️ Deployment
-
-Production runs on **[Railway](https://railway.app)** as separate services — `frontend`, `crm_gallo` (API), `worker`, **Postgres**, and **Redis** — behind the custom domains `app.gallo-crm.com` (SPA) and `api.gallo-crm.com` (API). Object storage is **Cloudflare R2** (EU); email is **Resend**.
-
-**Pipeline:** push to `main` → **GitHub Actions** gates → Docker images published to **GHCR** → released to Railway.
-
-**Release a service** (Railway does not auto-deploy on push — trigger it):
-```bash
-railway link -p <project> -e production
-railway redeploy -s crm_gallo --from-source -y    # rebuilds + runs `alembic upgrade head` on start
-railway redeploy -s worker    --from-source -y
-railway redeploy -s frontend  --from-source -y
-```
-
-Set production secrets in the Railway dashboard. `NEXT_PUBLIC_API_URL=https://api.gallo-crm.com` is **baked at build time** for the frontend image (declared as an `ARG`+`ENV` in its Dockerfile). The migration runs on the `crm_gallo` service's startup.
-
-> 📧 For deliverability, verify the sending domain in Resend (SPF + DKIM + DMARC + MX) before enabling `EMAIL_PROVIDER=resend` in prod.
-
----
-
-## 🔌 Public API
-
-A versioned, bearer-authenticated REST surface for integrators (`/api/v1`), delegating to the same business logic as the app (identical audit/ownership/RLS behavior).
-
-```bash
-curl https://api.gallo-crm.com/api/v1/leads \
-  -H "Authorization: Bearer crmk_<org>_<secret>"
-```
-
-Mint a key in **Settings → API keys** (`read` and/or `write` scopes; shown once). Cursor-paginated, versioned (`X-API-Version`), and per-key rate limited. **Full reference: [docs/api/v1.md](docs/api/v1.md).**
-
----
-
-## 🔐 Security model
-
-| Area | Behavior |
-| --- | --- |
-| Tenancy | Every domain row carries `organization_id`; **PostgreSQL RLS** (transaction-scoped GUC, `FORCE`) enforces isolation even if the app layer forgets. |
-| Sessions | JWT in **httpOnly cookies** + JS-readable **CSRF** token; refresh-token **rotation** with reuse detection & revocation. |
-| MFA | TOTP enrollment, **mandatory** for privileged roles; secret encrypted at rest (Fernet) + backup codes. |
-| Auth | bcrypt hashing; constant-time response for unknown email vs bad password (no enumeration); email verification; Turnstile on register; Microsoft OAuth. |
-| RBAC | List/get open to members; mutate requires owner or admin/manager; hard delete / empty-trash require admin. |
-| Rate limit | Redis-backed; tighter limits on login, register, password-reset, imports, and the LLM endpoints; per-API-key limits on `/api/v1`. |
-| API keys | Public API authenticated by bearer keys, **sha256-at-rest**, scoped, soft-revocable, per-key rate limited. |
-| GDPR | Per-contact consent; anonymize-in-place forget + export; per-org retention sweep. |
-| Audit | Every mutation appends an `AuditLog` row (RLS-strict) in the same transaction — best-effort, never aborts the request. |
-| Boot | Refuses to start in production with a default/short `JWT_SECRET` or an unrecognized `ENVIRONMENT`. |
-
----
-
-## 📁 Project structure
-
-```
-crm_gallo/
-├── docker-compose.yml · docker-compose.ci.yml   # dev stack (db·redis·minio·ollama·backend·worker·frontend) + CI stack
-├── README.md                                    # this file
-├── LICENSE · NOTICE                             # AGPL-3.0-or-later
-├── scripts/
-│   └── post_deploy_smoke.py                     # post-deploy health probe
-├── docs/
-│   ├── UML.md                                   # full UML (Mermaid: class, ER, sequence, deployment, …)
-│   ├── api/v1.md                                # public REST API reference
-│   └── screenshots/                             # README imagery
-│
-├── backend/                                     # FastAPI · SQLAlchemy (async) · Alembic · Arq
-│   ├── Dockerfile · requirements.txt · pyproject.toml · pytest.ini · alembic.ini
-│   ├── openapi.json                             # generated API spec (source of truth for FE types)
-│   ├── scripts/dump_openapi.py                  # emits openapi.json
-│   ├── alembic/versions/                        # database migrations
-│   ├── tests/                                   # pytest suite
-│   └── app/
-│       ├── main.py                              # ASGI app + router wiring
-│       ├── config.py                            # settings (pydantic-settings)
-│       ├── database.py                          # async engine + transaction-scoped RLS GUC
-│       ├── models.py                            # SQLAlchemy ORM (45 tables)
-│       ├── schemas.py                           # Pydantic request/response models
-│       ├── deps.py                              # auth / org / role dependencies
-│       ├── security.py · crypto.py · cookies.py · mfa.py        # auth surface
-│       ├── audit.py · events.py · events_dispatcher.py          # audit trail + outbox events
-│       ├── money.py · pagination.py · mixins.py                 # Decimal money · cursors · soft-delete
-│       ├── rate_limit.py · captcha.py · metrics.py · logging_setup.py · sentry_setup.py
-│       ├── storage.py · redis_client.py                         # Cloudflare R2 (S3) · Redis
-│       ├── custom_fields.py · pipelines.py · activities.py · notifications.py · analytics.py
-│       ├── exports.py · web_forms.py · whatsapp.py · whatsapp_inbox.py
-│       ├── api_auth.py · api_keys.py · webhook_sign.py
-│       ├── api/                                 # one router per resource
-│       │   ├── auth.py · oauth.py · invites.py · orgs.py · teams.py
-│       │   ├── leads.py · customers.py · companies.py · lead_convert.py · duplicates.py
-│       │   ├── deals.py · pipelines.py · tasks.py · notes.py · activities.py
-│       │   ├── quotes.py · contracts.py · products.py · signatures.py · document_templates.py
-│       │   ├── dashboard.py · performance.py · automations.py · audit.py · search.py
-│       │   ├── assistant.py · fx.py · llm_usage.py
-│       │   ├── tags.py · segments.py · custom_fields.py · attachments.py · avatars.py
-│       │   ├── imports.py · exports.py · webhooks.py · forms.py · public.py · v1.py
-│       │   ├── billing.py · gdpr.py · onboarding.py · notifications.py · support.py
-│       │   └── whatsapp.py · outbox.py · admin_dlq.py · trash.py · versioning.py
-│       ├── services/                            # llm · ai_scoring · ai_assistant · ai_credits · chatbot
-│       │   │                                    #   fx · llm_usage · quotes · contracts · duplicates · stripe_service
-│       ├── worker/                              # Arq: jobs.py · settings.py · queue.py · dlq.py
-│       ├── billing/catalog.py                   # Stripe plan/price catalog
-│       ├── email/                               # providers.py · render.py · sender.py
-│       ├── pdf/                                 # render.py · store.py · templates/ (WeasyPrint)
-│       ├── imports/                             # parsers.py · spec.py (CSV/XLSX)
-│       ├── signing/                             # providers.py · service.py (e-signature seam)
-│       └── documents/merge.py                   # merge-field templating
-│
-└── frontend/                                    # Next.js 16 (App Router) · React 19 · TypeScript · Tailwind
-    ├── Dockerfile
-    ├── package.json · next.config.ts · tailwind.config.ts · tsconfig.json
-    ├── messages/                                # en · de · fr · it · pt · es · rm (7 locales)
-    ├── public/                                  # logos · hero/landing imagery · video poster
-    └── src/
-        ├── middleware.ts                        # next-intl locale routing
-        ├── i18n/                                # locale config + request setup
-        ├── sentry/                              # client/server Sentry boot
-        ├── lib/                                 # api.ts · api-types.ts (generated) · auth.ts · public-api.ts · utils.ts
-        ├── components/                          # 60+ components
-        │   ├── ui/                              # design-system primitives (button, card, input, select, …)
-        │   ├── marketing/                       # landing sections (+ chatbot/)
-        │   └── charts/                          # palette + tooltip
-        └── app/
-            ├── layout.tsx · global-error.tsx · globals.css · robots.ts · sitemap.ts
-            └── [locale]/
-                ├── layout.tsx · page.tsx        # locale shell + landing
-                ├── login · register · forgot-password · reset-password    # auth
-                ├── verify-email · mfa-setup · invite · sign               # auth flows
-                ├── pricing · privacy · terms · security · cookies         # public / legal
-                └── (app)/                       # authenticated app (route group)
-                    ├── dashboard · hoje · performance · reports
-                    ├── leads · customers · companies · pipeline
-                    ├── quotes · contracts · products · tasks · calendar
-                    ├── inbox · documents · forms · automations
-                    ├── imports · exports · duplicates · trash
-                    ├── billing · teams · audit · settings · onboarding
-                    └── assistant · notifications
-```
-
----
-
-## 📚 Documentation
-
-- **[docs/UML.md](docs/UML.md)** — complete UML: class, enum, ER, component, deployment, use-case, sequence & state diagrams (Mermaid, renders on GitHub).
-- **[docs/api/v1.md](docs/api/v1.md)** — public REST API reference (auth, pagination, endpoints, schemas).
-
----
-
-## 🧩 Architecture & UML
-
-> Diagrams written in [Mermaid](https://mermaid.js.org), derived from the code (schema and dependencies) and rendered natively by GitHub.
-
-### Architecture
+The policy is forced on 31 tables: customers, leads, deals, quotes, contracts, messages, files and the rest of the daily work. A few that are needed before the company is known, such as people, memberships and the event queue, are filtered in the code. [The list of both](docs/UML.md#10-the-fence-which-tables-the-database-guards) is public, so you can argue with it.
 
 ```mermaid
 flowchart LR
-    U([Sales team]) --> FE[Next.js 15 + next-intl<br/>React Query · Three.js]
-    FE -->|REST / JWT| API[FastAPI + Pydantic]
-    API --> DB[(PostgreSQL<br/>row-level security)]
-    API --> R[(Redis<br/>cache · rate limit)]
-    API -->|Alembic| DB
-    API --> AI[Anthropic Claude<br/>AI sales assistant]
-    API --> ST[Stripe billing]
-    API --> WA[WhatsApp Cloud API]
-    API --> OB[Outbox → webhooks]
-    API --> SE[Sentry]
+    P([Person]) --> N["Next.js 16<br/>React 19, 7 languages"]
+    N -->|"cookie + CSRF token"| A["FastAPI<br/>260+ operations"]
+    A -->|"role crm_app, RLS on"| D[("PostgreSQL<br/>47 tables")]
+    A --> R[("Redis<br/>cache, limits, queue")]
+    R --> W["Worker (Arq)<br/>events, e-mail, imports"]
+    W --> D
+    W --> X["Webhooks · WhatsApp<br/>Resend · ECB rates"]
+    A --> M["AI model<br/>OpenAI-compatible, Ollama<br/>or Anthropic"]
+    A --> S["Stripe"]
+    W --> F[("S3 storage")]
 ```
 
-### Data model (ER)
+Three decisions worth stealing:
+
+1. **Events are written with the data.** A won deal and its `deal.won` event share one transaction. The worker picks events up with `FOR UPDATE SKIP LOCKED`, waits longer after each failure, and after ten sets the hopeless ones aside with their last error.
+2. **Edits carry a version.** Two people on the same deal cannot silently overwrite each other: the second save gets a `412`.
+3. **The types are generated.** The API schema produces the TypeScript types, and CI fails if they drift apart.
+
+## 08:00 · Drawings of the henhouse
+
+<details open>
+<summary><b>Sequence: one click to a private workspace</b></summary>
 
 ```mermaid
-erDiagram
-    Organization ||--o{ OrgMembership : "has"
-    User ||--o{ OrgMembership : "joins"
-    Organization ||--o{ Team : "has"
-    Organization ||--o{ Company : "owns"
-    Company ||--o{ Lead : "sources"
-    Company ||--o{ Customer : "is"
-    Customer ||--o{ Deal : "opens"
-    Pipeline ||--o{ PipelineStage : "has"
-    Deal ||--o{ Quote : "priced by"
-    Quote ||--o{ QuoteLineItem : "contains"
-    Quote ||--o{ Contract : "becomes"
-    Deal ||--o{ Task : "follow-up"
-    WhatsAppAccount ||--o{ Conversation : "hosts"
-    Conversation ||--o{ Message : "contains"
-    Lead ||--o{ Conversation : "chats"
-    AutomationRule ||--o{ AutomationRun : "executes"
-    User ||--o{ AuditLog : "acts"
+sequenceDiagram
+    actor V as Visitor
+    participant W as Next.js
+    participant A as FastAPI
+    participant D as PostgreSQL
+    V->>W: Open the demo
+    W->>A: POST /api/auth/demo {locale}
+    A->>D: delete workspaces older than 24 h
+    A->>D: insert organization, admin without a password
+    Note over A,D: new transaction, app.current_org_id = this workspace
+    A->>D: companies, deals, quotes, tasks dated from now
+    A-->>W: session cookies
+    W-->>V: Dashboard
+```
+</details>
+
+<details>
+<summary><b>State: the life of a deal</b></summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> New
+    New --> Qualified
+    Qualified --> ProposalSent
+    ProposalSent --> Negotiation
+    Negotiation --> Won: golden egg
+    New --> Lost
+    Qualified --> Lost
+    ProposalSent --> Lost
+    Negotiation --> Lost
+    Won --> [*]
+    Lost --> [*]
 ```
 
+That is the usual road. The board lets you drop a card anywhere, so a lost deal can come back.
+</details>
 
-## 📝 License
+<details>
+<summary><b>Class: the core of the model</b></summary>
 
-GALLO CRM is licensed under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later) — see **[LICENSE](LICENSE)** and **[NOTICE](NOTICE)**. Copyright © 2026 Kallebe Gallo.
+```mermaid
+classDiagram
+    class Organization { +name +plan +default_currency }
+    class User { +email +mfa_enabled +is_demo }
+    class OrgMembership { +role }
+    class Company { +name +industry }
+    class Customer { +first_name +last_name }
+    class Lead { +stage +ai_score +version }
+    class Deal { +value +stage +next_action_at +version }
+    class Quote { +number +version +status +total }
+    class Contract { +status }
+    class Task { +due_date +priority }
+    Organization "1" --> "*" OrgMembership
+    User "1" --> "*" OrgMembership
+    Organization "1" --> "*" Company
+    Company "1" --> "*" Customer
+    Lead ..> Customer : becomes
+    Customer "1" --> "*" Deal
+    Deal "1" --> "*" Quote
+    Quote ..> Contract : becomes
+    Customer "1" --> "*" Task
+```
+</details>
 
-- Use, modify, and self-host freely.
-- If you run a **modified version** as a network service, you must publish your modifications under the same license.
-- A commercial dual-license is available — contact the copyright holder.
+The rest is in **[docs/UML.md](docs/UML.md)**: every class, the table maps, sign-in, webhooks, payments, signatures and the front end.
+
+## 09:00 · Keep your own
+
+You need Docker.
+
+```bash
+git clone https://github.com/kallebesiqueira-dev/crm_gallo
+cd crm_gallo
+
+# .env with fresh passwords in every blank
+sed -e "s/CHANGE_ME/$(openssl rand -hex 16)/" \
+    -e "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 48)/" .env.example > .env
+
+docker compose up --build
+```
+
+On Windows, run it in Git Bash or WSL. A plain copy of `.env.example` will not start: the migrations refuse the placeholder password. The first start also downloads a local AI model of about 2 GB.
+
+Open <http://localhost:3030>. The first account goes straight in. The next ones confirm by e-mail; until you configure a sender, the link is printed in the log of the backend. Everyone who signs up owns a company of their own; colleagues join by invitation. The API answers at <http://localhost:8001/docs>.
+
+<details>
+<summary><b>Without Docker</b></summary>
+
+Python 3.12, Node 24, PostgreSQL 16 with a superuser `crm` (password `crm`) that owns a database `crm`, and Redis 7 on its usual port.
+
+```bash
+# API
+cd backend
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export APP_DATABASE_URL=postgresql+asyncpg://crm_app:choose-one@localhost:5432/crm
+export CORS_ORIGINS=http://localhost:3030
+alembic upgrade head                              # creates the role crm_app with that password
+uvicorn app.main:app --reload --port 8001
+
+# Worker: same folder and variables, second terminal
+arq app.worker.settings.WorkerSettings
+
+# App, third terminal
+cd frontend
+npm ci
+NEXT_PUBLIC_API_URL=http://localhost:8001 npm run dev -- -p 3030
+```
+
+Files and imports also need an S3 address in `S3_ENDPOINT_URL`.
+
+After changing an endpoint or a schema, refresh the generated files and commit them:
+
+```bash
+cd backend  && python -m scripts.dump_openapi > openapi.json
+cd frontend && npm run gen:api-types
+```
+
+A migration that creates a table must also `GRANT` it to `crm_app`; the runtime role does not inherit access.
+</details>
+
+<details>
+<summary><b>Settings that matter</b></summary>
+
+| Variable | What it does |
+|---|---|
+| `JWT_SECRET` | Required, 32 characters or more. The API refuses to start in production with a weak one. |
+| `DATABASE_URL`, `APP_DATABASE_URL` | The owner role for migrations, and the fenced role for the app. Without the second one there is no fence, so production refuses to start. |
+| `REDIS_URL` | Limits, cache, sessions and the queue. `memory://` runs without Redis and without a worker. |
+| `DEMO_ENABLED` | Opens the one-click demo. Off by default. |
+| `SHARED_AI_DAILY_LIMIT` | AI answers a day for all demos and the landing page chat together. 500 by default. |
+| `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | The AI model, [as above](#0640--the-rooster-answers). Docker uses the local one. |
+| `EMAIL_PROVIDER` | `console`, `resend` or `smtp`. |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_*` | Paid plans. The free plan works without them. |
+| `S3_*` | Files and imports. MinIO is included for development. |
+| `MFA_REQUIRED_FOR_PRIVILEGED` | Admins and managers must use a second factor. |
+| `NEXT_PUBLIC_SITE_URL` | Your address, for the sitemap and link previews. |
+
+The rest is commented in [`.env.example`](.env.example).
+</details>
+
+## 10:00 · Around the yard
+
+```
+backend/
+  app/api/          one router per resource
+  app/demo/         the one-click workspace and its sample company
+  app/services/     AI, exchange rates, quotes, billing
+  app/pdf/          quotes, contracts and deals on paper
+  app/worker/       jobs, schedules, dead letters
+  alembic/          migrations, the only owner of the schema
+  tests/            pytest, running as the fenced role
+frontend/
+  src/app/[locale]/ landing, sign-in, and the app under (app)/
+  src/components/   landing/ · dashboard/ · rooster/ · ui/ · one file per panel
+  src/lib/          API client, generated types, one hook per resource
+  messages/         seven languages, same keys (checked in CI)
+  art/render.py     the 3D set, modelled in code
+docs/               UML, API reference, demo script, films, screenshots
+```
+
+**Tests.** `pytest` for the API (more than 700), `vitest` for the app, and a Playwright run that registers, signs in and creates a lead. CI also runs type checks, unused-code checks, dependency audits, image scans and secret scans.
+
+```bash
+docker compose run --rm backend pytest -q
+cd frontend && npx tsc --noEmit && npm run lint && npm run knip && npm test -- --run
+```
+
+**Deploy.** The demo runs as two Vercel projects, `frontend/` and `backend/`, with Neon as the database; production deploys apply the migrations. For everything, including the worker, use the Docker images.
+
+**The light on the cards.** Edges glow near the pointer and a click sends a ring across the page. The idea comes from MagicBento by [React Bits](https://reactbits.dev); here it is one small component, [`magic-field.tsx`](frontend/src/components/magic-field.tsx), and it stays off with reduced motion. The giant name in the footer is their `TechText`, kept as published.
+
+**The pictures.** [`frontend/art/render.py`](frontend/art/render.py) models and lights the eggs, the nest and the alarm clock with Blender's Python module. Run it again for another size, or another dawn.
+
+<img src="frontend/public/landing/clock.webp" alt="Alarm clock with a rooster comb" width="24%"> <img src="frontend/public/landing/nest.webp" alt="Nest with a golden egg" width="24%"> <img src="frontend/public/landing/chat.webp" alt="Two chat bubbles with golden eggs as dots" width="24%"> <img src="frontend/public/landing/quote.webp" alt="Stack of paper with a golden seal" width="24%">
+
+## Night · Who guards the door
+
+| Threat | Guard |
+|---|---|
+| One company reading another | Row-level security, forced on [31 tables](docs/UML.md#10-the-fence-which-tables-the-database-guards) |
+| Stolen session | httpOnly cookies, CSRF token. A refresh token used twice closes every session |
+| Stolen password | TOTP second factor with encrypted secrets and backup codes |
+| Guessing | Limits on login, sign-up, reset and AI. An unknown e-mail gets the same answer, after the same work |
+| Leaked API key | Only a hash is stored; keys have scopes and can be revoked |
+| Fake webhooks | HMAC signatures, both ways |
+| "Who did that?" | An audit line in the same transaction as the change |
+
+Found a hole in the fence? Write to [kallebesiqueira@gmail.com](mailto:kallebesiqueira@gmail.com) before opening an issue.
 
 ---
 
-<div align="center">
+[AGPL-3.0-or-later](LICENSE). Use it, change it, host it. If you run a changed version as a service, publish your changes. A commercial licence is available.
 
-**Built by [Kallebe Gallo](https://github.com/kallebesiqueira-dev)** · Full-Stack AI Engineer · co-founder of [CTRL Agency](https://ctrlagency.dev)
-
-If you find this project useful, please ⭐ **star the repo** and [**follow me on GitHub**](https://github.com/kallebesiqueira-dev) for more.
-
-[Portfolio](https://kallebegallo.ctrlagency.dev) · [LinkedIn](https://www.linkedin.com/in/kallebe-gallo-a55b01211) · [Email](mailto:kallebesiqueira@gmail.com)
-
-</div>
+Made by **[Kallebe Gallo](https://github.com/kallebesiqueira-dev)**, full-stack AI engineer and co-founder of [CTRL Agency](https://ctrlagency.dev) · [LinkedIn](https://www.linkedin.com/in/kallebe-gallo-a55b01211)

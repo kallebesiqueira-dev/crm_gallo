@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check, MailCheck } from "lucide-react";
@@ -13,7 +12,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { SearchParamWatcher } from "@/components/search-param-watcher";
 import { Turnstile } from "@/components/turnstile";
-import { api, type PlanId } from "@/lib/api";
+import { api, ApiError, type PlanId } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +22,7 @@ const PLAN_OPTIONS: PlanId[] = ["free", "standard", "business", "premium"];
 const CAPTCHA_ON = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function RegisterPage() {
+  const tSign = useTranslations("signatures");
   const tAuth = useTranslations("auth");
   const tMarketing = useTranslations("marketing");
   const tPricing = useTranslations("pricing");
@@ -98,7 +98,7 @@ export default function RegisterPage() {
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Registration failed";
-      if (msg.includes("402") || msg.toLowerCase().includes("seat")) {
+      if (e instanceof ApiError && e.status === 402) {
         setError(tAuth("seatLimitReached"));
       } else {
         setError(msg);
@@ -121,44 +121,8 @@ export default function RegisterPage() {
     }
   }
 
-  const benefits = [
-    tMarketing("benefitFreeTier"),
-    tMarketing("benefitNoCard"),
-    tMarketing("benefitCancel"),
-  ];
-
   return (
-    <AuthShell
-      brand={
-        <div className="flex flex-col items-center gap-7 text-center lg:px-6">
-          <div className="relative">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-violet-600/25 blur-3xl"
-            />
-            <Image
-              src="/gallo-login.png"
-              alt="GALLO CRM"
-              width={245}
-              height={439}
-              priority
-              sizes="(min-width: 1024px) 260px, 45vw"
-              className="h-auto w-auto max-h-[58vh] select-none drop-shadow-[0_24px_60px_rgba(124,58,237,0.30)]"
-            />
-          </div>
-          <ul className="space-y-3">
-            {benefits.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-sm">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-500">
-                  <Check className="h-3 w-3" />
-                </span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      }
-    >
+    <AuthShell>
       <Suspense fallback={null}>
         <SearchParamWatcher name="plan" onValue={setPlanParam} />
       </Suspense>
@@ -212,13 +176,13 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setSelectedPlan(p)}
                 className={cn(
-                  "rounded-lg border px-3 py-2 text-left transition-all",
+                  "rounded-2xl border px-3 py-2 text-left transition-all",
                   selectedPlan === p
                     ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                     : "border-input hover:border-primary/40",
                 )}
               >
-                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs font-medium text-muted-foreground">
                   {tPricing(`plans.${p}.name`)}
                 </div>
                 <div className="mt-0.5 text-sm font-semibold">
@@ -250,7 +214,7 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder={tSign("signerEmailPlaceholder")}
             />
           </div>
           <div className="space-y-2">
@@ -287,7 +251,7 @@ export default function RegisterPage() {
           </label>
 
           {error && (
-            <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div className="space-y-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               <div>{error}</div>
               {error.toLowerCase().includes(tAuth("seatLimitReached").toLowerCase().slice(0, 10)) && (
                 <Link

@@ -28,15 +28,9 @@ jinja2==3.1.6
 # read_only mode streams rows so a large sheet doesn't load fully into
 # memory. CSV uses the stdlib; this is only pulled in for .xlsx files.
 openpyxl==3.1.5
-# HTML->PDF for documents/contracts (ADR-016). Pure-Python rendering
-# (pydyf), but needs Pango/HarfBuzz/fonts system libs — see Dockerfile.
-# Bumped 62.3 -> 68.0 to clear CVE-2025-68616 (SSRF). pydyf must move
-# in lockstep: 68.0 is written against the pydyf 0.11+ Stream.transform
-# API, so it pairs with 0.12.1 (the old 62.3 ↔ 0.10.0 pin would crash
-# 68.0). 68.0 also pulls tinyhtml5 (pinned below) as its HTML parser.
-# Dev / CI tooling — installed in the same image because we run them
-# in container during `docker compose exec backend ruff check`. Pinned
-# so a transitive update doesn't quietly fail CI.
+# Quote/contract/deal PDFs drawn in-process (app/pdf/document.py). Pure
+# Python, BSD licence, no system libraries: works on a serverless host.
+reportlab==5.2.0
 structlog==26.1.0
 stripe==15.2.1
 # Server-side product analytics (PostHog). Same project key as the frontend's

@@ -37,6 +37,12 @@ from app.models import (
     WhatsAppAccountStatus,
 )
 
+# What the columns hold. Checked here, so a slip of the finger is a 422 that
+# names the field and not a database error.
+MAX_INT = 2**31 - 1
+MAX_MONEY = Decimal("9999999999.99")
+MAX_QUANTITY = Decimal("999999999.999")
+
 
 # ---------- Auth ----------
 class Token(BaseModel):
@@ -665,15 +671,15 @@ class LeadBase(BaseModel):
     first_name: Annotated[str, Field(min_length=1, max_length=120)]
     last_name: Annotated[str, Field(min_length=1, max_length=120)]
     email: EmailStr | None = None
-    phone: str | None = None
-    company: str | None = None
-    industry: str | None = None
+    phone: str | None = Field(default=None, max_length=50)
+    company: str | None = Field(default=None, max_length=255)
+    industry: str | None = Field(default=None, max_length=120)
     country: str | None = Field(default=None, max_length=2)
-    company_size: int | None = Field(default=None, ge=0)
+    company_size: int | None = Field(default=None, ge=0, le=MAX_INT)
     # Money in → Decimal (Pydantic routes the JSON number through str, so
     # no float tail). LeadOut re-declares it as float for clean JSON out.
-    budget: Decimal | None = Field(default=None, ge=0)
-    source: str | None = None
+    budget: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
+    source: str | None = Field(default=None, max_length=120)
     notes: str | None = None
     stage: LeadStage = LeadStage.new
     company_id: uuid.UUID | None = None
@@ -684,20 +690,20 @@ class LeadCreate(LeadBase):
     owner_id: uuid.UUID | None = None
     team_id: uuid.UUID | None = None
     contact_consent_at: datetime | None = None
-    consent_source: str | None = None
+    consent_source: str | None = Field(default=None, max_length=8)
 
 
 class LeadUpdate(BaseModel):
-    first_name: str | None = None
-    last_name: str | None = None
+    first_name: str | None = Field(default=None, max_length=120)
+    last_name: str | None = Field(default=None, max_length=120)
     email: EmailStr | None = None
-    phone: str | None = None
-    company: str | None = None
-    industry: str | None = None
-    country: str | None = None
-    company_size: int | None = None
-    budget: Decimal | None = None
-    source: str | None = None
+    phone: str | None = Field(default=None, max_length=50)
+    company: str | None = Field(default=None, max_length=255)
+    industry: str | None = Field(default=None, max_length=120)
+    country: str | None = Field(default=None, max_length=2)
+    company_size: int | None = Field(default=None, ge=0, le=MAX_INT)
+    budget: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
+    source: str | None = Field(default=None, max_length=120)
     notes: str | None = None
     stage: LeadStage | None = None
     company_id: uuid.UUID | None = None
@@ -705,7 +711,7 @@ class LeadUpdate(BaseModel):
     team_id: uuid.UUID | None = None
     custom_fields: dict[str, Any] | None = None
     contact_consent_at: datetime | None = None
-    consent_source: str | None = None
+    consent_source: str | None = Field(default=None, max_length=8)
 
 
 class LeadOut(LeadBase):
@@ -741,12 +747,12 @@ class CustomerBase(BaseModel):
     first_name: Annotated[str, Field(min_length=1, max_length=120)]
     last_name: Annotated[str, Field(min_length=1, max_length=120)]
     email: EmailStr | None = None
-    phone: str | None = None
-    company: str | None = None
-    industry: str | None = None
+    phone: str | None = Field(default=None, max_length=50)
+    company: str | None = Field(default=None, max_length=255)
+    industry: str | None = Field(default=None, max_length=120)
     country: str | None = Field(default=None, max_length=2)
     address: str | None = None
-    website: str | None = None
+    website: str | None = Field(default=None, max_length=255)
     notes: str | None = None
     company_id: uuid.UUID | None = None
     custom_fields: dict[str, Any] = Field(default_factory=dict)
@@ -755,25 +761,25 @@ class CustomerBase(BaseModel):
 class CustomerCreate(CustomerBase):
     owner_id: uuid.UUID | None = None
     contact_consent_at: datetime | None = None
-    consent_source: str | None = None
+    consent_source: str | None = Field(default=None, max_length=8)
 
 
 class CustomerUpdate(BaseModel):
-    first_name: str | None = None
-    last_name: str | None = None
+    first_name: str | None = Field(default=None, max_length=120)
+    last_name: str | None = Field(default=None, max_length=120)
     email: EmailStr | None = None
-    phone: str | None = None
-    company: str | None = None
-    industry: str | None = None
-    country: str | None = None
+    phone: str | None = Field(default=None, max_length=50)
+    company: str | None = Field(default=None, max_length=255)
+    industry: str | None = Field(default=None, max_length=120)
+    country: str | None = Field(default=None, max_length=2)
     address: str | None = None
-    website: str | None = None
+    website: str | None = Field(default=None, max_length=255)
     notes: str | None = None
     company_id: uuid.UUID | None = None
     owner_id: uuid.UUID | None = None
     custom_fields: dict[str, Any] | None = None
     contact_consent_at: datetime | None = None
-    consent_source: str | None = None
+    consent_source: str | None = Field(default=None, max_length=8)
 
 
 class CustomerOut(CustomerBase):
@@ -792,13 +798,13 @@ class CustomerOut(CustomerBase):
 
 class CompanyBase(BaseModel):
     name: Annotated[str, Field(min_length=1, max_length=255)]
-    industry: str | None = None
-    website: str | None = None
-    phone: str | None = None
+    industry: str | None = Field(default=None, max_length=120)
+    website: str | None = Field(default=None, max_length=255)
+    phone: str | None = Field(default=None, max_length=50)
     email: EmailStr | None = None
     country: str | None = Field(default=None, max_length=2)
     address: str | None = None
-    size: int | None = Field(default=None, ge=0)
+    size: int | None = Field(default=None, ge=0, le=MAX_INT)
     notes: str | None = None
     custom_fields: dict[str, Any] = Field(default_factory=dict)
 
@@ -809,13 +815,13 @@ class CompanyCreate(CompanyBase):
 
 class CompanyUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
-    industry: str | None = None
-    website: str | None = None
-    phone: str | None = None
+    industry: str | None = Field(default=None, max_length=120)
+    website: str | None = Field(default=None, max_length=255)
+    phone: str | None = Field(default=None, max_length=50)
     email: EmailStr | None = None
-    country: str | None = None
+    country: str | None = Field(default=None, max_length=2)
     address: str | None = None
-    size: int | None = Field(default=None, ge=0)
+    size: int | None = Field(default=None, ge=0, le=MAX_INT)
     notes: str | None = None
     owner_id: uuid.UUID | None = None
     custom_fields: dict[str, Any] | None = None
@@ -846,7 +852,7 @@ class ProductBase(BaseModel):
     sku: str | None = Field(default=None, max_length=64)
     type: ProductType = ProductType.product
     description: str | None = None
-    price: Decimal | None = Field(default=None, ge=0)
+    price: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
     currency: str = Field(default="EUR", min_length=3, max_length=3)
     unit: str | None = Field(default=None, max_length=32)
     active: bool = True
@@ -861,7 +867,7 @@ class ProductUpdate(BaseModel):
     sku: str | None = Field(default=None, max_length=64)
     type: ProductType | None = None
     description: str | None = None
-    price: Decimal | None = Field(default=None, ge=0)
+    price: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
     currency: str | None = Field(default=None, min_length=3, max_length=3)
     unit: str | None = Field(default=None, max_length=32)
     active: bool | None = None
@@ -891,7 +897,7 @@ class CustomFieldDefinitionBase(BaseModel):
     field_type: CustomFieldType
     options: list[str] | None = None
     required: bool = False
-    position: int = Field(default=0, ge=0)
+    position: int = Field(default=0, ge=0, le=MAX_INT)
 
     @model_validator(mode="after")
     def _options_required_for_select(self) -> "CustomFieldDefinitionBase":
@@ -915,7 +921,7 @@ class CustomFieldDefinitionUpdate(BaseModel):
     field_type: CustomFieldType | None = None
     options: list[str] | None = None
     required: bool | None = None
-    position: int | None = Field(default=None, ge=0)
+    position: int | None = Field(default=None, ge=0, le=MAX_INT)
 
 
 class CustomFieldDefinitionOut(CustomFieldDefinitionBase):
@@ -1084,7 +1090,7 @@ class WebFormOut(WebFormBase):
 class DealBase(BaseModel):
     title: Annotated[str, Field(min_length=1, max_length=255)]
     # Money in → Decimal; DealOut re-declares as float for JSON out.
-    value: Decimal = Field(default=Decimal("0"), ge=0)
+    value: Decimal = Field(default=Decimal("0"), ge=0, le=MAX_MONEY)
     currency: Currency = Currency.EUR
     stage: DealStage = DealStage.new
     probability: Annotated[int, Field(ge=0, le=100)] = 10
@@ -1103,8 +1109,8 @@ class DealCreate(DealBase):
 
 
 class DealUpdate(BaseModel):
-    title: str | None = None
-    value: Decimal | None = Field(default=None, ge=0)
+    title: str | None = Field(default=None, max_length=255)
+    value: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
     currency: Currency | None = None
     stage: DealStage | None = None
     probability: int | None = Field(default=None, ge=0, le=100)
@@ -1114,7 +1120,7 @@ class DealUpdate(BaseModel):
     company_id: uuid.UUID | None = None
     owner_id: uuid.UUID | None = None
     team_id: uuid.UUID | None = None
-    sort_index: int | None = None
+    sort_index: int | None = Field(default=None, ge=-MAX_INT, le=MAX_INT)
     custom_fields: dict[str, Any] | None = None
     next_action_type: NextActionType | None = None
     next_action_at: datetime | None = None
@@ -1138,7 +1144,7 @@ class DealOut(DealBase):
 
 class DealStageMove(BaseModel):
     stage: DealStage
-    sort_index: int = 0
+    sort_index: int = Field(default=0, ge=-MAX_INT, le=MAX_INT)
 
 
 class NextActionPayload(BaseModel):
@@ -1187,9 +1193,9 @@ class HojeResponse(BaseModel):
 class QuoteLineItemIn(BaseModel):
     description: Annotated[str, Field(min_length=1, max_length=500)]
     # Money/quantity in → Decimal so server-side line math is exact.
-    quantity: Decimal = Field(default=Decimal("1"), ge=0)
-    unit_price: Decimal = Field(default=Decimal("0"), ge=0)
-    sort_index: int = 0
+    quantity: Decimal = Field(default=Decimal("1"), ge=0, le=MAX_QUANTITY)
+    unit_price: Decimal = Field(default=Decimal("0"), ge=0, le=MAX_MONEY)
+    sort_index: int = Field(default=0, ge=-MAX_INT, le=MAX_INT)
 
 
 class QuoteLineItemOut(BaseModel):
@@ -1343,7 +1349,7 @@ class ContractCreate(BaseModel):
 
     title: Annotated[str, Field(min_length=1, max_length=255)]
     currency: Currency = Currency.EUR
-    value: Annotated[Decimal, Field(ge=0)] = Decimal("0")
+    value: Annotated[Decimal, Field(ge=0, le=MAX_MONEY)] = Decimal("0")
     effective_date: date | None = None
     end_date: date | None = None
     auto_renew: bool = False
@@ -1363,7 +1369,7 @@ class ContractUpdate(BaseModel):
 
     title: str | None = Field(default=None, min_length=1, max_length=255)
     currency: Currency | None = None
-    value: Decimal | None = Field(default=None, ge=0)
+    value: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
     effective_date: date | None = None
     end_date: date | None = None
     auto_renew: bool | None = None
@@ -1465,7 +1471,7 @@ class TaskCreate(TaskBase):
 
 
 class TaskUpdate(BaseModel):
-    title: str | None = None
+    title: str | None = Field(default=None, max_length=255)
     description: str | None = None
     status: TaskStatus | None = None
     priority: TaskPriority | None = None
@@ -1710,7 +1716,7 @@ class SalesGoalBase(BaseModel):
     period_start: date
     metric: GoalMetric = GoalMetric.revenue
     # EUR for revenue, whole deals for deal_count. Decimal in.
-    target: Decimal = Field(ge=0)
+    target: Decimal = Field(ge=0, le=MAX_MONEY)
 
 
 class SalesGoalCreate(SalesGoalBase):
@@ -1723,7 +1729,7 @@ class SalesGoalUpdate(BaseModel):
     period: GoalPeriod | None = None
     period_start: date | None = None
     metric: GoalMetric | None = None
-    target: Decimal | None = Field(default=None, ge=0)
+    target: Decimal | None = Field(default=None, ge=0, le=MAX_MONEY)
 
 
 class SalesGoalOut(SalesGoalBase):

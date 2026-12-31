@@ -5,79 +5,55 @@
    @theme during this engine bump. */
 @config "../../tailwind.config.ts";
 
-/* Landing splash: hide the landing until the once-per-session intro has played,
-   so the page never flashes BEFORE the <LandingSplash> overlay mounts. An inline
-   script in the landing page adds `gallo-splash-pending` before first paint;
-   <LandingSplash> removes it when the intro fades. `!important` beats the base
-   body background so the brief pre-overlay frame is the splash's dark colour,
-   not a white flash. */
-html.gallo-splash-pending,
-html.gallo-splash-pending body {
-  background: #0a0612 !important;
-}
-html.gallo-splash-pending body {
-  overflow: hidden;
-}
-.gallo-splash-pending [data-landing-root] {
-  visibility: hidden;
-}
-
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+  /* Morning: ink on warm paper. `.light` pins it on pages that have one look. */
+  :root,
+  .light {
+    --background: 36 65% 95%;
+    --foreground: 273 41% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 273 41% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 262 83% 58%;
+    --popover-foreground: 273 41% 9%;
+    --primary: 255 78% 57%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 270 40% 96%;
-    --secondary-foreground: 263 45% 24%;
-    --muted: 264 30% 96%;
-    --muted-foreground: 263 12% 47%;
-    --accent: 268 60% 96%;
-    --accent-foreground: 263 45% 24%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 264 30% 90%;
-    --input: 264 30% 90%;
-    --ring: 262 83% 58%;
-    --radius: 0.5rem; /* Design System #10: squarer/corporate (was 0.75rem) */
-
-    /* Sidebar surface — the brand purple, now token-driven instead of
-       hardcoded hex. Same in light and dark (brand-fixed), so defined once
-       here. Hue aligned to --primary (262deg) and saturation pulled back a
-       touch from the old gradient for a more sophisticated, less aggressive
-       feel. Overlay states (active fill, borders) stay as white/alpha. */
-    --sidebar: 264 52% 11%; /* darkest stop — also tooltip surface */
-    --sidebar-from: 260 45% 26%;
-    --sidebar-via: 262 50% 18%;
-    --sidebar-to: 264 52% 11%;
-    --sidebar-foreground: 250 40% 98%;
-    --sidebar-muted: 252 30% 78%; /* inactive item + group headers */
+    --secondary: 34 58% 90%;
+    --secondary-foreground: 273 41% 9%;
+    --muted: 34 50% 92%;
+    --muted-foreground: 275 12% 38%;
+    --accent: 34 60% 91%;
+    --accent-foreground: 273 41% 9%;
+    --destructive: 8 78% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 33 36% 85%;
+    --input: 33 30% 80%;
+    --ring: 255 78% 57%;
+    --radius: 0.9rem;
+    color-scheme: light;
   }
 
+  /* Before dawn: same shapes, amber takes over as the accent. */
   .dark {
-    --background: 258 38% 7%;
-    --foreground: 250 40% 98%;
-    --card: 256 33% 12%;
-    --card-foreground: 250 40% 98%;
-    --popover: 256 33% 12%;
-    --popover-foreground: 250 40% 98%;
-    --primary: 258 90% 70%;
-    --primary-foreground: 258 38% 7%;
-    --secondary: 256 28% 20%;
-    --secondary-foreground: 250 40% 98%;
-    --muted: 256 25% 18%;
-    --muted-foreground: 252 18% 66%;
-    --accent: 256 28% 22%;
-    --accent-foreground: 250 40% 98%;
-    --destructive: 0 63% 41%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 256 25% 22%;
-    --input: 256 25% 22%;
-    --ring: 258 90% 70%;
+    --background: 274 45% 6%;
+    --foreground: 36 65% 95%;
+    --card: 275 34% 11%;
+    --card-foreground: 36 65% 95%;
+    --popover: 275 34% 12%;
+    --popover-foreground: 36 65% 95%;
+    --primary: 36 100% 62%;
+    --primary-foreground: 275 41% 9%;
+    --secondary: 275 25% 19%;
+    --secondary-foreground: 36 65% 95%;
+    --muted: 275 26% 16%;
+    --muted-foreground: 290 12% 70%;
+    --accent: 275 25% 19%;
+    --accent-foreground: 36 65% 95%;
+    --destructive: 9 90% 66%;
+    --destructive-foreground: 275 41% 9%;
+    --border: 275 22% 20%;
+    --input: 275 22% 26%;
+    --ring: 36 100% 62%;
+    color-scheme: dark;
   }
 
   * {
@@ -88,13 +64,17 @@ html.gallo-splash-pending body {
     font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
     /* Native form controls (checkbox / radio / select option highlight) use
-       the brand violet instead of the OS default blue. Inherited, so it
+       the brand colour instead of the OS default blue. Inherited, so it
        applies to every control app-wide; follows light/dark --primary. */
     accent-color: hsl(var(--primary));
   }
+  h1 {
+    font-family: var(--font-display), var(--font-instrument), sans-serif;
+    letter-spacing: -0.025em;
+  }
   /* Native <select> dropdown options: the browser renders the listbox and
      ignores accent-color, so the selected option highlights blue by default.
-     Tint the selected/hovered option to the brand violet (Chromium honors
+     Tint the selected/hovered option to the brand colour (Chromium honors
      <option> background styling). */
   option:checked,
   option:hover {
@@ -102,113 +82,113 @@ html.gallo-splash-pending body {
     color: hsl(var(--primary-foreground));
   }
 
+  /* One look for every native checkbox, radio and select. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply h-5 w-5 shrink-0 cursor-pointer appearance-none rounded-[0.45rem] border-[1.5px] border-input bg-card bg-center bg-no-repeat align-middle transition-colors checked:border-primary checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  input[type="radio"] {
+    @apply rounded-full checked:shadow-[inset_0_0_0_4px_hsl(var(--card))];
+  }
+  input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 10.5 3 3 6-7'/%3E%3C/svg%3E");
+  }
+  .dark input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23170d1f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 10.5 3 3 6-7'/%3E%3C/svg%3E");
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23887a90' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+    background-size: 1.1rem;
+    background-repeat: no-repeat;
+  }
+
   ::selection {
     background: hsl(var(--primary) / 0.28);
   }
 }
 
-@keyframes gallo-shine {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
-}
-
-.gallo-wordmark {
-  background-image: linear-gradient(
-    105deg,
-    rgba(255, 255, 255, 0.18) 20%,
-    rgba(255, 255, 255, 0.92) 46%,
-    rgba(196, 181, 253, 0.95) 52%,
-    rgba(255, 255, 255, 0.18) 78%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gallo-shine 5.5s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallo-wordmark { animation: none; }
-}
-
-/* Landing mascot: idle float, a short wave on load, and a greeting bubble. */
-.gallo-robot-arm {
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
-  animation: gallo-wave 0.95s ease-in-out 2 both;
-}
-.gallo-robot-body {
-  animation: gallo-float 3.4s ease-in-out infinite;
-}
-.gallo-robot-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gallo-blink 4.8s ease-in-out infinite;
-}
-.gallo-robot:hover .gallo-robot-arm,
-.gallo-robot:focus-within .gallo-robot-arm {
-  animation: gallo-wave 0.7s ease-in-out infinite;
-}
-.gallo-robot-hello {
-  position: absolute;
-  bottom: calc(100% - 0.15rem);
-  left: 50%;
-  z-index: 1;
-  white-space: nowrap;
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #6d28d9;
-  box-shadow: 0 8px 22px rgba(76, 29, 149, 0.28);
-  animation: gallo-hello 4.4s ease-in-out 0.35s 1 both;
-}
-.gallo-robot-hello::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-left: -5px;
-  border: 5px solid transparent;
-  border-top-color: #fff;
-}
-.gallo-robot:hover .gallo-robot-hello,
-.gallo-robot:focus-within .gallo-robot-hello {
-  animation: none;
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-@keyframes gallo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes gallo-wave {
-  0%, 100% { transform: rotate(8deg); }
-  25% { transform: rotate(-28deg); }
-  50% { transform: rotate(6deg); }
-  75% { transform: rotate(-24deg); }
-}
-@keyframes gallo-blink {
-  0%, 42%, 48%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(0.12); }
-}
-@keyframes gallo-hello {
-  0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.92); }
-  12%, 78% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.96); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallo-robot-body,
-  .gallo-robot-arm,
-  .gallo-robot-eyes { animation: none; }
-  .gallo-robot-arm { transform: none; }
-  .gallo-robot-hello {
-    animation: none;
-    opacity: 1;
-    transform: translateX(-50%);
+/* Cards that catch the light. MagicField moves the numbers; without it (or
+   with reduced motion) they stay at zero and nothing shows. */
+@layer components {
+  .magic {
+    --glow: 255 91 58;
+    position: relative;
+  }
+  .magic-ink,
+  .dark .magic {
+    --glow: 255 178 62;
+  }
+  .magic::before,
+  .magic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .magic::before {
+    background: radial-gradient(
+      20rem circle at var(--mx, 0) var(--my, 0),
+      rgb(var(--glow) / calc(0.13 * var(--hot, 0))),
+      rgb(var(--glow) / calc(0.05 * var(--hot, 0))) 50%,
+      transparent
+    );
+  }
+  .magic::after {
+    padding: 2px;
+    background:
+      radial-gradient(
+        15rem circle at var(--mx, 0) var(--my, 0),
+        rgb(var(--glow) / calc(0.95 * var(--near, 0))),
+        rgb(var(--glow) / calc(0.4 * var(--near, 0))) 50%,
+        transparent
+      ),
+      radial-gradient(
+        circle at var(--wx, 0) var(--wy, 0),
+        transparent calc(var(--wr, 0px) - 7rem),
+        rgb(var(--glow) / var(--wa, 0)) calc(var(--wr, 0px) - 3px),
+        transparent var(--wr, 0px)
+      );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  [data-tilt] {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+  /* One by one, as the page opens. */
+  .magic-in {
+    animation: magic-in 0.75s cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--i, 0) * 70ms) backwards;
   }
 }
+@keyframes magic-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) { .magic-in { animation: none; } }
+
+/* Chat with the rooster. The box grows out of the button. */
+@keyframes gallo-open {
+  from { opacity: 0; transform: translateY(1.75rem) scale(0.86) rotate(2deg); }
+}
+@keyframes gallo-pop {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.88); }
+}
+@keyframes gallo-say {
+  0%, 100% { opacity: 0; transform: translateX(1rem) scale(0.85); }
+  8%, 90% { opacity: 1; transform: none; }
+}
+.gallo-open { transform-origin: 100% 100%; animation: gallo-open 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.gallo-pop { animation: gallo-pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.gallo-say { transform-origin: 100% 100%; animation: gallo-say 6s ease-in-out 2.2s 1 both; }
+@media (prefers-reduced-motion: reduce) {
+  .gallo-open, .gallo-pop, .gallo-say { animation: none; }
+  .gallo-say { opacity: 0; }
+}
+
+/* The little snake that circles the account photo. */
+.gallo-snake { animation: gallo-snake 3.2s linear infinite; }
+@keyframes gallo-snake { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gallo-snake { animation: none; } }

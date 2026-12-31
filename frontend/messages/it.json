@@ -7,9 +7,14 @@
   },
   "app": {
     "name": "GALLO CRM",
-    "collapseSidebar": "Collapse",
-    "expandSidebar": "Espandi la barra laterale",
-    "tagline": "CRM con IA per aziende moderne"
+    "collapseSidebar": "Riduci menu",
+    "expandSidebar": "Espandi menu",
+    "tagline": "CRM con IA per aziende moderne",
+    "switchOrg": "Cambia organizzazione",
+    "newOrg": "Nuova organizzazione",
+    "orgName": "Nome dell’organizzazione",
+    "create": "Crea",
+    "help": "Aiuto"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -48,7 +53,13 @@
     },
     "hoje": "Oggi",
     "exports": "Esportazioni",
-    "teams": "Team"
+    "teams": "Team",
+    "plan": "Piano {plan}",
+    "managePlan": "Gestisci piano",
+    "openMenu": "Apri menu",
+    "closeMenu": "Chiudi menu",
+    "help": "Aiuto",
+    "site": "Vai al sito"
   },
   "hoje": {
     "title": "Oggi",
@@ -211,12 +222,10 @@
     "loginNotVerified": "Conferma la tua e-mail prima di accedere. Controlla la tua casella per il link di conferma."
   },
   "dashboard": {
-    "welcome": "Benvenuto nella dashboard del tuo CRM. Gestisci lead, clienti, trattative e insight IA.",
     "totalLeads": "Lead totali",
     "totalCustomers": "Clienti totali",
     "totalDeals": "Trattative totali",
     "pipelineValue": "Valore del pipeline",
-    "openTasks": "Compiti aperti",
     "conversionRate": "Tasso di conversione",
     "leadsByStage": "Lead per fase",
     "leadsCreated": "Lead creati",
@@ -245,7 +254,21 @@
     "outstanding": "In sospeso",
     "accepted": "Accettato",
     "rejected": "Rifiutato",
-    "customizeHint": "Sezioni visibili"
+    "customizeHint": "Sezioni visibili",
+    "morning": "Buongiorno, {name}",
+    "afternoon": "Buon pomeriggio, {name}",
+    "evening": "Buonasera, {name}",
+    "nextUp": "Il tuo prossimo passo",
+    "late": "In ritardo",
+    "today": "Oggi",
+    "allClear": "Tutto a posto. Fai due passi.",
+    "openDeal": "Apri trattativa",
+    "seeDay": "Vedi la giornata",
+    "wonMonth": "Vinto questo mese",
+    "vsLast": "{value} rispetto al mese scorso",
+    "nest": "Il nido",
+    "nestHint": "Più grande è l’uovo, più valore c’è nella fase.",
+    "done": "Completa"
   },
   "leads": {
     "firstName": "Nome",
@@ -292,7 +315,9 @@
       "negotiation": "Negoziazione",
       "won": "Vinto",
       "lost": "Perso"
-    }
+    },
+    "edit": "Modifica lead",
+    "scored": "Lead valutato"
   },
   "customers": {
     "title": "Clienti",
@@ -307,7 +332,9 @@
     "summarize": "Riassumi",
     "noSummary": "Nessun riassunto. Clicca Riassumi per generarne uno.",
     "deals": "Trattative",
-    "noDeals": "Nessuna trattativa collegata a questo cliente."
+    "noDeals": "Nessuna trattativa collegata a questo cliente.",
+    "edit": "Modifica cliente",
+    "summaryReady": "Riassunto pronto"
   },
   "imports": {
     "title": "Importazioni",
@@ -372,7 +399,9 @@
       "contract": "Contratto",
       "chase": "Sollecita risposta",
       "other": "Altro"
-    }
+    },
+    "edit": "Modifica trattativa",
+    "dropHere": "Trascina qui una trattativa"
   },
   "tasks": {
     "title": "Attività",
@@ -387,7 +416,14 @@
       "low": "Bassa",
       "medium": "Media",
       "high": "Alta"
-    }
+    },
+    "statuses": {
+      "todo": "Da fare",
+      "in_progress": "In corso",
+      "done": "Fatto"
+    },
+    "changeStatus": "Cambia stato",
+    "priority": "Priorità"
   },
   "trash": {
     "title": "Cestino",
@@ -575,7 +611,9 @@
     "revokeOthers": "Disconnetti {count} altri dispositivi",
     "revokingOthers": "Disconnessione in corso…",
     "confirmRevokeOthers": "Disconnettere tutti gli altri dispositivi? Dovranno accedere di nuovo.",
-    "revokedOthers": "Disconnessi {count} altri dispositivi."
+    "revokedOthers": "Disconnessi {count} altri dispositivi.",
+    "device": "{browser} su {os}",
+    "unknown": "Dispositivo sconosciuto"
   },
   "mfa": {
     "title": "Autenticazione a due fattori",
@@ -628,7 +666,7 @@
   },
   "notes": {
     "title": "Note",
-    "placeholder": "Scrivi una nota (markdown ok)…",
+    "placeholder": "Scrivi una nota…",
     "post": "Pubblica",
     "empty": "Nessuna nota.",
     "unknownAuthor": "Sconosciuto",
@@ -683,7 +721,7 @@
   "audit": {
     "title": "Registro di audit",
     "subtitle": "Registro immutabile delle azioni dell'organizzazione",
-    "filterAction": "L'azione contiene",
+    "filterAction": "Azione",
     "filterEntity": "Tipo di entità",
     "filterSince": "Da",
     "filterUntil": "A",
@@ -698,7 +736,42 @@
     "colMetadata": "Metadati",
     "showingRange": "Mostrando {from}–{to}",
     "prev": "Indietro",
-    "next": "Avanti"
+    "next": "Avanti",
+    "verbs": {
+      "create": "Creazione",
+      "update": "Modifica",
+      "delete": "Eliminazione",
+      "restore": "Ripristino",
+      "convert": "Conversione",
+      "score": "Punteggio IA",
+      "send": "Invio",
+      "accept": "Accettazione",
+      "decline": "Rifiuto",
+      "sign": "Firma",
+      "move": "Spostamento",
+      "pdf": "PDF creato",
+      "login": "Accesso",
+      "export": "Esportazione",
+      "other": "Attività"
+    },
+    "all": "Tutti",
+    "entities": {
+      "lead": "Lead",
+      "customer": "Cliente",
+      "company": "Azienda",
+      "deal": "Trattativa",
+      "task": "Attività",
+      "quote": "Preventivo",
+      "contract": "Contratto",
+      "product": "Prodotto",
+      "note": "Nota",
+      "user": "Utente",
+      "team": "Team",
+      "pipeline": "Pipeline",
+      "automation": "Automazione",
+      "web_form": "Modulo",
+      "other": "Spazio di lavoro"
+    }
   },
   "reports": {
     "title": "Report",
@@ -720,7 +793,9 @@
   },
   "calendar": {
     "today": "Oggi",
-    "noTasksOnDay": "Nessuna attività in questo giorno."
+    "noTasksOnDay": "Nessuna attività in questo giorno.",
+    "previous": "Mese precedente",
+    "next": "Mese successivo"
   },
   "quotes": {
     "title": "Preventivi",
@@ -824,7 +899,7 @@
   "signatures": {
     "panelTitle": "Firma elettronica",
     "request": "Richiedi firma",
-    "requestOnlyWhenSent": "Invia prima il preventivo per richiedere una firma.",
+    "requestOnlyWhenSent": "Invia prima il documento, poi richiedi la firma.",
     "signerName": "Nome del firmatario",
     "signerNamePlaceholder": "Mario Rossi",
     "signerEmail": "Email del firmatario",
@@ -892,286 +967,37 @@
     "exportCsv": "Esporta CSV",
     "versionConflict": "Questo record è stato modificato da quando lo hai aperto. Ricarica per vedere la versione più recente.",
     "selectAll": "Seleziona tutto",
-    "select": "Seleziona"
+    "select": "Seleziona",
+    "close": "Chiudi",
+    "confirmTrash": "Spostare nel cestino? Potrai ripristinarlo in seguito.",
+    "chooseFile": "Scegli file",
+    "displayCurrency": "Valuta mostrata",
+    "changePhoto": "Cambia foto"
   },
   "marketing": {
-    "scroll": {
-      "eyebrow": "Il percorso",
-      "title": "Dal primo ciao alla firma",
-      "steps": {
-        "capture": {"title": "Raccogli", "body": "I lead arrivano da moduli, import o dalla inbox — già valutati, con il passo successivo."},
-        "work": {"title": "Tieni la board", "body": "In ritardo, in scadenza oggi o fermi: tutto in un posto, non in un foglio."},
-        "propose": {"title": "Proponi", "body": "Preventivi e contratti restano sul deal, nella valuta che il cliente paga davvero."},
-        "close": {"title": "Chiudi", "body": "Firma nel prodotto. La lista di domani dice chi chiamare."}
-      }
-    },
-    "benefitFreeTier": "Gratis per sempre fino a 2 utenti",
-    "benefitNoCard": "Senza carta di credito",
-    "benefitCancel": "Cancella quando vuoi, i tuoi dati restano tuoi",
     "seePricing": "Vedi i prezzi",
     "backToLogin": "Torna ad accedere",
-    "noCardRequired": "Nessuna carta per il piano Free",
-    "securePayment": "Pagamento sicuro via Stripe",
-    "vatIncluded": "IVA calcolata al checkout",
-    "heroEyebrow": "Ciao!",
-    "heroHeadlineLine1": "Il CRM costruito",
-    "heroHeadlineLine2": "per chi vende davvero.",
-    "heroBadgeTitle": "Amato dai team commerciali",
-    "heroBadgeSubtitle": "Miglior CRM con IA · 2026",
-    "heroSubheadline": "Traccia lead, gestisci il pipeline e chiudi più trattative con un copilota IA integrato — in 7 lingue, con privacy a livello europeo.",
-    "ctaPrimary": "Inizia gratis",
-    "ctaSecondary": "Vedi i prezzi",
-    "heroTrustline": "Gratis per sempre per 2 utenti · Senza carta · Annulla quando vuoi",
-    "navManifesto": "Manifesto",
-    "navAbout": "Chi siamo",
-    "navValues": "Valori",
-    "navFeatures": "Funzioni",
-    "navPricing": "Prezzi",
-    "navFaq": "FAQ",
-    "manifesto": {
-      "eyebrow": "Il nostro obiettivo",
-      "line1": "Non siamo solo un CRM.",
-      "line2": "Il limite è la tua creatività.",
-      "line3": "Collega qualsiasi cosa, automatizza tutto. Gallo CRM è la piattaforma che si modella sul tuo modo di lavorare — non il contrario.",
-      "pillars": {
-        "connect": {
-          "title": "Collega qualsiasi cosa",
-          "body": "API REST, webhooks in uscita e WhatsApp — collega i canali che i tuoi clienti usano davvero."
-        },
-        "automate": {
-          "title": "Automatizza tutto",
-          "body": "Workflow visuali che reagiscono ad ogni evento del tuo pipeline. Senza scrivere una riga."
-        },
-        "create": {
-          "title": "Crea senza limiti",
-          "body": "Open source e estensibile. Il tuo team plasma lo strumento, non il contrario."
-        }
-      }
-    },
-    "about": {
-      "eyebrow": "Chi siamo",
-      "title": "Costruiamo il CRM che avremmo voluto avere.",
-      "lead": "Siamo un piccolo team europeo di ingegneri e venditori convinti che un buon CRM debba sparire sullo sfondo del lavoro reale, non aggiungere attrito.",
-      "body": "Abbiamo lavorato in startup B2B e agenzie multilingue dove gli strumenti commerciali erano pesanti, costosi e mai davvero localizzati. Allora ne abbiamo costruito uno diverso: open source, IA-nativo, multilingue dal primo giorno e con la privacy europea al centro. Gallo CRM è la nostra risposta — un copilota onesto per chi vende.",
-      "missionTitle": "La nostra missione",
-      "missionSubtitle": "Perché esistiamo",
-      "missionBody": "Rendere ogni team commerciale — dal freelance al gruppo enterprise — capace di chiudere più trattative con uno strumento che capisce la loro lingua, rispetta i loro dati e impara con loro.",
-      "mini": {
-        "1": {
-          "value": "2025",
-          "label": "Anno di fondazione"
-        },
-        "2": {
-          "value": "7",
-          "label": "Lingue native"
-        },
-        "3": {
-          "value": "100%",
-          "label": "Open source"
-        }
-      },
-      "timeline": {
-        "1": {
-          "year": "2025",
-          "title": "Nasce Gallo CRM",
-          "body": "Il primo prototipo prende vita: pipeline, lead scoring IA e UI in 3 lingue."
-        },
-        "2": {
-          "year": "2026",
-          "title": "Lancio pubblico",
-          "body": "Open source su AGPL-3.0, 7 lingue native, multi-tenant, automazioni e integrazione Stripe."
-        },
-        "3": {
-          "year": "Prossimi passi",
-          "title": "Integrazioni e mobile",
-          "body": "Sincronizzazione e-mail/calendario esterni (Gmail, Outlook), canale WhatsApp e app mobile in arrivo."
-        }
-      }
-    },
-    "values": {
-      "eyebrow": "I nostri valori",
-      "title": "Cosa ci guida ogni giorno.",
-      "subtitle": "Non sono parole su una slide: sono i principi che decidono come scriviamo codice, come trattiamo i dati e come parliamo con chi ci sceglie.",
-      "items": {
-        "customer": {
-          "title": "Cliente al centro",
-          "body": "Ogni funzionalità nasce ascoltando team commerciali reali. Niente feature inutili, niente upsell aggressivo."
-        },
-        "privacy": {
-          "title": "Privacy europea",
-          "body": "Dati residenti in UE, GDPR-ready, niente tracciamento nascosto. I tuoi dati sono tuoi e basta."
-        },
-        "openSource": {
-          "title": "Open source",
-          "body": "Pubblicato sotto AGPL-3.0. Puoi leggere, modificare, auto-ospitare. Nessun lock-in proprietario."
-        },
-        "ethicalAi": {
-          "title": "IA etica e trasparente",
-          "body": "Dichiariamo sempre quale modello usiamo, quando interviene e perché. Niente magia, niente black-box."
-        },
-        "multilingual": {
-          "title": "Multilingue per davvero",
-          "body": "7 lingue tradotte a mano, non auto-generate. Il tuo team francese e quello tedesco si sentono entrambi a casa."
-        },
-        "transparency": {
-          "title": "Trasparenza radicale",
-          "body": "Roadmap pubblica, prezzi chiari, fatturazione semplice. Niente sorprese a fine mese."
-        }
-      }
-    },
-    "comparison": {
-      "eyebrow": "Perché Gallo",
-      "titlePre": "Mentre altri CRM ti fanno usare tre tool diversi,",
-      "titleAccent": "Gallo ti dà tutto in uno.",
-      "subtitle": "IA, automazioni, dati, supporto e percorsi cliente integrati — tutto che funziona insieme, al tuo ritmo.",
-      "left": {
-        "headerPre": "Altri",
-        "headerAccent": "CRM's",
-        "subtitle": "Devi sperare che tutto funzioni.",
-        "items": {
-          "automation": {
-            "title": "Automazione",
-            "body": "Solo regole basiche, senza intelligenza."
-          },
-          "growth": {
-            "title": "Crescita",
-            "body": "Dipende da setup manuale e plugin esterni."
-          }
-        }
-      },
-      "right": {
-        "headerPre": "CRM",
-        "headerAccent": "Gallo",
-        "subtitle": "È tutto in uno. È del Gallo.",
-        "items": {
-          "automation": {
-            "title": "Automazione",
-            "body": "Con IA, intent e sentiment integrati nativamente."
-          },
-          "growth": {
-            "title": "Crescita",
-            "body": "Fluida, scala con te senza configurazioni nascoste."
-          }
-        }
-      }
-    },
-    "footerTagline": "CRM con IA, costruito per team commerciali moderni. Open source sotto AGPL-3.0.",
-    "footerProduct": "Prodotto",
-    "footerLegal": "Legale",
-    "footerCompany": "Azienda",
     "footerTerms": "Termini di servizio",
     "footerPrivacy": "Privacy",
     "footerCookies": "Cookie",
     "footerSecurity": "Sicurezza",
-    "footerBusinessName": "Ragione Sociale",
-    "footerVAT": "P.IVA",
-    "footerAddress": "Indirizzo",
-    "footerPhone": "Telefono",
-    "footerEmail": "Email",
-    "footerWebsite": "Sito",
-    "footerRightsReserved": "Tutti i diritti riservati",
-    "footerPartnersBadge": "Tech Partners",
-    "footerPartnersTitle": "Costruito con i migliori.",
-    "footerPartnersBody": "Sicurezza, IA, pagamenti e infrastruttura affidati a partner di livello enterprise — gli stessi su cui contano i team Fortune 500.",
-    "footerPartners": {
-      "security": "Sicurezza",
-      "ai": "Intelligenza artificiale",
-      "payments": "Pagamenti",
-      "infrastructure": "Infrastruttura",
-      "privacy": "Privacy"
-    },
-    "feature": {
-      "ai": {
-        "eyebrow": "Copilota IA",
-        "title": "Un'IA che conosce il tuo pipeline bene come te.",
-        "body": "Valuta ogni lead, redigi e-mail di follow-up e fai emergere la prossima azione migliore — alimentato da IA avanzata e basato sui tuoi dati CRM.",
-        "bullet": {
-          "1": "Lead scoring con probabilità di conversione e analisi del rischio",
-          "2": "E-mail di follow-up in un click nella lingua del cliente",
-          "3": "Fallback euristico quando sei offline o senza credito"
-        }
-      },
-      "pipeline": {
-        "eyebrow": "Pipeline che funziona",
-        "title": "Trascina, rilascia, vinci. Il tuo kanban, fatto per le vendite.",
-        "body": "Costruisci il pipeline adatto al tuo team. Sposta trattative tra fasi, vedi forecast ponderati a colpo d'occhio e non perdere mai chi deve un follow-up.",
-        "bullet": {
-          "1": "Trattative multi-valuta con probabilità ponderata",
-          "2": "Soft-delete con Cestino — ripristina tutto in un click",
-          "3": "Suddivisione per fase, tassi di conversione e forecast"
-        }
-      },
-      "intl": {
-        "eyebrow": "Davvero multilingue",
-        "title": "Vendi nella lingua del tuo cliente. Tutte e sette.",
-        "body": "Cambia UI, assistente ed e-mail in uscita tra English, Português, Deutsch, Français, Italiano, Español e Rumantsch — senza perdere il contesto.",
-        "bullet": {
-          "1": "7 lingue completamente tradotte, nessun fallback automatico",
-          "2": "Preferenza lingua per utente",
-          "3": "Compatibile con residenza dati UE, GDPR-aware"
-        }
-      }
-    },
-    "mobileShowcase": {
-      "badge": "Responsive",
-      "headline": "Il tuo CRM in tasca — in 7 lingue",
-      "description": "GALLO CRM è responsive da cima a fondo: la stessa esperienza veloce e mirata sul telefono tra una riunione e l'altra o alla scrivania — tradotto in tutte le lingue supportate.",
-      "point1": "Progettato mobile-first — ogni schermata si adatta dal telefono al desktop",
-      "point2": "Gestisci la pipeline, registra i follow-up e chiudi le trattative ovunque",
-      "point3": "Completamente tradotto in 7 lingue europee"
-    }
+    "footerVAT": "P.IVA"
   },
   "pricing": {
-    "signIn": "Accedi",
-    "getStarted": "Inizia",
-    "pricingEyebrow": "Prezzi",
-    "heroBadge": "Novità — Premium con 14 giorni di prova",
-    "heroTitle": "Prezzi che crescono con il tuo team.",
-    "heroSubtitle": "Inizia gratis con due posti. Fai upgrade quando ti servono funzioni avanzate, mensile o annuale tramite Stripe.",
     "monthly": "Mensile",
     "yearly": "Annuale",
-    "free": "Gratis",
     "perUserPerMonth": "/ utente / mese",
     "freeCtaSubtext": "Fino a 2 utenti · per sempre",
-    "billedMonthly": "Fatturazione mensile",
     "billedYearly": "Fatturazione annuale {total} (-20%)",
     "trialBadge": "{days} giorni di prova gratuita",
     "startFree": "Inizia gratis",
     "choose": "Scegli piano",
     "redirecting": "Reindirizzamento…",
     "mostPopular": "Più popolare",
-    "compareTitle": "Confronta le funzionalità",
-    "compareSubtitle": "Tutto del Free, più ciò che ogni piano sblocca.",
-    "feature": "Funzionalità",
-    "matrix": {
-      "users": "Utenti",
-      "upTo": "Fino a {n}",
-      "unlimited": "Illimitati",
-      "coreCrm": "Lead, clienti, trattative, pipeline",
-      "reports": "Report e grafici",
-      "automations": "Automazioni workflow",
-      "api": "API + Webhooks",
-      "support": "Supporto",
-      "supportDedicated": "Dedicato",
-      "supportPriority": "Prioritario",
-      "supportEmail": "E-mail",
-      "contracts": "Contratti e firma elettronica",
-      "audit": "Registro di audit",
-      "aiCredits": "Crediti IA"
-    },
-    "faqTitle": "Domande frequenti",
     "faq": {
       "1": {
         "q": "Posso davvero usare il piano Free per sempre?",
         "a": "Sì. Il piano Free è completo per fino a due utenti, senza limiti di tempo e senza carta di credito."
-      },
-      "2": {
-        "q": "Cosa succede quando aggiungo un terzo utente?",
-        "a": "Un admin sarà invitato a fare upgrade a Standard o Premium prima che il nuovo utente possa registrarsi. Gli utenti esistenti continuano senza interruzioni."
-      },
-      "3": {
-        "q": "Quali metodi di pagamento accettate?",
-        "a": "Tutte le principali carte tramite Stripe Checkout. SEPA e bonifico bancario disponibili su richiesta per i piani annuali."
       },
       "4": {
         "q": "Posso cancellare quando voglio?",
@@ -1181,29 +1007,11 @@
         "q": "I miei dati sono davvero miei?",
         "a": "Assolutamente. Siamo open source AGPL-3.0. Esporta i tuoi dati quando vuoi; dopo la cancellazione li manteniamo 30 giorni per recupero accidentale, poi cancelliamo su richiesta."
       },
-      "6": {
-        "q": "Come funziona l'AI scoring?",
-        "a": "Ogni lead riceve un punteggio 0-100 basato sui campi compilati, attività registrate e contesto storico. Usiamo un modello IA avanzato per il ragionamento e un fallback euristico se il provider è offline. Trasparente: vedi sempre quale modello ha risposto e su quali dati."
-      },
       "7": {
         "q": "Posso self-hostare Gallo CRM?",
         "a": "Sì. Il codice sorgente è pubblico sotto licenza AGPL-3.0. Puoi clonare il repo, eseguire docker compose up e avere la tua istanza in 5 minuti. Manteniamo Docker images aggiornate, distribuibili su qualsiasi host Docker."
-      },
-      "8": {
-        "q": "Quali integrazioni sono disponibili?",
-        "a": "Stripe per la fatturazione, WhatsApp Business per i messaggi, più un'API REST e webhooks in uscita per integrazioni custom. Sincronizzazione e-mail e calendario, Slack e altro sono nella roadmap pubblica."
-      },
-      "9": {
-        "q": "Gallo CRM è conforme al GDPR?",
-        "a": "Sì. Dati ospitati in UE, cifratura at-rest e in-transit, log di audit immutabili, export self-service e diritto all'oblio implementato. Disponibile un Data Processing Agreement per i piani Premium."
-      },
-      "10": {
-        "q": "Cosa include il supporto Premium?",
-        "a": "Supporto via e-mail con obiettivo di risposta entro 4 ore lavorative, un onboarding guidato di 90 minuti e un account manager dedicato per team 10+."
       }
     },
-    "ctaTitle": "Pronto a prendere sul serio il tuo pipeline?",
-    "ctaSubtitle": "Registrati gratis in meno di 30 secondi. Fai upgrade solo quando serve.",
     "stripeNotConfigured": "Stripe non è ancora configurato in questo ambiente. Il piano Free continua a funzionare.",
     "checkoutCanceled": "Checkout annullato. Nessun addebito effettuato.",
     "plans": {
@@ -1260,7 +1068,8 @@
           "Account manager dedicato"
         ]
       }
-    }
+    },
+    "free": "Gratis"
   },
   "billing": {
     "title": "Fatturazione",
@@ -1289,25 +1098,26 @@
     "freeBannerBody": "Sblocca AI scoring avanzato, assistente illimitato, report e integrazioni facendo upgrade a Standard o Premium.",
     "trialEndingSoon": "La tua prova termina tra {days} giorni. Aggiungi un metodo di pagamento per mantenere le funzionalità.",
     "seatLimitReachedBanner": "Hai raggiunto il limite di utenti del piano Free. Fai upgrade per continuare.",
-    "canceledBanner": "Il tuo abbonamento terminerà a fine periodo. Riattiva dal portal di fatturazione quando vuoi."
+    "canceledBanner": "Il tuo abbonamento terminerà a fine periodo. Riattiva dal portal di fatturazione quando vuoi.",
+    "invoicesDemo": "Le fatture appaiono qui quando c’è una carta registrata."
   },
   "chatbot": {
     "launcherLabel": "Apri l'assistente GALLO",
-    "waveHello": "Ciao!",
-    "title": "Assistente GALLO",
-    "subtitle": "Chiedi di funzionalità, piani e sicurezza",
-    "greeting": "Ciao! 👋 Sono l'assistente GALLO CRM. Chiedimi qualsiasi cosa su funzionalità, piani, prova gratuita, sicurezza o come iniziare.",
+    "waveHello": "Chicchirichì! Ti aiuto?",
+    "title": "Ciao, sono Gallo",
+    "subtitle": "Chiedimi quello che vuoi sul CRM.",
+    "greeting": "Piani, sicurezza, primi passi: da dove iniziamo?",
     "placeholder": "Scrivi la tua domanda…",
     "send": "Invia",
     "close": "Chiudi la chat",
     "sending": "Sto pensando…",
     "error": "Al momento non sono riuscito a contattare l'assistente.",
     "retry": "Riprova",
-    "fallbackNote": "Risposta offline",
     "disclaimer": "Assistente IA — le risposte potrebbero non essere perfette. Nessun account richiesto.",
     "suggest1": "Cosa include il piano Free?",
     "suggest2": "I miei dati sono al sicuro?",
-    "suggest3": "Come inizio?"
+    "suggest3": "Come inizio?",
+    "ready": "Domande pronte"
   },
   "legal": {
     "eyebrow": "Legale",
@@ -1550,7 +1360,7 @@
     "leadsLost": "Lead persi",
     "daysValue": "{days} g",
     "leaderboard": "Classifica venditori",
-    "dealsWon": "{count} vinti",
+    "dealsWon": "{count, plural, one {# vinta} other {# vinte}}",
     "funnel": "Imbuto lead",
     "goals": "Obiettivi di vendita",
     "metric": "Metrica",
@@ -1670,7 +1480,8 @@
     "newDeal": "Nuova trattativa",
     "newQuote": "Nuovo preventivo",
     "newContract": "Nuovo contratto",
-    "newProduct": "Nuovo prodotto"
+    "newProduct": "Nuovo prodotto",
+    "short": "Cerca"
   },
   "shortcuts": {
     "title": "Scorciatoie da tastiera",
@@ -1745,6 +1556,29 @@
         "real-estate": "Immobiliare",
         "whatsapp-sales": "Vendite WhatsApp",
         "b2b-simple": "B2B semplice"
+      },
+      "stageNames": {
+        "briefing": "Briefing",
+        "proposal-sent": "Proposta inviata",
+        "negotiation": "Negoziazione",
+        "won": "Vinto",
+        "lost": "Perso",
+        "demo-scheduled": "Demo fissata",
+        "demo-done": "Demo fatta",
+        "trial": "Prova",
+        "discovery": "Primo incontro",
+        "site-visit": "Sopralluogo",
+        "estimate-sent": "Preventivo inviato",
+        "contract": "Contratto",
+        "visit-scheduled": "Visita fissata",
+        "visit-done": "Visita fatta",
+        "proposal": "Proposta",
+        "paperwork": "Documenti",
+        "new-conversation": "Nuova conversazione",
+        "qualified": "Qualificato",
+        "offer-sent": "Offerta inviata",
+        "payment-pending": "Pagamento in attesa",
+        "contact": "Contatto"
       }
     }
   },
@@ -1765,5 +1599,67 @@
     "done": "Fine",
     "progress": "{step} / {total}",
     "replay": "Rivedi il tour"
+  },
+  "landing": {
+    "title1": "Sveglia.",
+    "title2": "Si vende.",
+    "sub": "Il CRM che canta quando è ora di agire.",
+    "openDemo": "Apri la demo",
+    "demoNote": "Senza password. Uno spazio solo tuo per 24 ore.",
+    "opening": "Si schiude…",
+    "demoError": "La demo non si è aperta. Riprova tra un minuto.",
+    "signIn": "Accedi",
+    "start": "Crea account",
+    "menuProduct": "Dentro",
+    "menuPlans": "Piani",
+    "stat1": "lingue",
+    "stat2": "clic per la demo",
+    "stat3": "per due persone",
+    "stat4": "open source",
+    "cardTodayT": "È ora di chiamare",
+    "cardTodayD": "La giornata parte dalla prossima azione.",
+    "cardFunnelT": "Tutto nel nido",
+    "cardFunnelD": "Ogni trattativa, una fase chiara.",
+    "cardTalkT": "Conversazione calda",
+    "cardTalkD": "WhatsApp accanto alla trattativa.",
+    "cardQuoteT": "Sigillo d’oro",
+    "cardQuoteD": "Dal preventivo alla firma.",
+    "statement": "Il gallo non aspetta la sveglia. Nemmeno il tuo prossimo cliente.",
+    "walkTitle": "Dal primo ciao all’uovo d’oro",
+    "walk1": "Ciao",
+    "walk2": "Dialogo",
+    "walk3": "Preventivo",
+    "walk4": "Accordo",
+    "walk5": "Uovo d’oro",
+    "rowsLabel": "Cosa c’è nel nido",
+    "row1T": "Oggi",
+    "row1D": "Cosa fare adesso",
+    "row2T": "Pipeline",
+    "row2D": "Trascina fino al sì",
+    "row3T": "Messaggi",
+    "row3D": "WhatsApp del team",
+    "row4T": "Preventivi",
+    "row4D": "PDF pronto",
+    "row5T": "Assistente",
+    "row5D": "Chiedi, risponde",
+    "push1": "Meno fogli Excel",
+    "push2": "Più uova d’oro",
+    "plansTitle": "Inizia con un uovo",
+    "plansMore": "Tutto il piano",
+    "ctaTitle": "Chicchirichì. Tocca a te.",
+    "screenAlt": "Dashboard di CRM Gallo con i dati della demo",
+    "roosterAlt": "Il gallo di CRM Gallo con un uovo comune e un uovo d’oro",
+    "next": "Avanti",
+    "scrollDown": "Scorri",
+    "source": "Codice su GitHub"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Responsabile",
+    "sales_agent": "Vendite",
+    "support_agent": "Assistenza",
+    "viewer": "Solo lettura",
+    "member": "Membro",
+    "owner": "Titolare"
   }
 }

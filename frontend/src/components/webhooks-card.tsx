@@ -16,6 +16,8 @@ import {
   Trash2,
   Webhook,
 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,6 +46,7 @@ const EMPTY: Draft = { url: "", description: "", events: "*" };
 
 export function WebhooksCard({ canManage }: Props) {
   const t = useTranslations("webhooks");
+  const confirm = useConfirm();
   const format = useFormatter();
   const toast = useToast();
   const [endpoints, setEndpoints] = useState<WebhookEndpoint[] | null>(null);
@@ -151,7 +154,7 @@ export function WebhooksCard({ canManage }: Props) {
   }
 
   async function rotate(ep: WebhookEndpoint) {
-    if (!confirm(t("confirmRotate", { url: ep.url }))) return;
+    if (!(await confirm({ title: t("confirmRotate", { url: ep.url }), tone: "danger" }))) return;
     const token = getToken();
     if (!token) return;
     setActionId(ep.id);
@@ -169,7 +172,7 @@ export function WebhooksCard({ canManage }: Props) {
   }
 
   async function remove(ep: WebhookEndpoint) {
-    if (!confirm(t("confirmDelete", { url: ep.url }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { url: ep.url }), tone: "danger" }))) return;
     const token = getToken();
     if (!token) return;
     setError(null);
@@ -204,7 +207,7 @@ export function WebhooksCard({ canManage }: Props) {
       </CardHeader>
       <CardContent className="space-y-5">
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
@@ -212,10 +215,10 @@ export function WebhooksCard({ canManage }: Props) {
 
         <p className="text-xs text-muted-foreground">{t("intro")}</p>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         {created && (
-          <div className="space-y-2 rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3">
+          <div className="space-y-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-3">
             <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
               {t("secretOnce")}
             </p>
@@ -227,7 +230,7 @@ export function WebhooksCard({ canManage }: Props) {
                 className="font-mono text-xs"
               />
               <Button size="sm" variant="outline" onClick={copySecret}>
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? t("copied") : t("copy")}
               </Button>
             </div>
@@ -240,7 +243,7 @@ export function WebhooksCard({ canManage }: Props) {
         )}
 
         {draft && (
-          <div className="space-y-3 rounded-md border p-3">
+          <div className="space-y-3 rounded-3xl bg-muted/60 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="wh-url">{t("urlLabel")}</Label>
               <Input
@@ -274,7 +277,7 @@ export function WebhooksCard({ canManage }: Props) {
                 {t("cancel")}
               </Button>
               <Button size="sm" onClick={save} disabled={busy || !draft.url.trim()}>
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {t("create")}
               </Button>
             </div>
@@ -296,7 +299,7 @@ export function WebhooksCard({ canManage }: Props) {
                 <li
                   key={ep.id}
                   className={cn(
-                    "rounded-md border p-3",
+                    "rounded-3xl bg-muted/60 p-4",
                     paused && "opacity-60",
                   )}
                 >
@@ -305,12 +308,12 @@ export function WebhooksCard({ canManage }: Props) {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="truncate font-mono text-sm">{ep.url}</span>
                         {paused && (
-                          <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                          <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
                             {t("paused")}
                           </span>
                         )}
                         {failing && !paused && (
-                          <span className="flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:text-red-300">
+                          <span className="flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-700 dark:text-red-300">
                             <AlertTriangle className="h-3 w-3" />
                             {t("failures", { count: ep.consecutive_failures })}
                           </span>
@@ -345,12 +348,12 @@ export function WebhooksCard({ canManage }: Props) {
                           disabled={actionId === ep.id}
                           aria-label={t("test")}
                           title={t("test")}
-                          className="rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-border hover:bg-muted disabled:opacity-50"
+                          className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:border-border hover:bg-muted disabled:opacity-50"
                         >
                           {actionId === ep.id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
-                            <Send className="h-3.5 w-3.5" />
+                            <Send className="h-4 w-4" />
                           )}
                         </button>
                         <button
@@ -359,26 +362,26 @@ export function WebhooksCard({ canManage }: Props) {
                           disabled={actionId === ep.id}
                           aria-label={t("rotate")}
                           title={t("rotate")}
-                          className="rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-border hover:bg-muted disabled:opacity-50"
+                          className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:border-border hover:bg-muted disabled:opacity-50"
                         >
-                          <KeyRound className="h-3.5 w-3.5" />
+                          <KeyRound className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => togglePause(ep)}
                           aria-label={paused ? t("resume") : t("pause")}
                           title={paused ? t("resume") : t("pause")}
-                          className="rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-border hover:bg-muted"
+                          className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:border-border hover:bg-muted"
                         >
-                          {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                          {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(ep)}
                           aria-label={t("delete")}
-                          className="rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                          className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     )}

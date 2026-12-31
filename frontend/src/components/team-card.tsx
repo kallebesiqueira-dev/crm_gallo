@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Copy, Loader2, ShieldAlert, Trash2, UserPlus } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { api, type Invite, type Role } from "@/lib/api";
+import { api, ApiError, type Invite, type Role } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +30,9 @@ const ROLE_OPTIONS: Role[] = ["admin", "manager", "sales_agent", "support_agent"
 
 export function TeamCard({ canInvite }: { canInvite: boolean }) {
   const t = useTranslations("team");
+  const confirm = useConfirm();
+  const tRoles = useTranslations("roles");
+  const locale = useLocale();
   const [invites, setInvites] = useState<Invite[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -46,7 +51,7 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
       setLoadError(null);
     } catch (e) {
       // 403 means non-admin → just hide the list, no scary error.
-      if (e instanceof Error && e.message.includes("admin")) {
+      if (e instanceof ApiError && e.status === 403 && e.detail !== "demo_not_available") {
         setInvites([]);
       } else {
         setLoadError(e instanceof Error ? e.message : "Load failed");
@@ -80,7 +85,7 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
   async function handleRevoke(invite: Invite) {
     const token = getToken();
     if (!token) return;
-    if (!confirm(t("confirmRevoke", { email: invite.email }))) return;
+    if (!(await confirm({ title: t("confirmRevoke", { email: invite.email }), tone: "danger" }))) return;
     try {
       await api.revokeInvite(token, invite.id);
       await reload();
@@ -134,7 +139,7 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
                 >
                   {ROLE_OPTIONS.map((r) => (
                     <option key={r} value={r}>
-                      {r}
+                      {tRoles(r)}
                     </option>
                   ))}
                 </Select>
@@ -146,11 +151,11 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
               </div>
             </div>
             {createError && (
-              <p className="text-sm text-destructive">{createError}</p>
+              <Notice>{createError}</Notice>
             )}
             {lastUrl && (
-              <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
-                <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">
+              <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3 text-sm">
+                <div className="mb-1 text-xs font-semibold text-primary">
                   {t("inviteCreated")}
                 </div>
                 <div className="flex items-center gap-2">
@@ -172,7 +177,7 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
             )}
           </form>
         ) : (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
@@ -189,7 +194,7 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
             )}
           </div>
           {loadError ? (
-            <p className="text-sm text-destructive">{loadError}</p>
+            <Notice>{loadError}</Notice>
           ) : invites === null ? (
             <div className="grid place-items-center py-6">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -197,7 +202,7 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
           ) : invites.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noPending")}</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border">
               {invites.map((i) => (
                 <li
                   key={i.id}
@@ -206,9 +211,9 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{i.email}</div>
                     <div className="text-xs text-muted-foreground">
-                      {i.role} ·{" "}
+                      {tRoles(i.role)} ·{" "}
                       {t("expiresAt", {
-                        date: new Date(i.expires_at).toLocaleDateString(),
+                        date: new Date(i.expires_at).toLocaleDateString(locale),
                       })}
                     </div>
                   </div>
@@ -217,12 +222,12 @@ export function TeamCard({ canInvite }: { canInvite: boolean }) {
                       type="button"
                       onClick={() => handleRevoke(i)}
                       className={cn(
-                        "rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors",
-                        "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+                        "inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+                        "hover:bg-destructive/10 hover:text-destructive",
                       )}
                       aria-label={t("revoke")}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   )}
                 </li>

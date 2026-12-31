@@ -103,7 +103,7 @@ export default function InviteAcceptPage({ params }: PageProps) {
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-destructive/10 text-destructive">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {tAuth("inviteUnavailable")}
           </h1>
           <p className="text-sm text-muted-foreground">{previewError}</p>
@@ -124,7 +124,7 @@ export default function InviteAcceptPage({ params }: PageProps) {
             <Building2 className="h-3 w-3 text-primary" />
             {preview!.organization_name}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {tAuth("acceptInviteTitle")}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ export default function InviteAcceptPage({ params }: PageProps) {
         </div>
 
         {submitError && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {submitError}
           </div>
         )}

@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2, MessageSquarePlus, Pencil, Trash2, X } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { api, type Note } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, dateTime } from "@/lib/utils";
 
 /**
  * Per-entity notes panel. Mounted on lead / customer / deal detail
@@ -32,6 +34,8 @@ interface Props {
 
 export function NotesPanel({ entityType, entityId }: Props) {
   const t = useTranslations("notes");
+  const confirm = useConfirm();
+  const locale = useLocale();
   const [items, setItems] = useState<Note[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,7 +109,7 @@ export function NotesPanel({ entityType, entityId }: Props) {
   }
 
   async function remove(n: Note) {
-    if (!confirm(t("confirmDelete"))) return;
+    if (!(await confirm({ title: t("confirmDelete"), tone: "danger" }))) return;
     setError(null);
     try {
       await api.deleteNote(n.id);
@@ -130,7 +134,7 @@ export function NotesPanel({ entityType, entityId }: Props) {
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <p className="text-sm text-destructive">{error}</p>
+          <Notice>{error}</Notice>
         )}
 
         <form onSubmit={submitNew} className="space-y-2">
@@ -147,7 +151,7 @@ export function NotesPanel({ entityType, entityId }: Props) {
           </div>
         </form>
 
-        {items === null ? (
+        {error && items === null ? null : items === null ? (
           <div className="grid place-items-center py-6">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
@@ -160,7 +164,7 @@ export function NotesPanel({ entityType, entityId }: Props) {
               return (
                 <li
                   key={n.id}
-                  className="rounded-md border bg-muted/30 p-3 text-sm"
+                  className="rounded-3xl bg-muted/60 p-4 text-sm"
                 >
                   <div className="mb-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>
@@ -168,7 +172,7 @@ export function NotesPanel({ entityType, entityId }: Props) {
                         {n.author_name || n.author_email || t("unknownAuthor")}
                       </strong>
                       {" · "}
-                      {formatWhen(n.created_at)}
+                      {dateTime(n.created_at, locale)}
                       {n.updated_at !== n.created_at && (
                         <span className="ml-1 italic">({t("edited")})</span>
                       )}
@@ -179,20 +183,20 @@ export function NotesPanel({ entityType, entityId }: Props) {
                           type="button"
                           onClick={() => startEdit(n)}
                           aria-label={t("edit")}
-                          className="rounded p-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                          className="inline-grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
                         >
-                          <Pencil className="h-3 w-3" />
+                          <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(n)}
                           aria-label={t("delete")}
                           className={cn(
-                            "rounded p-1 text-muted-foreground transition-colors",
+                            "inline-grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors",
                             "hover:bg-destructive/10 hover:text-destructive",
                           )}
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     )}
@@ -211,7 +215,7 @@ export function NotesPanel({ entityType, entityId }: Props) {
                           size="sm"
                           onClick={cancelEdit}
                         >
-                          <X className="h-3 w-3" />
+                          <X className="h-4 w-4" />
                           {t("cancel")}
                         </Button>
                         <Button
@@ -244,12 +248,4 @@ export function NotesPanel({ entityType, entityId }: Props) {
       </CardContent>
     </Card>
   );
-}
-
-function formatWhen(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
-  }
 }

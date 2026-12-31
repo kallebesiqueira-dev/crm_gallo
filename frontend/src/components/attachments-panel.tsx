@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Download,
   File as FileIcon,
@@ -12,10 +12,12 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, type FileAttachment } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, dateTime } from "@/lib/utils";
 
 /**
  * Per-entity file attachments. Mounted on Lead/Customer/Deal detail
@@ -43,6 +45,8 @@ const MIME_ICONS: { match: (m: string) => boolean; Icon: React.ComponentType<{ c
 
 export function AttachmentsPanel({ entityType, entityId }: Props) {
   const t = useTranslations("attachments");
+  const confirm = useConfirm();
+  const locale = useLocale();
   const [items, setItems] = useState<FileAttachment[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -94,7 +98,7 @@ export function AttachmentsPanel({ entityType, entityId }: Props) {
   }
 
   async function remove(att: FileAttachment) {
-    if (!confirm(t("confirmDelete", { name: att.filename }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { name: att.filename }), tone: "danger" }))) return;
     setPendingDelete(att.id);
     setError(null);
     try {
@@ -121,7 +125,7 @@ export function AttachmentsPanel({ entityType, entityId }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         <div className="flex items-center gap-2">
           <input
@@ -146,14 +150,14 @@ export function AttachmentsPanel({ entityType, entityId }: Props) {
           <span className="text-xs text-muted-foreground">{t("sizeHint")}</span>
         </div>
 
-        {items === null ? (
+        {error && items === null ? null : items === null ? (
           <div className="grid place-items-center py-6">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : items.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y overflow-hidden rounded-2xl border">
             {items.map((att) => {
               const Icon =
                 MIME_ICONS.find((m) => m.match(att.content_type))?.Icon ?? FileIcon;
@@ -166,14 +170,14 @@ export function AttachmentsPanel({ entityType, entityId }: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{att.filename}</div>
                     <div className="text-xs text-muted-foreground">
-                      {formatSize(att.size_bytes)} · {att.uploader_name || att.uploader_email || t("unknownUploader")} · {formatWhen(att.created_at)}
+                      {formatSize(att.size_bytes)} · {att.uploader_name || att.uploader_email || t("unknownUploader")} · {dateTime(att.created_at, locale)}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => download(att)}
                     aria-label={t("download")}
-                    className="rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-muted hover:text-foreground"
+                    className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <Download className="h-3.5 w-3.5" />
                   </button>
@@ -183,8 +187,8 @@ export function AttachmentsPanel({ entityType, entityId }: Props) {
                     disabled={pendingDelete === att.id}
                     aria-label={t("delete")}
                     className={cn(
-                      "rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors",
-                      "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+                      "inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+                      "hover:bg-destructive/10 hover:text-destructive",
                     )}
                   >
                     {pendingDelete === att.id ? (
@@ -207,12 +211,4 @@ function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
-
-function formatWhen(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
-  }
 }

@@ -25,7 +25,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import analytics
-from app.api.auth import _provision_oauth_account, _start_session
+from app.api.auth import _provision_oauth_account, start_session
 from app.audit import record_audit
 from app.config import get_settings
 from app.database import get_db
@@ -116,9 +116,9 @@ async def _complete_login(
     )
     await db.commit()
     redirect = RedirectResponse(f"{frontend}/{user.locale}/dashboard")
-    # _start_session sets the auth + csrf + refresh cookies on the redirect, so
+    # start_session sets the auth + csrf + refresh cookies on the redirect, so
     # the SPA reads the csrf cookie and treats the user as logged in.
-    await _start_session(request, redirect, user)
+    await start_session(request, redirect, user)
     redirect.delete_cookie(state_cookie, path="/")
     analytics.capture(
         str(user.id),

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Inbox, Loader2, Settings2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +57,7 @@ export function FormsQueue() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("channelForms")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("channelForms")}</h1>
           <p className="text-sm text-muted-foreground">{t("formsQueueSubtitle")}</p>
         </div>
         <Button asChild size="sm" variant="outline" className="shrink-0">
@@ -72,12 +73,13 @@ export function FormsQueue() {
           <Loader2 className="h-5 w-5 animate-spin" />
         </div>
       ) : queue.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 p-10 text-center text-sm text-muted-foreground">
-          <Inbox className="h-6 w-6" />
-          {t("formsQueueEmpty")}
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/${locale}/forms`}>{t("manageForms")}</Link>
-          </Button>
+        <Card>
+          <EmptyState
+            icon={Inbox}
+            title={t("formsQueueEmpty")}
+            actionLabel={t("manageForms")}
+            actionHref={`/${locale}/forms`}
+          />
         </Card>
       ) : (
         <div className="space-y-1.5">
@@ -85,9 +87,9 @@ export function FormsQueue() {
             <Link
               key={l.id}
               href={`/${locale}/leads/${l.id}`}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card px-4 py-3 transition hover:border-primary/40 hover:shadow-sm"
+              className="magic flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-card px-5 py-4 outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                 <Inbox className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1 basis-40">
@@ -100,14 +102,14 @@ export function FormsQueue() {
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                 {l.source && (
-                  <Badge variant="outline" className="max-w-[10rem] truncate text-[10px]">
+                  <Badge variant="outline" className="max-w-[10rem] truncate text-xs">
                     {l.source}
                   </Badge>
                 )}
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" >
                   {tStages(l.stage)}
                 </Badge>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {new Date(l.created_at).toLocaleDateString(locale)}
                 </span>
               </div>

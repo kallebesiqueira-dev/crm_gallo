@@ -3,25 +3,25 @@
 import { type ComponentType, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Building2, Loader2, Plus, Search, User, Users } from "lucide-react";
+import { Building2, Loader2, Plus, Search, User, Users, Workflow } from "lucide-react";
 import { NAV } from "@/components/sidebar";
-import { api, type Company, type Customer, type Lead } from "@/lib/api";
+import { api, type Company, type Customer, type Deal, type Lead } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { useFocusTrap } from "@/lib/use-focus-trap";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 
 type Icon = ComponentType<{ className?: string }>;
 type CommandItem = { kind: "command"; id: string; label: string; icon: Icon; href: string };
 type EntityItem = {
   kind: "entity";
-  type: "lead" | "customer" | "company";
+  type: "lead" | "customer" | "company" | "deal";
   id: string;
   label: string;
   sub?: string;
 };
 type Item = CommandItem | EntityItem;
 
-const ENTITY_ICON: Record<EntityItem["type"], Icon> = { lead: User, customer: Users, company: Building2 };
+const ENTITY_ICON: Record<EntityItem["type"], Icon> = { lead: User, customer: Users, company: Building2, deal: Workflow };
 
 // Quick-create commands → each entity's "/new" route.
 const CREATE_ROUTES = [
@@ -37,7 +37,7 @@ const CREATE_ROUTES = [
 /**
  * ⌘K command palette. Empty query lists every navigation target (the sidebar
  * NAV) plus quick-create actions; typing filters those commands and, at ≥2
- * chars, also searches leads/customers/companies. Arrow keys move the
+ * chars, also searches leads/customers/companies/deals. Arrow keys move the
  * selection, Enter runs it, Escape closes (focus returns to the trigger).
  */
 export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -93,10 +93,11 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
     setBusy(true);
     const handle = setTimeout(async () => {
       try {
-        const [leads, customers, companies] = await Promise.all([
+        const [leads, customers, companies, deals] = await Promise.all([
           api.listLeads(token, { q, limit: 5 }).catch(() => ({ items: [] as Lead[] })),
           api.listCustomers(token, { q, limit: 5 }).catch(() => ({ items: [] as Customer[] })),
           api.listCompanies(token, { q, limit: 5 }).catch(() => ({ items: [] as Company[] })),
+          api.listDeals(token, { q }).catch(() => [] as Deal[]),
         ]);
         if (stop) return;
         setResults([
@@ -121,6 +122,13 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
             label: c.name,
             sub: c.industry ?? undefined,
           })),
+          ...deals.slice(0, 5).map((d) => ({
+            kind: "entity" as const,
+            type: "deal" as const,
+            id: d.id,
+            label: d.title,
+            sub: money(d.value, d.currency, locale, 0),
+          })),
         ]);
       } finally {
         if (!stop) setBusy(false);
@@ -130,7 +138,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
       stop = true;
       clearTimeout(handle);
     };
-  }, [q, open]);
+  }, [q, open, locale]);
 
   const query = q.trim().toLowerCase();
   const items = useMemo<Item[]>(() => {
@@ -155,8 +163,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
     if (item.kind === "command") {
       router.push(item.href);
     } else {
-      const path =
-        item.type === "lead" ? "leads" : item.type === "customer" ? "customers" : "companies";
+      const path = { lead: "leads", customer: "customers", company: "companies", deal: "pipeline" }[item.type];
       router.push(`/${locale}/${path}/${item.id}`);
     }
     onClose();
@@ -180,18 +187,18 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/50 p-4 pt-[12vh]"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-ink/50 backdrop-blur-sm p-4 pt-[12vh]"
       onClick={onClose}
       role="presentation"
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-lg overflow-hidden rounded-xl border bg-background shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-[2rem] bg-card shadow-2xl gallo-pop"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-center gap-2 border-b px-3.5">
+        <div className="flex items-center gap-3 border-b px-5">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             ref={inputRef}
@@ -200,11 +207,11 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
             onKeyDown={onInputKey}
             placeholder={t("placeholder")}
             aria-label={t("placeholder")}
-            className="h-12 flex-1 bg-transparent text-sm outline-none"
+            className="h-16 min-w-0 flex-1 bg-transparent text-base outline-none"
           />
           {busy && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
         </div>
-        <div ref={listRef} className="max-h-[55vh] overflow-y-auto p-1.5">
+        <div ref={listRef} className="max-h-[55vh] overflow-y-auto p-2.5">
           {items.length === 0 ? (
             busy ? null : (
               <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("noResults")}</p>
@@ -221,7 +228,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
                   onClick={() => run(item)}
                   onMouseMove={() => setSelected(idx)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition",
+                    "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm transition",
                     idx === selected ? "bg-accent" : "hover:bg-accent/50",
                   )}
                 >
