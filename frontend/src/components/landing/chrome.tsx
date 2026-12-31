@@ -98,8 +98,7 @@ export function LandingFooter() {
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
           <p>
-            © {new Date().getFullYear()} GALLO CRM S.r.l. · {t("footerVAT")} IT03270000777 · Via Statale 21, 21030
-            Marchirolo (VA), Italia · AGPL-3.0
+            © {new Date().getFullYear()} GALLO CRM S.r.l. · Via Statale 21, 21030 Marchirolo (VA), Italia · AGPL-3.0
           </p>
           <LanguageSwitcher />
         </div>
