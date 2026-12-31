@@ -1,12 +1,12 @@
-<a href="docs/media/gallo-crm.mp4"><img src="docs/media/gallo-crm.webp" alt="Film: the landing page, one click into the demo, the next step of the day, a deal dragged to Won, the WhatsApp inbox and a question to the assistant" width="100%"></a>
+<a href="https://gallo-crm.vercel.app/films/gallo-crm.mp4"><img src="docs/media/gallo-crm.webp" alt="Film: the landing page, one click into the demo, the next step of the day, a deal dragged to Won, the WhatsApp inbox and a question to the assistant" width="100%"></a>
 
-<sub>Forty-nine seconds in the running app. [Watch it with sound](docs/media/gallo-crm.mp4), narrated in Italian. Music: [Retro Synths](https://freemusicarchive.org/music/holiznacc0/power-pop/retro-synths/) by HoliznaCC0, CC0 1.0.</sub>
+<sub>Forty-nine seconds in the running app. [Watch it with sound](https://gallo-crm.vercel.app/films/gallo-crm.mp4), narrated in Italian. Music: [Retro Synths](https://freemusicarchive.org/music/holiznacc0/power-pop/retro-synths/) by HoliznaCC0, CC0 1.0.</sub>
 
 <h1>Gallo CRM</h1>
 
 A CRM that opens on the next thing to do. It follows a deal from the first hello to the signature, in seven languages, and the database itself keeps one company away from another.
 
-**[Open the demo](https://gallo-crm.vercel.app/en)**, one click, no password · [Five-minute tour](docs/demo.md) · [How it works, the film](docs/media/how-it-works.mp4) · [UML](docs/UML.md) · [Public API](docs/api/v1.md)
+**[Open the demo](https://gallo-crm.vercel.app/en)**, one click, no password · [Five-minute tour](docs/demo.md) · [How it works, the film](https://gallo-crm.vercel.app/films/how-it-works.mp4) · [UML](docs/UML.md) · [Public API](docs/api/v1.md)
 
 FastAPI · PostgreSQL with row-level security · Redis · Next.js 16 · React 19 · TypeScript · Docker
 
@@ -45,7 +45,7 @@ The pipeline is **the nest**. Each stage is an egg, and the bigger the egg, the 
 
 A shared demo account goes stale in a day, and whatever one visitor types is what the next one reads. Here each click builds a company of its own.
 
-<a href="docs/media/how-it-works.mp4"><img src="docs/media/how-it-works.webp" alt="Film: a click creates a private workspace, row-level security separates two companies, a WhatsApp message gets an answer without leaving the server, an event travels through the outbox, and the workspace is removed after 24 hours" width="100%"></a>
+<a href="https://gallo-crm.vercel.app/films/how-it-works.mp4"><img src="docs/media/how-it-works.webp" alt="Film: a click creates a private workspace, row-level security separates two companies, a WhatsApp message gets an answer without leaving the server, an event travels through the outbox, and the workspace is removed after 24 hours" width="100%"></a>
 
 - **Always today.** A small lighting company in the middle of its week: leads, a pipeline, a year of closed deals, quotes, contracts, WhatsApp threads, two colleagues. Every date is counted from the moment of the click, and the deals have names in your language.
 - **Yours alone.** Break it, rename it, win everything. Nobody else sees it.
@@ -90,7 +90,7 @@ All along the way: teams and roles, tags, saved views, custom fields, duplicate 
 
 He speaks the language of the page. Three visitors, three languages, same bird:
 
-<a href="docs/media/answers.mp4"><img src="docs/media/answers.webp" alt="Film: three phones side by side; the rooster answers one visitor in English, one in Portuguese and one in Italian" width="100%"></a>
+<a href="https://gallo-crm.vercel.app/films/answers.mp4"><img src="docs/media/answers.webp" alt="Film: three phones side by side; the rooster answers one visitor in English, one in Portuguese and one in Italian" width="100%"></a>
 
 <sub>Recorded with the AI switched off, so these are his ready answers. They exist in all seven languages.</sub>
 
