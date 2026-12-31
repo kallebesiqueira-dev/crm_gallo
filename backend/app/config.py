@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     # owns an org as its admin) could grant themselves a paid plan for free.
     # Flip on only in non-prod (demos/tests) or deliberately for a promo.
     allow_manual_upgrade: bool = False
+    # Opens POST /api/auth/demo, which gives each visitor a private sample
+    # workspace for 24 hours. Always open on the Neon-backed demo deploy.
+    demo_enabled: bool = False
     # Platform operators (comma-separated emails). Gates cross-tenant ops
     # endpoints such as the job dead-letter queue, which holds failed jobs from
     # EVERY org — an org admin role is not enough (every self-signup is one).

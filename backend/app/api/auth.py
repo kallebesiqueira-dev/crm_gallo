@@ -108,7 +108,7 @@ def _new_refresh_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-async def _start_session(request: Request, response: Response, user: User) -> Token:
+async def start_session(request: Request, response: Response, user: User) -> Token:
     """Mint access + refresh tokens, persist as a session in Redis
     (with metadata for the /sessions UI), and set all three cookies on
     the outgoing response. Returns the access Token so callers can
@@ -267,7 +267,7 @@ async def register(
         # exactly as before this feature.
         await db.commit()
         await db.refresh(user)
-        token = await _start_session(request, response, user)
+        token = await start_session(request, response, user)
         return RegisterResponse(
             verification_required=False,
             email=user.email,
@@ -411,7 +411,7 @@ async def login(
             entity_id=user.id,
         )
         await db.commit()
-        token = await _start_session(request, response, user)
+        token = await start_session(request, response, user)
         return MfaSetupRequired(user=UserOut.model_validate(user), token=token)
 
     await record_audit(
@@ -422,7 +422,7 @@ async def login(
         entity_id=user.id,
     )
     await db.commit()
-    token = await _start_session(request, response, user)
+    token = await start_session(request, response, user)
     analytics.capture(str(user.id), "user_logged_in")
     return AuthResponse(user=UserOut.model_validate(user), token=token)
 
@@ -487,7 +487,7 @@ async def mfa_verify(
         entity_id=user.id,
     )
     await db.commit()
-    token = await _start_session(request, response, user)
+    token = await start_session(request, response, user)
     return AuthResponse(user=UserOut.model_validate(user), token=token)
 
 
@@ -859,6 +859,9 @@ async def update_me(
 ) -> User:
     data = payload.model_dump(exclude_unset=True)
     if "email" in data and data["email"] != user.email:
+        if user.is_demo:
+            # The address is what marks a demo visitor, and what limits them.
+            raise HTTPException(status_code=403, detail="demo_not_available")
         existing = await db.execute(select(User).where(User.email == data["email"]))
         if existing.scalar_one_or_none():
             raise HTTPException(status_code=400, detail="Email already in use")
@@ -1067,7 +1070,7 @@ async def confirm_email_verification(
     )
     await db.commit()
     await db.refresh(user)
-    token = await _start_session(request, response, user)
+    token = await start_session(request, response, user)
     return AuthResponse(user=UserOut.model_validate(user), token=token)
 
 

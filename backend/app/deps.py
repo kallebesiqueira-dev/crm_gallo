@@ -179,7 +179,7 @@ async def get_current_org_id(
     # them out of the very endpoints they need to do so. The membership
     # lookup only runs while the flag is on AND the user hasn't enrolled
     # yet, so an enrolled user (the steady state) pays nothing.
-    if settings.mfa_required_for_privileged and not user.mfa_enabled:
+    if settings.mfa_required_for_privileged and not user.mfa_enabled and not user.is_demo:
         if await holds_privileged_role(db, user.id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

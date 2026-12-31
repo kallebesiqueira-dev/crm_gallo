@@ -51,7 +51,7 @@ _USED_REFRESH_TTL = 300
 _pool: redis.Redis | None = None
 
 
-def _redis_backed() -> bool:
+def redis_backed() -> bool:
     url = get_settings().redis_url
     return url.startswith("redis://") or url.startswith("rediss://")
 
@@ -141,7 +141,7 @@ def get_redis():
     subsequent calls reuse it. Pool size defaults are fine for a single
     uvicorn worker; revisit when we add Gunicorn + multi-worker."""
     global _pool
-    if not _redis_backed():
+    if not redis_backed():
         return _memory
     if _pool is None:
         settings = get_settings()
@@ -181,7 +181,7 @@ async def create_session(
     transactional pipeline so a crash between them can't leave a token
     valid but missing from the user's session list.
     """
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.create_session(
             token, user_id, ttl_seconds, user_agent=user_agent, ip_address=ip_address
         )
@@ -216,7 +216,7 @@ async def create_session(
 async def resolve_refresh_token(token: str) -> str | None:
     """Return the user_id this token belongs to, or None if the token
     is unknown / expired / revoked."""
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.resolve_refresh_token(token)
     r = get_redis()
     return await r.get(_REFRESH_KEY_PREFIX + token)
@@ -227,7 +227,7 @@ async def touch_session(token: str) -> None:
     from /refresh so the "active sessions" UI reflects recent use.
     Silent no-op if the session metadata is missing (shouldn't happen,
     but treat as best-effort)."""
-    if not _redis_backed():
+    if not redis_backed():
         await sql_sessions.touch_session(token)
         return
     sid = session_id_from_token(token)
@@ -263,7 +263,7 @@ async def rotate_refresh_token(
     floor; tune via `_USED_REFRESH_TTL` if telemetry suggests
     otherwise.
     """
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.rotate_refresh_token(
             old_token,
             new_token,
@@ -312,7 +312,7 @@ async def check_rotated_token(token: str) -> str | None:
     """Return the user_id this (now-tombstoned) token belonged to,
     or None if the token is not in the tombstone. Used by /refresh
     to detect replays after rotation."""
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.check_rotated_token(token)
     r = get_redis()
     return await r.get(_USED_REFRESH_PREFIX + token)
@@ -324,7 +324,7 @@ async def revoke_refresh_token(token: str) -> bool:
     from the user's set — all in one transactional pipeline so partial
     cleanup can't strand orphan entries. Returns True if anything was
     deleted (i.e. the token was a real live session)."""
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.revoke_refresh_token(token)
     r = get_redis()
     sid = session_id_from_token(token)
@@ -347,7 +347,7 @@ async def list_user_sessions(user_id: str) -> list[dict]:
     `id`, `created_at`, `last_seen_at`, `user_agent`, `ip_address`.
     Drops and self-heals SET entries whose session hash has already
     expired (TTL drift)."""
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.list_user_sessions(user_id)
     r = get_redis()
     sids = await r.smembers(_USER_SESSIONS_PREFIX + user_id)
@@ -378,7 +378,7 @@ async def revoke_session_by_id(user_id: str, session_id: str) -> bool:
     """Revoke a specific session, checking it belongs to this user
     (so /sessions/{id} cannot be used to enumerate or revoke other
     users' sessions). Returns True if a session was found and revoked."""
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.revoke_session_by_id(user_id, session_id)
     r = get_redis()
     data = await r.hgetall(_SESSION_KEY_PREFIX + session_id)
@@ -401,7 +401,7 @@ async def revoke_user_sessions_except(user_id: str, except_session_id: str | Non
     by `except_session_id` (typically the caller's own session, so
     "log out other devices" doesn't log YOU out). Returns the count
     of sessions revoked. Pass None to revoke all sessions."""
-    if not _redis_backed():
+    if not redis_backed():
         return await sql_sessions.revoke_user_sessions_except(user_id, except_session_id)
     r = get_redis()
     sids = await r.smembers(_USER_SESSIONS_PREFIX + user_id)

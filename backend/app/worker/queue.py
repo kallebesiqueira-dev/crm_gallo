@@ -20,8 +20,9 @@ from typing import Any
 from arq import create_pool
 from arq.connections import ArqRedis
 from arq.jobs import Job
+from fastapi import HTTPException
 
-from app.redis_client import get_redis
+from app.redis_client import get_redis, redis_backed
 from app.worker.settings import WorkerSettings
 
 _pool: ArqRedis | None = None
@@ -31,6 +32,11 @@ async def get_arq() -> ArqRedis:
     """Lazy singleton — Arq's pool is event-loop-bound like asyncpg
     so we open on the first request and reuse."""
     global _pool
+    if not redis_backed():
+        raise HTTPException(
+            status_code=503,
+            detail="This needs the background worker, which does not run on this server.",
+        )
     if _pool is None:
         _pool = await create_pool(WorkerSettings.redis_settings)
     return _pool

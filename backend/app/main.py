@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from typing import ClassVar
 
 import structlog
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
@@ -64,6 +64,9 @@ from app.api import (
     webhooks,
     whatsapp,
 )
+from app.api import (
+    demo as demo_api,
+)
 from app.config import get_settings
 from app.cookies import (
     ACCESS_TOKEN_COOKIE,
@@ -72,6 +75,7 @@ from app.cookies import (
     CSRF_TOKEN_COOKIE,
 )
 from app.database import engine
+from app.demo import block_demo_writes
 from app.logging_setup import configure_logging, get_logger
 from app.metrics import (
     DLQ_DEPTH,
@@ -222,7 +226,7 @@ def _get_header(scope, name: str) -> str | None:
 # the old auth cookie is present, but their `csrf_token` cookie no longer matches
 # the freshly-minted one — a hard 403 lockout. These endpoints are password- /
 # challenge-gated, so exempting them from CSRF is the standard, safe trade-off.
-CSRF_EXEMPT_PATHS = frozenset({"/api/auth/login", "/api/auth/mfa/verify"})
+CSRF_EXEMPT_PATHS = frozenset({"/api/auth/login", "/api/auth/mfa/verify", "/api/auth/demo"})
 
 
 class CSRFMiddleware:
@@ -389,9 +393,13 @@ app.add_middleware(RequestContextMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
 
+# Anonymous demo visitors can read these screens but not act through them.
+_NO_DEMO_WRITES = [Depends(block_demo_writes)]
+
 app.include_router(auth.router)
+app.include_router(demo_api.router)
 app.include_router(oauth.router)
-app.include_router(billing.router)
+app.include_router(billing.router, dependencies=_NO_DEMO_WRITES)
 # Public, unauthenticated marketing surface (landing chatbot). Rate-limited.
 app.include_router(public.router)
 app.include_router(leads.router)
@@ -406,34 +414,34 @@ app.include_router(tags.router)
 app.include_router(search.router)
 app.include_router(segments.router)
 app.include_router(duplicates.router)
-app.include_router(forms.router)
+app.include_router(forms.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(deals.router)
 app.include_router(quotes.router)
 app.include_router(contracts.router)
 app.include_router(document_templates.router)
-app.include_router(signatures.router)
+app.include_router(signatures.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(tasks.router)
 app.include_router(dashboard.router)
 app.include_router(fx.router)
 app.include_router(llm_usage.router)
 app.include_router(performance.router)
-app.include_router(automations.router)
+app.include_router(automations.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(assistant.router)
 app.include_router(trash.router)
 app.include_router(audit.router)
 app.include_router(admin_dlq.router)
 app.include_router(outbox.router)
-app.include_router(webhooks.router)
+app.include_router(webhooks.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(whatsapp.webhook_router)
-app.include_router(whatsapp.router)
+app.include_router(whatsapp.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(activities.router)
 app.include_router(notes.router)
-app.include_router(attachments.router)
-app.include_router(avatars.router)
-app.include_router(support.router)
-app.include_router(imports.router)
+app.include_router(attachments.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(avatars.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(support.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(imports.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(exports.router)
-app.include_router(api_keys.router)
+app.include_router(api_keys.router, dependencies=_NO_DEMO_WRITES)
 # Public, versioned, bearer-authenticated API. Mounted last; its
 # /api/v1 prefix doesn't collide with the internal /api/* routes.
 app.include_router(v1.router)
@@ -443,11 +451,11 @@ app.include_router(notifications.router)
 # Org membership / switch / create — feeds the org switcher UI.
 # Mounted BEFORE invites so its /api/orgs/me and /api/orgs/me/switch
 # routes are matched first against the more general /api/orgs prefix.
-app.include_router(orgs.router)
+app.include_router(orgs.router, dependencies=_NO_DEMO_WRITES)
 # Invites split into three routers because the auth surface differs:
 # admin-protected create/list/revoke, public preview by token, public
 # accept-and-register.
-app.include_router(invites.admin_router)
+app.include_router(invites.admin_router, dependencies=_NO_DEMO_WRITES)
 app.include_router(invites.public_router)
 app.include_router(invites.accept_router)
 
