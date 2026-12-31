@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
 import { GiantName } from "@/components/landing/giant-name";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { GitHubIcon } from "@/components/github-icon";
+import { LinkedInIcon } from "@/components/linkedin-icon";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { cn } from "@/lib/utils";
 
 /** The rooster from the logo, plus the name set in type. */
@@ -44,78 +46,111 @@ export function Notch({ at, children, className }: { at: keyof typeof CORNER; ch
   );
 }
 
-const PILL =
-  "inline-flex min-h-11 items-center justify-center rounded-full border text-center border-cream/20 px-5 text-base font-medium outline-none transition-colors hover:bg-cream hover:text-ink focus-visible:ring-2 focus-visible:ring-sun";
+const LINK =
+  "inline-flex min-h-10 items-center rounded text-base text-cream/75 outline-none transition-colors hover:text-sun focus-visible:ring-2 focus-visible:ring-sun";
+const SOCIAL =
+  "grid h-11 w-11 place-items-center rounded-full bg-cream/10 text-cream outline-none transition duration-300 hover:-translate-y-1 hover:bg-sun hover:text-ink focus-visible:ring-2 focus-visible:ring-sun motion-reduce:transform-none";
 
 export function LandingFooter() {
   const t = useTranslations("marketing");
   const tLanding = useTranslations("landing");
+  const tLegal = useTranslations("legal");
   const locale = useLocale();
+  const columns = [
+    {
+      title: t("footerExplore"),
+      links: [
+        { href: "#inside", label: tLanding("menuProduct") },
+        { href: "#pricing", label: tLanding("menuPlans") },
+        { href: "/login", label: tLanding("signIn") },
+      ],
+    },
+    {
+      title: tLegal("eyebrow"),
+      links: [
+        { href: "/terms", label: t("footerTerms") },
+        { href: "/privacy", label: t("footerPrivacy") },
+        { href: "/cookies", label: t("footerCookies") },
+        { href: "/security", label: t("footerSecurity") },
+      ],
+    },
+  ];
   return (
     <footer className="relative isolate overflow-hidden bg-ink pt-14 text-cream sm:pt-20">
       <div className="mx-auto max-w-[96rem] px-6 sm:px-10">
-        <div className="flex flex-col justify-between gap-10 lg:flex-row">
+        <div className="flex flex-col justify-between gap-12 md:flex-row">
           <div>
             <Brand />
             <p className="mt-5 max-w-xs text-pretty text-base text-cream/70">{tLanding("sub")}</p>
-            <a
-              href="mailto:gallo-crm@hotmail.com"
-              className="mt-4 inline-flex items-center gap-2 rounded font-medium text-sun outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sun"
-            >
-              <Mail className="h-4 w-4" aria-hidden />
-              gallo-crm@hotmail.com
-            </a>
-          </div>
-          <nav aria-label="Gallo CRM" className="grid grid-cols-2 content-start gap-2 sm:flex sm:max-w-2xl sm:flex-wrap lg:justify-end">
-            <Link href={`/${locale}#inside`} className={PILL}>
-              {tLanding("menuProduct")}
-            </Link>
-            <Link href={`/${locale}#pricing`} className={PILL}>
-              {tLanding("menuPlans")}
-            </Link>
-            <Link href={`/${locale}/login`} className={PILL}>
-              {tLanding("signIn")}
-            </Link>
-            <a href="https://wa.me/393717403464" className={PILL}>
-              WhatsApp
-            </a>
-            <Link href={`/${locale}/terms`} className={PILL}>
-              {t("footerTerms")}
-            </Link>
-            <Link href={`/${locale}/privacy`} className={PILL}>
-              {t("footerPrivacy")}
-            </Link>
-            <Link href={`/${locale}/cookies`} className={PILL}>
-              {t("footerCookies")}
-            </Link>
-            <Link href={`/${locale}/security`} className={PILL}>
-              {t("footerSecurity")}
-            </Link>
-            <a href="https://github.com/kallebesiqueira-dev/crm_gallo" className={cn(PILL, "max-sm:col-span-2 max-sm:w-fit max-sm:justify-self-center")}>
-              GitHub
-            </a>
-          </nav>
-        </div>
-        <div className="mt-12 flex items-center justify-between gap-x-6 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
-          <p>
-            {/* Never behind the year of the launch. */}
-            © {Math.max(2027, new Date().getFullYear())} {t("footerBy", { name: "Kallebe Gallo" })}
-            <br />
-            {t.rich("footerProduct", {
-              agency: (name) => (
+            <ul className="mt-6 flex gap-2.5">
+              <li>
+                <a href="https://wa.me/393717403464" target="_blank" rel="noopener" aria-label="WhatsApp" className={SOCIAL}>
+                  <WhatsAppIcon className="h-5 w-5" />
+                </a>
+              </li>
+              <li>
                 <a
-                  href="https://ctrlagency.dev"
+                  href="https://www.linkedin.com/in/kallebe-gallo-a55b01211"
                   target="_blank"
                   rel="noopener"
-                  className="rounded font-medium text-cream underline underline-offset-4 outline-none hover:text-sun focus-visible:ring-2 focus-visible:ring-sun"
+                  aria-label="LinkedIn"
+                  className={SOCIAL}
                 >
-                  {name}
+                  <LinkedInIcon className="h-5 w-5" />
                 </a>
-              ),
-            })}
-          </p>
-          <LanguageSwitcher />
+              </li>
+              <li>
+                <a
+                  href="https://github.com/kallebesiqueira-dev/crm_gallo"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="GitHub"
+                  className={SOCIAL}
+                >
+                  <GitHubIcon className="h-5 w-5" />
+                </a>
+              </li>
+              <li>
+                <a href="mailto:gallo-crm@hotmail.com" aria-label="gallo-crm@hotmail.com" className={SOCIAL}>
+                  <Mail className="h-5 w-5" aria-hidden />
+                </a>
+              </li>
+            </ul>
+          </div>
+          <nav aria-label="Gallo CRM" className="grid grid-cols-2 gap-x-8 md:gap-x-20 lg:gap-x-28">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h2 className="font-display text-lg font-semibold tracking-tight">{column.title}</h2>
+                <ul className="mt-2">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={`/${locale}${link.href}`} className={LINK}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
+        <p className="mt-12 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
+          {/* Never behind the year of the launch. */}
+          © {Math.max(2027, new Date().getFullYear())} {t("footerBy", { name: "Kallebe Gallo" })}
+          <br />
+          {t.rich("footerProduct", {
+            agency: (name) => (
+              <a
+                href="https://ctrlagency.dev"
+                target="_blank"
+                rel="noopener"
+                className="rounded font-medium text-cream underline underline-offset-4 outline-none hover:text-sun focus-visible:ring-2 focus-visible:ring-sun"
+              >
+                {name}
+              </a>
+            ),
+          })}
+        </p>
       </div>
       <GiantName />
     </footer>

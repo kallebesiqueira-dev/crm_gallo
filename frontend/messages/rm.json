@@ -962,7 +962,8 @@
     "footerPrivacy": "Politica da privacy",
     "footerSecurity": "Segirezza",
     "footerBy": "Sviluppà da {name}",
-    "footerProduct": "In product da <agency>CTRL Agency</agency>"
+    "footerProduct": "In product da <agency>CTRL Agency</agency>",
+    "footerExplore": "Scuvrir"
   },
   "pricing": {
     "monthly": "Meinsil",

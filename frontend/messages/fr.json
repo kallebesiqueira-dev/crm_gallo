@@ -962,7 +962,8 @@
     "footerCookies": "Cookies",
     "footerSecurity": "Sécurité",
     "footerBy": "Développé par {name}",
-    "footerProduct": "Un produit <agency>CTRL Agency</agency>"
+    "footerProduct": "Un produit <agency>CTRL Agency</agency>",
+    "footerExplore": "Explorer"
   },
   "pricing": {
     "monthly": "Mensuel",
