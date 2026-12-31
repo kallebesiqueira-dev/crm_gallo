@@ -138,6 +138,8 @@
     "continueWithGoogle": "Cuntinuar cun Google",
     "oauthDisabled": "Quest conto è deactivà. Contactai il support per restaurar l'access.",
     "oauthNoEmail": "Voss conto n'ha betg cundividì in'adressa d'e-mail.",
+    "oauthFailed": "L'annunzia cun quest conto n'ha betg funcziunà. Empruvai anc ina giada u duvrai e-mail e pled-clav.",
+    "oauthUnavailable": "Questa annunzia n'è anc betg activa. Duvrai e-mail e pled-clav.",
     "socialTermsNotice": "Cun cuntinuar acceptais Vus nossas cundiziuns d'utilisaziun e la directiva da protecziun da datas.",
     "registerSubtitle": "Cumenza gratuitamain cun fin a 2 utilisaturs. Fa upgrade cura che vuls.",
     "signingIn": "S'annunziar…",

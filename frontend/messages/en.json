@@ -138,6 +138,8 @@
     "continueWithGoogle": "Continue with Google",
     "oauthDisabled": "This account is deactivated. Contact support to restore access.",
     "oauthNoEmail": "Your account didn't share an email address.",
+    "oauthFailed": "That sign-in did not go through. Try again, or use your email and password.",
+    "oauthUnavailable": "This way in is not switched on yet. Use your email and password.",
     "socialTermsNotice": "By continuing, you agree to our Terms of Service and Privacy Policy.",
     "registerSubtitle": "Start free with up to 2 users. Upgrade anytime.",
     "signingIn": "Signing in…",

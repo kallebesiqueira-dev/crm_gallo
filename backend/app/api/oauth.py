@@ -4,8 +4,8 @@ Signs the user in by their verified provider email (no oauth-account table ⇒
 no DB migration): an existing active account logs in, while an unknown email
 is provisioned a fresh org + admin account on the spot (social sign-up,
 mirroring /register); a deactivated account is refused. Each provider is
-disabled (404) until its CLIENT_ID + CLIENT_SECRET are set, so a fresh clone
-runs with social login off and the buttons hidden. CSRF is a short-lived,
+off until its CLIENT_ID + CLIENT_SECRET are set: the button then brings the
+person back to the login page with a plain message. CSRF is a short-lived,
 per-provider `state` cookie checked in constant time. The email is read from
 the id_token (returned back-channel over TLS from the token endpoint, so
 trusted without re-verifying its signature). Terms acceptance on the sign-up
@@ -17,7 +17,7 @@ import urllib.parse
 
 import httpx
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 from jwt import PyJWTError
 from sqlalchemy import select
@@ -63,6 +63,11 @@ def _redirect_uri(request: Request, provider: str) -> str:
     return f"{base}/api/auth/oauth/{provider}/callback"
 
 
+def _back_to_login(reason: str) -> RedirectResponse:
+    """The person is in a browser window, not in the app: never leave them on JSON."""
+    return RedirectResponse(f"{settings.frontend_base_url.rstrip('/')}/login?oauth={reason}")
+
+
 @router.get("/providers")
 async def providers() -> dict[str, bool]:
     """Public — which social-login providers are wired (drives the login UI)."""
@@ -86,12 +91,12 @@ async def _complete_login(
     """
     frontend = settings.frontend_base_url.rstrip("/")
     if not email:
-        return RedirectResponse(f"{frontend}/login?oauth=no_email")
+        return _back_to_login("no_email")
 
     user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if user is not None and not user.is_active:
         # Existing but deactivated — never silently re-activate it via OAuth.
-        return RedirectResponse(f"{frontend}/login?oauth=account_disabled")
+        return _back_to_login("account_disabled")
 
     is_signup = user is None
     if is_signup:
@@ -103,7 +108,7 @@ async def _complete_login(
             await db.rollback()
             user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
             if user is None or not user.is_active:
-                return RedirectResponse(f"{frontend}/login?oauth=no_email")
+                return _back_to_login("no_email")
             is_signup = False
 
     await record_audit(
@@ -134,7 +139,7 @@ async def _complete_login(
 @router.get("/microsoft/start")
 async def microsoft_start(request: Request) -> RedirectResponse:
     if not _ms_enabled():
-        raise HTTPException(status_code=404, detail="Microsoft login is not configured")
+        return _back_to_login("unavailable")
     state = secrets.token_urlsafe(24)
     params = {
         "client_id": settings.microsoft_client_id,
@@ -159,10 +164,10 @@ async def microsoft_callback(
     db: AsyncSession = Depends(get_db),
 ) -> RedirectResponse:
     if not _ms_enabled():
-        raise HTTPException(status_code=404, detail="Microsoft login is not configured")
+        return _back_to_login("unavailable")
     cookie_state = request.cookies.get(_MS_STATE_COOKIE)
     if not code or not state or not cookie_state or not secrets.compare_digest(state, cookie_state):
-        raise HTTPException(status_code=400, detail="Invalid OAuth state")
+        return _back_to_login("failed")
 
     redirect_uri = _redirect_uri(request, "microsoft")
     async with httpx.AsyncClient(timeout=15) as client:
@@ -181,13 +186,12 @@ async def microsoft_callback(
         log.warning(
             "oauth.token_exchange_failed", provider="microsoft", status=token_resp.status_code
         )
-        raise HTTPException(status_code=400, detail="Token exchange failed")
+        return _back_to_login("failed")
 
     # Read the email from the id_token, NOT from /userinfo: Microsoft's
-    # graph.microsoft.com/oidc/userinfo returns a minimal claim set that often
-    # omits the email and never carries preferred_username, whereas the id_token
-    # has both. It arrived back-channel over TLS from the token endpoint, so it's
-    # trusted without re-verifying its signature.
+    # graph.microsoft.com/oidc/userinfo often omits the email. The id_token
+    # arrived back-channel over TLS from the token endpoint, so it is trusted
+    # without re-verifying its signature.
     id_token = token_resp.json().get("id_token")
     try:
         claims = jwt.decode(id_token, options={"verify_signature": False}) if id_token else {}
@@ -199,8 +203,13 @@ async def microsoft_callback(
     if claims.get("aud") != settings.microsoft_client_id:
         log.warning("oauth.aud_mismatch", provider="microsoft")
         claims = {}
-    raw_email = claims.get("email") or claims.get("preferred_username") or claims.get("upn")
-    email = (raw_email or "").lower().strip()
+    # Only `email` counts. New multi-tenant apps leave it out when the owner of
+    # the domain is not verified. `preferred_username` and `upn` carry no such
+    # promise, so matching on them could hand over somebody else's account.
+    # https://learn.microsoft.com/entra/identity-platform/migrate-off-email-claim-authorization
+    email = ""
+    if claims.get("xms_edov", True) in (True, 1, "1", "true"):
+        email = (claims.get("email") or "").lower().strip()
     return await _complete_login(
         request,
         db,
@@ -217,7 +226,7 @@ async def microsoft_callback(
 @router.get("/google/start")
 async def google_start(request: Request) -> RedirectResponse:
     if not _google_enabled():
-        raise HTTPException(status_code=404, detail="Google login is not configured")
+        return _back_to_login("unavailable")
     state = secrets.token_urlsafe(24)
     params = {
         "client_id": settings.google_client_id,
@@ -252,10 +261,10 @@ async def google_callback(
     db: AsyncSession = Depends(get_db),
 ) -> RedirectResponse:
     if not _google_enabled():
-        raise HTTPException(status_code=404, detail="Google login is not configured")
+        return _back_to_login("unavailable")
     cookie_state = request.cookies.get(_GOOGLE_STATE_COOKIE)
     if not code or not state or not cookie_state or not secrets.compare_digest(state, cookie_state):
-        raise HTTPException(status_code=400, detail="Invalid OAuth state")
+        return _back_to_login("failed")
 
     redirect_uri = _redirect_uri(request, "google")
     async with httpx.AsyncClient(timeout=15) as client:
@@ -271,7 +280,7 @@ async def google_callback(
         )
     if token_resp.status_code != 200:
         log.warning("oauth.token_exchange_failed", provider="google", status=token_resp.status_code)
-        raise HTTPException(status_code=400, detail="Token exchange failed")
+        return _back_to_login("failed")
 
     # The id_token carries the email + an email_verified flag. Only trust a
     # verified address, so a Google account with an unconfirmed email can never

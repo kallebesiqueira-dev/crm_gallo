@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Brand } from "@/components/landing/chrome";
 import { Dawn } from "@/components/landing/dawn";
 import { OpenDemo } from "@/components/landing/open-demo";
-import { RoosterCalling } from "@/components/rooster/rooster";
+import { RoosterWithEggs } from "@/components/rooster/rooster";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
 /**
@@ -25,20 +25,22 @@ export function AuthShell({ brand, children }: { brand?: React.ReactNode; childr
             <div className="hidden max-w-xl lg:block">{brand}</div>
           ) : (
             <div className="flex items-start justify-between gap-3 lg:block">
-              <p
-                // On a phone the title shares its row with the button, so the longer line sets the size.
-                style={{ "--title": `calc((100vw - 13.5rem) / ${(longest * 0.56).toFixed(2)})` } as React.CSSProperties}
-                className="whitespace-nowrap font-display text-[length:min(2.25rem,var(--title))] font-bold leading-[0.9] tracking-tighter text-cream sm:text-5xl xl:text-7xl">
-                {t("title1")}
-                <br />
-                {t("title2")}
-              </p>
+              <div className="lg:flex lg:items-start lg:justify-between lg:gap-6">
+                <p
+                  // On a phone the title shares its row with the button, so the longer line sets the size.
+                  style={{ "--title": `calc((100vw - 13.5rem) / ${(longest * 0.56).toFixed(2)})` } as React.CSSProperties}
+                  className="whitespace-nowrap font-display text-[length:min(2.25rem,var(--title))] font-bold leading-[0.9] tracking-tighter text-cream sm:text-5xl xl:text-7xl">
+                  {t("title1")}
+                  <br />
+                  {t("title2")}
+                </p>
+                <p className="hidden max-w-[11.5rem] text-pretty rounded-2xl bg-ink px-4 py-2.5 text-sm leading-snug text-cream lg:block">{t("demoNote")}</p>
+              </div>
               <OpenDemo tone="cream" size="sm" className="shrink-0 lg:hidden" />
               <OpenDemo tone="cream" className="mt-7 hidden lg:inline-flex" />
-              <p className="hidden w-fit max-w-sm rounded-3xl bg-ink px-5 py-2.5 text-base text-cream lg:mt-4 lg:block">{t("demoNote")}</p>
             </div>
           )}
-          <RoosterCalling className="!absolute bottom-0 inset-x-0 -z-10 mx-auto w-[min(100%,21rem)] lg:w-[min(100%,98dvh)]" />
+          <RoosterWithEggs className="!absolute bottom-0 inset-x-0 -z-10 mx-auto w-[min(100%,21rem)] lg:w-[min(100%,98dvh)]" />
         </div>
       </section>
 

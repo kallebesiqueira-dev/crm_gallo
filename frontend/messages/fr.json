@@ -138,6 +138,8 @@
     "continueWithGoogle": "Continuer avec Google",
     "oauthDisabled": "Ce compte est désactivé. Contactez le support pour rétablir l'accès.",
     "oauthNoEmail": "Votre compte n'a pas partagé d'adresse e-mail.",
+    "oauthFailed": "La connexion avec ce compte n'a pas abouti. Réessayez, ou utilisez votre e-mail et votre mot de passe.",
+    "oauthUnavailable": "Ce mode de connexion n'est pas encore actif. Utilisez votre e-mail et votre mot de passe.",
     "socialTermsNotice": "En continuant, vous acceptez nos Conditions d'utilisation et notre Politique de confidentialité.",
     "registerSubtitle": "Commencez gratuitement avec jusqu'à 2 utilisateurs. Passez à la version supérieure quand vous voulez.",
     "signingIn": "Connexion…",

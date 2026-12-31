@@ -17,6 +17,11 @@ import { Turnstile } from "@/components/turnstile";
 import { api, API_URL, ApiError, isMfaChallenge, isMfaSetupRequired } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 
+const OAUTH_HINTS: Record<string, string> = {
+  account_disabled: "oauthDisabled",
+  no_email: "oauthNoEmail",
+  unavailable: "oauthUnavailable",
+};
 const CAPTCHA_ON = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function LoginPage() {
@@ -41,10 +46,7 @@ export default function LoginPage() {
   const [needsVerification, setNeedsVerification] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
   const [resendDone, setResendDone] = useState(false);
-  // Google renders only when the backend has a client. Microsoft stays visible
-  // so the button is never missing; it completes once the Entra app is set.
-  // `oauthError` surfaces the hint the callback bounces back with.
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  // The hint a Google or Microsoft sign-in bounces back with.
   const [oauthError, setOauthError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   // Widget script/network/config failures must not leave Sign in disabled.
@@ -55,12 +57,6 @@ export default function LoginPage() {
     return () => clearTimeout(timer);
   }, [turnstileToken]);
   useEffect(() => {
-    api
-      .oauthProviders()
-      .then((p) => {
-        setGoogleEnabled(p.google);
-      })
-      .catch(() => {});
     const o = new URLSearchParams(window.location.search).get("oauth");
     if (o) setOauthError(o);
   }, []);
@@ -194,7 +190,7 @@ export default function LoginPage() {
 
             {oauthError && (
               <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-                {oauthError === "account_disabled" ? tAuth("oauthDisabled") : tAuth("oauthNoEmail")}
+                {tAuth(OAUTH_HINTS[oauthError] ?? "oauthFailed")}
               </div>
             )}
 
@@ -288,15 +284,13 @@ export default function LoginPage() {
                   <span className="h-px flex-1 bg-border" />
                 </div>
                 <div className="space-y-2">
-                  {googleEnabled && (
-                    <a
-                      href={`${API_URL}/api/auth/oauth/google/start`}
-                      className="flex w-full items-center justify-center gap-2.5 rounded-full border border-input bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
-                    >
-                      <GoogleIcon className="h-[18px] w-[18px]" />
-                      {tAuth("continueWithGoogle")}
-                    </a>
-                  )}
+                  <a
+                    href={`${API_URL}/api/auth/oauth/google/start`}
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-input bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
+                  >
+                    <GoogleIcon className="h-[18px] w-[18px]" />
+                    {tAuth("continueWithGoogle")}
+                  </a>
                   <a
                     href={`${API_URL}/api/auth/oauth/microsoft/start`}
                     className="flex w-full items-center justify-center gap-2.5 rounded-full border border-input bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent"

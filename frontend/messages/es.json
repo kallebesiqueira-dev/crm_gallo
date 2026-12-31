@@ -138,6 +138,8 @@
     "continueWithGoogle": "Continuar con Google",
     "oauthDisabled": "Esta cuenta está desactivada. Contacta con soporte para restaurar el acceso.",
     "oauthNoEmail": "Tu cuenta no compartió una dirección de correo.",
+    "oauthFailed": "No se pudo entrar con esa cuenta. Inténtalo de nuevo o usa correo y contraseña.",
+    "oauthUnavailable": "Esta forma de entrar todavía no está activa. Usa correo y contraseña.",
     "socialTermsNotice": "Al continuar, aceptas nuestros Términos de Servicio y Política de Privacidad.",
     "registerSubtitle": "Empieza gratis con hasta 2 usuarios. Mejora cuando quieras.",
     "signingIn": "Iniciando…",

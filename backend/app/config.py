@@ -289,7 +289,7 @@ class Settings(BaseSettings):
     posthog_host: str = "https://eu.i.posthog.com"
 
     # ---- OAuth / social login (Microsoft Entra ID) ----
-    # Empty client id/secret ⇒ social login is OFF (endpoints 404, button hides).
+    # Empty client id/secret ⇒ social login is OFF (the button says so).
     # Match is by verified email — no oauth-account table, so NO migration.
     # Client id + tenant are public identifiers; the secret is set on the backend
     # service only and never committed.
@@ -302,8 +302,8 @@ class Settings(BaseSettings):
     oauth_redirect_base: str = ""
 
     # ---- OAuth / social login (Google) ----
-    # Empty client id/secret ⇒ Google login is OFF (endpoints 404, button
-    # hides). Same email-match model as Microsoft (no oauth-account table, so
+    # Empty client id/secret ⇒ Google login is OFF (the button
+    # says so). Same email-match model as Microsoft (no oauth-account table, so
     # NO migration). Create an OAuth 2.0 "Web application" client in Google
     # Cloud Console; the client id is a public identifier, the secret is set on
     # the backend service only and never committed.
