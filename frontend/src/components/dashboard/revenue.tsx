@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils";
 export function Revenue({
   months,
   format,
+  className,
 }: {
   months: { month: string; value_eur: number }[];
   format: (eur: number) => string;
+  className?: string;
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
@@ -30,7 +32,10 @@ export function Revenue({
     : null;
 
   return (
-    <section className="flex min-h-[21rem] flex-col rounded-[2rem] bg-ink p-6 text-cream dark:bg-card">
+    <section
+      style={{ "--i": 1 } as React.CSSProperties}
+      className={cn("magic magic-ink magic-in flex min-h-[21rem] flex-col rounded-[2rem] bg-ink p-6 text-cream dark:bg-card", className)}
+    >
       <h2 className="text-sm text-cream/75 first-letter:uppercase">
         {shown === last ? t("wonMonth") : name(months[shown].month, "long")}
       </h2>

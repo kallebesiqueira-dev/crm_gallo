@@ -11,7 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -59,7 +59,7 @@ export function EggWalk() {
   const night = useTransform(scrollYProgress, [0, 0.85], ["100%", "0%"]);
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[2.25rem] bg-[#0d0614] text-cream">
+    <div ref={ref} className="magic magic-ink overflow-hidden rounded-[2.25rem] bg-[#0d0614] text-cream">
       <h2 className="relative z-10 mx-auto max-w-3xl text-balance px-6 pt-14 text-center font-display text-4xl font-semibold leading-none tracking-tight sm:text-6xl">
         {t("walkTitle")}
       </h2>
@@ -77,7 +77,7 @@ export function EggWalk() {
                 key={left}
                 style={{ left: `${left}%` }}
                 className={cn(
-                  "absolute bottom-[9%] -translate-x-1/2 whitespace-nowrap font-display text-sm font-medium tracking-tight transition-all duration-500 sm:text-lg lg:text-2xl",
+                  "absolute bottom-[9%] -translate-x-1/2 cursor-default whitespace-nowrap hover:!-translate-y-2 hover:text-sun hover:!opacity-100 font-display text-sm font-medium tracking-tight transition-all duration-500 sm:text-lg lg:text-2xl",
                   i < lit ? "opacity-100" : "translate-y-2 opacity-40",
                   i === EGGS.length - 1 && i < lit && "text-sun",
                 )}
@@ -187,6 +187,9 @@ export function PushLines() {
 /** The real dashboard, leaning back until it is read. */
 export function Screen() {
   const t = useTranslations("landing");
+  const locale = useLocale();
+  // The demo speaks German to Romansh readers too.
+  const language = locale === "rm" ? "de" : locale;
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
@@ -199,15 +202,15 @@ export function Screen() {
         className="mx-auto max-w-6xl overflow-hidden rounded-t-[1.25rem] shadow-[0_-10px_80px_-10px_rgba(23,13,31,0.55)] sm:rounded-t-[1.75rem]"
       >
         <Image
-          src="/landing/dashboard.webp"
+          src={`/landing/dashboard-${language}.webp`}
           alt={t("screenAlt")}
-          width={1600}
-          height={1000}
+          width={1800}
+          height={1125}
           sizes="(min-width: 1200px) 72rem, 94vw"
           className="hidden h-auto w-full sm:block"
         />
         <Image
-          src="/landing/dashboard-phone.webp"
+          src={`/landing/dashboard-phone-${language}.webp`}
           alt={t("screenAlt")}
           width={780}
           height={1200}
@@ -228,7 +231,9 @@ export function SunriseEgg() {
   return (
     <div ref={ref} aria-hidden className="relative mx-auto h-56 w-full max-w-md overflow-hidden sm:h-72">
       <motion.div style={{ y }} className="absolute inset-x-0 top-0">
-        <Image src="/landing/egg.webp" alt="" width={640} height={840} className="mx-auto h-auto w-64 sm:w-80" />
+        <Image
+          data-tilt="14"
+          src="/landing/egg.webp" alt="" width={640} height={840} className="mx-auto h-auto w-64 sm:w-80" />
       </motion.div>
     </div>
   );

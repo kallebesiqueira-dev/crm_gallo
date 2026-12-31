@@ -36,7 +36,7 @@ function DealRow({ deal }: { deal: DealTodayItem }) {
   return (
     <Link
       href={`/${locale}/pipeline/${deal.id}`}
-      className="flex items-center justify-between rounded-3xl bg-card px-5 py-3 transition-colors hover:bg-muted/50"
+      className="magic flex items-center justify-between rounded-3xl bg-card px-5 py-3 transition-colors hover:bg-muted/50"
     >
       <div className="min-w-0">
         <p className="truncate font-medium">{deal.title}</p>
@@ -79,7 +79,7 @@ function TaskRow({ task, locale, onDone }: { task: TaskTodayItem; locale: string
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-3xl bg-card px-5 py-3">
+    <div className="magic flex items-center gap-2 rounded-3xl bg-card px-5 py-3">
       <Button
         size="sm"
         variant="ghost"
@@ -215,7 +215,7 @@ export default function HojePage() {
       )}
 
       {allClear && (
-        <div className="rounded-[1.75rem] bg-card">
+        <div className="magic rounded-[1.75rem] bg-card">
           <EmptyState icon={CheckCircle2} title={t("empty")} />
         </div>
       )}

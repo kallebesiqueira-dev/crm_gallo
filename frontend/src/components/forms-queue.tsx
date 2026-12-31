@@ -87,7 +87,7 @@ export function FormsQueue() {
             <Link
               key={l.id}
               href={`/${locale}/leads/${l.id}`}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-card px-5 py-4 outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className="magic flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-card px-5 py-4 outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                 <Inbox className="h-4 w-4" />

@@ -42,7 +42,7 @@ export function OnboardingChecklistWidget({ locale }: { locale: string }) {
   if (dismissed || !checklist || checklist.done) return null;
 
   return (
-    <Card data-tour="checklist" className="border-0">
+    <Card data-tour="checklist" className="col-span-full border-0">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
           <div>

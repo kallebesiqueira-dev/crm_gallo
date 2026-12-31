@@ -135,7 +135,11 @@ sequenceDiagram
 
 Models love asterisks and hashes, even when asked to stop. [`plain-text.ts`](frontend/src/lib/plain-text.ts) turns them into real lists while the words are still arriving.
 
-**He is one picture.** The turn of the head, the blink, the crowing and the swing of the comb come from a small shader that bends a still image ([`rig.ts`](frontend/src/components/rooster/rig.ts)). Without WebGL, or with reduced motion, he stands still.
+<img src="docs/media/come-in.webp" alt="The sign-in page: the rooster holds a golden egg and waves you in with the other hand" width="300" align="right">
+
+**He is one picture.** The turn of the head, the blink, the crowing the swing of the comb and the hand that waves you in come from a small shader that bends a still image ([`rig.ts`](frontend/src/components/rooster/rig.ts)). Without WebGL, or with reduced motion, he stands still.
+
+<br clear="right">
 
 ## 07:00 · The fence
 
@@ -351,6 +355,8 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run knip && npm test -- -
 ```
 
 **Deploy.** The demo runs as two Vercel projects, `frontend/` and `backend/`, with Neon as the database; production deploys apply the migrations. For everything, including the worker, use the Docker images.
+
+**The light on the cards.** Edges glow near the pointer and a click sends a ring across the page. The idea comes from MagicBento by [React Bits](https://reactbits.dev); here it is one small component, [`magic-field.tsx`](frontend/src/components/magic-field.tsx), and it stays off with reduced motion. The giant name in the footer is their `TechText`, kept as published.
 
 **The pictures.** [`frontend/art/render.py`](frontend/art/render.py) models and lights the eggs, the nest and the alarm clock with Blender's Python module. Run it again for another size, or another dawn.
 

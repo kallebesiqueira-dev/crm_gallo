@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Dawn } from "@/components/landing/dawn";
 import { useCurrentUser, useToday } from "@/lib/use-dashboard";
 import { ActionIcon } from "@/lib/action-icons";
+import { cn } from "@/lib/utils";
 
 function partOfDay() {
   const hour = new Date().getHours();
@@ -15,7 +16,7 @@ function partOfDay() {
 }
 
 /** The first thing on the screen is the next thing to do. */
-export function NextUp() {
+export function NextUp({ className }: { className?: string }) {
   const t = useTranslations("dashboard");
   const tAction = useTranslations("pipeline.actions");
   const locale = useLocale();
@@ -27,7 +28,7 @@ export function NextUp() {
   return (
     <section
       data-testid="next-up"
-      className="@container relative isolate flex min-h-[21rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-ink p-6 text-white sm:p-8"
+      className={cn("magic magic-ink magic-in @container relative isolate flex min-h-[21rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-ink p-6 text-white", className)}
     >
       <Dawn className="-z-10" sunX={0.78} sunY={0.34} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/80 via-ink/45 to-transparent max-sm:to-ink/40" />
@@ -38,7 +39,7 @@ export function NextUp() {
         height={691}
         priority
         sizes="40rem"
-        className="pointer-events-none absolute -right-28 bottom-0 -z-10 hidden h-[62%] max-h-52 w-auto max-w-none @lg:block @xl:-right-24 @xl:h-[76%] @xl:max-h-64 2xl:-right-6"
+        className="pointer-events-none absolute -right-28 bottom-0 -z-10 hidden h-[62%] max-h-52 w-auto max-w-none @lg:block @xl:-right-24 @xl:h-[76%] @xl:max-h-64 @2xl:-right-3 @4xl:right-4"
       />
       <h1 className="max-w-md text-balance font-display text-3xl font-semibold leading-none tracking-tight sm:text-4xl">
         {user ? t(partOfDay(), { name: user.full_name.split(" ")[0] }) : " "}
@@ -53,7 +54,7 @@ export function NextUp() {
                 {late ? t("late") : t("today")}
               </span>
             </p>
-            <p className="mt-2 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tighter sm:text-5xl">
+            <p className="mt-2 hyphens-auto text-balance font-display text-4xl font-bold leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl">
               {deal.title}
             </p>
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base">

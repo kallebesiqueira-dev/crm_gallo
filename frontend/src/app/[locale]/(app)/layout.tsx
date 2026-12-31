@@ -16,6 +16,7 @@ import { UserMenu } from "@/components/user-menu";
 import { SupportDialog } from "@/components/support-dialog";
 import { GlobalSearch } from "@/components/global-search";
 import { ShortcutsHelp } from "@/components/shortcuts-help";
+import { MagicField } from "@/components/magic-field";
 import { TourGuide } from "@/components/tour-guide";
 import { CurrencyProvider } from "@/components/currency-provider";
 import { Button } from "@/components/ui/button";
@@ -270,7 +271,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
           {banner}
 
-          <main className="flex-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pt-1">{children}</main>
+          <main className="flex flex-1 flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pt-1">
+            <MagicField className="flex-1">{children}</MagicField>
+          </main>
         </div>
       </div>
       <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} />

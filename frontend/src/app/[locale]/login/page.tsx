@@ -20,6 +20,7 @@ import { setToken } from "@/lib/auth";
 const CAPTCHA_ON = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function LoginPage() {
+  const tSign = useTranslations("signatures");
   const tAuth = useTranslations("auth");
   const tMarketing = useTranslations("marketing");
   const locale = useLocale();
@@ -207,7 +208,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
+                  placeholder={tSign("signerEmailPlaceholder")}
                 />
               </div>
               <div className="space-y-2">

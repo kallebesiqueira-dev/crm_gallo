@@ -213,7 +213,7 @@ function Column({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex max-h-[calc(100dvh-10.5rem)] min-h-[60dvh] w-[17rem] shrink-0 snap-start flex-col rounded-[1.75rem] bg-card p-3 transition-shadow xl:w-auto",
+        "magic flex max-h-[calc(100dvh-10.5rem)] min-h-[60dvh] w-[17rem] shrink-0 snap-start flex-col rounded-[1.75rem] bg-card p-3 transition-shadow xl:w-auto",
         isOver && "ring-2 ring-primary",
       )}
     >

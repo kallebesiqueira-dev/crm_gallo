@@ -22,6 +22,7 @@ const PLAN_OPTIONS: PlanId[] = ["free", "standard", "business", "premium"];
 const CAPTCHA_ON = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function RegisterPage() {
+  const tSign = useTranslations("signatures");
   const tAuth = useTranslations("auth");
   const tMarketing = useTranslations("marketing");
   const tPricing = useTranslations("pricing");
@@ -213,7 +214,7 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder={tSign("signerEmailPlaceholder")}
             />
           </div>
           <div className="space-y-2">

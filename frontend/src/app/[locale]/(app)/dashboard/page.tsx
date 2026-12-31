@@ -98,23 +98,25 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[100rem] space-y-4">
+    // One grid for every row, so all the edges line up: three columns, two on
+    // a tablet, one on a phone.
+    <div className="mx-auto grid max-w-[100rem] grid-cols-1 gap-4 md:max-[1179px]:grid-cols-2 min-[1180px]:grid-cols-3">
       {error && (
-        <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div role="alert" className="col-span-full rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error.message}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 min-[1180px]:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <NextUp />
-        {isLoading ? (
-          <Skeleton className="min-h-[21rem] rounded-[2rem]" />
-        ) : (
-          stats?.monthly_revenue?.length && <Revenue months={stats.monthly_revenue} format={format} />
-        )}
-      </div>
+      <NextUp className="md:col-span-2" />
+      {isLoading ? (
+        <Skeleton className="min-h-[21rem] rounded-[2rem]" />
+      ) : (
+        !!stats?.monthly_revenue?.length && (
+          <Revenue months={stats.monthly_revenue} format={format} className="md:max-[1179px]:order-2" />
+        )
+      )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="col-span-full flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <CurrencySwitcher />
           <DashboardCustomize
@@ -136,115 +138,136 @@ export default function DashboardPage() {
 
       <OnboardingChecklistWidget locale={locale} />
 
-      <div className={cn("grid grid-cols-1 gap-4 min-[1180px]:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]", hidden.has("activity") && "hidden")}>
-        <Panel title={t("nest")} hint={t("nestHint")} href={`/${locale}/pipeline`} link={t("goToPipeline")}>
-          {isLoading ? (
-            <Skeleton className="h-52 rounded-3xl" />
+      <Panel
+        order={2}
+        title={t("nest")}
+        hint={t("nestHint")}
+        href={`/${locale}/pipeline`}
+        link={t("goToPipeline")}
+        className={cn("md:col-span-2 md:max-[1179px]:order-4", hidden.has("activity") && "hidden")}
+      >
+        {isLoading ? (
+          <Skeleton className="h-52 rounded-3xl" />
+        ) : (
+          <Nest funnel={stats?.pipeline_funnel ?? []} format={format} />
+        )}
+      </Panel>
+      <dl className={cn("grid auto-rows-fr gap-4 md:max-[1179px]:order-3", hidden.has("activity") && "hidden")}>
+        {(figures ?? [0, 1, 2]).map((f, i) =>
+          typeof f === "number" ? (
+            <Skeleton key={f} className="h-24 rounded-[2rem]" />
           ) : (
-            <Nest funnel={stats?.pipeline_funnel ?? []} format={format} />
-          )}
-        </Panel>
-        <dl className="grid gap-4 sm:max-[1179px]:grid-cols-3">
-          {(figures ?? [0, 1, 2]).map((f) =>
-            typeof f === "number" ? (
-              <Skeleton key={f} className="h-24 rounded-[2rem]" />
-            ) : (
-              <Link
-                key={f.href}
-                href={`/${locale}/${f.href}`}
-                className="group flex items-center justify-between gap-3 rounded-[2rem] bg-card px-6 py-5 outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="min-w-0">
-                  <dt className="text-sm text-muted-foreground">{f.label}</dt>
-                  <dd className="font-display text-3xl font-bold tracking-tighter tabular-nums">{f.value}</dd>
-                  {f.sub && <dd className="truncate text-xs text-muted-foreground">{f.sub}</dd>}
-                </div>
-                <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-500 group-hover:rotate-45" aria-hidden />
-              </Link>
-            ),
-          )}
-        </dl>
-      </div>
+            <Link
+              key={f.href}
+              href={`/${locale}/${f.href}`}
+              style={{ "--i": 3 + i } as React.CSSProperties}
+              className="magic magic-in group flex items-center justify-between gap-3 rounded-[2rem] bg-card px-6 py-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="min-w-0">
+                <dt className="text-sm text-muted-foreground">{f.label}</dt>
+                <dd className="font-display text-3xl font-bold tracking-tighter tabular-nums">{f.value}</dd>
+                {f.sub && <dd className="truncate text-xs text-muted-foreground">{f.sub}</dd>}
+              </div>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-500 group-hover:rotate-45" aria-hidden />
+            </Link>
+          ),
+        )}
+      </dl>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <Panel
-          title={t("myTasks")}
-          href={`/${locale}/tasks?view=month`}
-          link={t("viewCalendar")}
-          className={hidden.has("activity") ? "hidden" : ""}
-        >
-          {openTasks.length ? (
-            <ul className="-mx-2">
-              {openTasks.map((task) => (
-                <TaskRow key={task.id} task={task} />
-              ))}
-            </ul>
-          ) : (
-            <Empty>{t("noTasks")}</Empty>
-          )}
-        </Panel>
+      <Panel
+        order={6}
+        title={t("myTasks")}
+        href={`/${locale}/tasks?view=month`}
+        link={t("viewCalendar")}
+        className={cn("md:max-[1179px]:order-5", hidden.has("activity") && "hidden")}
+      >
+        {openTasks.length ? (
+          <ul className="-mx-2">
+            {openTasks.map((task) => (
+              <TaskRow key={task.id} task={task} />
+            ))}
+          </ul>
+        ) : (
+          <Empty>{t("noTasks")}</Empty>
+        )}
+      </Panel>
 
-        <Panel title={t("recentDocuments")} href={`/${locale}/quotes`} link={t("viewAll")}>
-          {quotes.length ? (
-            <ul className="-mx-2">
-              {quotes.slice(0, 5).map((quote) => (
-                <li key={quote.id}>
-                  <Row href={`/${locale}/quotes/${quote.id}`}>
-                    <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", QUOTE_TONE[quote.status] ?? "bg-muted-foreground")} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{quote.title}</span>
-                      <span className="block truncate text-sm text-muted-foreground">
-                        {quote.number} · {tQuote(quote.status)}
-                      </span>
+      {/* Takes the place of the panels that were switched off. */}
+      <Panel
+        order={7}
+        title={t("recentDocuments")}
+        href={`/${locale}/quotes`}
+        link={t("viewAll")}
+        className={cn(
+          "md:max-[1179px]:order-5",
+          hidden.has("activity") !== hidden.has("clients") && "min-[1180px]:col-span-2",
+          hidden.has("activity") && hidden.has("clients") && "md:col-span-full",
+        )}
+      >
+        {quotes.length ? (
+          <ul className="-mx-2">
+            {quotes.slice(0, 5).map((quote) => (
+              <li key={quote.id}>
+                <Row href={`/${locale}/quotes/${quote.id}`}>
+                  <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", QUOTE_TONE[quote.status] ?? "bg-muted-foreground")} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{quote.title}</span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {quote.number} · {tQuote(quote.status)}
                     </span>
-                    <span className="shrink-0 tabular-nums">
-                      {new Intl.NumberFormat(locale, {
-                        style: "currency",
-                        currency: quote.currency,
-                        maximumFractionDigits: 0,
-                      }).format(Number(quote.total))}
-                    </span>
-                  </Row>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>{t("noDocuments")}</Empty>
-          )}
-        </Panel>
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {new Intl.NumberFormat(locale, {
+                      style: "currency",
+                      currency: quote.currency,
+                      maximumFractionDigits: 0,
+                    }).format(Number(quote.total))}
+                  </span>
+                </Row>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>{t("noDocuments")}</Empty>
+        )}
+      </Panel>
 
-        <Panel
-          title={t("recentCompanies")}
-          href={`/${locale}/companies`}
-          link={t("viewAll")}
-          className={cn("lg:col-span-2 xl:col-span-1", hidden.has("clients") && "hidden")}
-        >
-          {companies.length ? (
-            <ul className="-mx-2">
-              {companies.slice(0, 4).map((company) => (
-                <li key={company.id}>
-                  <Row href={`/${locale}/companies/${company.id}`}>
-                    <EntityAvatar
-                      entityType="company"
-                      entityId={company.id}
-                      fallback={company.name.slice(0, 2).toUpperCase()}
-                      size={40}
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">{company.name}</span>
-                      <span className="block truncate text-sm text-muted-foreground">
-                        {company.industry ?? company.country ?? "—"}
-                      </span>
+      <Panel
+        order={8}
+        title={t("recentCompanies")}
+        href={`/${locale}/companies`}
+        link={t("viewAll")}
+        className={cn(
+          "md:max-[1179px]:order-5",
+          !hidden.has("activity") && "md:max-[1179px]:col-span-2",
+          hidden.has("clients") && "hidden",
+        )}
+      >
+        {companies.length ? (
+          <ul className="-mx-2">
+            {companies.slice(0, 4).map((company) => (
+              <li key={company.id}>
+                <Row href={`/${locale}/companies/${company.id}`}>
+                  <EntityAvatar
+                    entityType="company"
+                    entityId={company.id}
+                    fallback={company.name.slice(0, 2).toUpperCase()}
+                    size={40}
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{company.name}</span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {company.industry ?? company.country ?? "—"}
                     </span>
-                  </Row>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>{t("noData")}</Empty>
-          )}
-        </Panel>
-      </div>
+                  </span>
+                </Row>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>{t("noData")}</Empty>
+        )}
+      </Panel>
     </div>
   );
 }
@@ -308,8 +331,11 @@ function Panel({
   href,
   link,
   className,
+  order,
   children,
 }: {
+  /** Place in the opening animation. */
+  order: number;
   title: string;
   hint?: string;
   href: string;
@@ -318,7 +344,10 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-[2rem] bg-card p-6", className)}>
+    <section
+      style={{ "--i": order } as React.CSSProperties}
+      className={cn("magic magic-in min-w-0 rounded-[2rem] bg-card p-6", className)}
+    >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>

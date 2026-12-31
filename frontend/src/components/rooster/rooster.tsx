@@ -213,3 +213,23 @@ export function RoosterWithEggs({ alt, crow, className }: { alt: string; crow: n
     </Rooster>
   );
 }
+
+/** For the sign-in pages: a golden egg in one hand, the other calls you over. */
+export function RoosterCalling({ className }: { className?: string }) {
+  return (
+    <Rooster scene="come" eager className={className}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/landing/egg.webp"
+        alt=""
+        className="absolute max-w-none will-change-transform"
+        style={{
+          left: "2.4%",
+          top: "47%",
+          width: "19.6%",
+          transform: "translateY(calc(var(--weigh, 0) * -7.4%)) rotate(calc(var(--weigh, 0) * 5deg))",
+        }}
+      />
+    </Rooster>
+  );
+}

@@ -109,6 +109,66 @@
   }
 }
 
+/* Cards that catch the light. MagicField moves the numbers; without it (or
+   with reduced motion) they stay at zero and nothing shows. */
+@layer components {
+  .magic {
+    --glow: 255 91 58;
+    position: relative;
+  }
+  .magic-ink,
+  .dark .magic {
+    --glow: 255 178 62;
+  }
+  .magic::before,
+  .magic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .magic::before {
+    background: radial-gradient(
+      20rem circle at var(--mx, 0) var(--my, 0),
+      rgb(var(--glow) / calc(0.13 * var(--hot, 0))),
+      rgb(var(--glow) / calc(0.05 * var(--hot, 0))) 50%,
+      transparent
+    );
+  }
+  .magic::after {
+    padding: 2px;
+    background:
+      radial-gradient(
+        15rem circle at var(--mx, 0) var(--my, 0),
+        rgb(var(--glow) / calc(0.95 * var(--near, 0))),
+        rgb(var(--glow) / calc(0.4 * var(--near, 0))) 50%,
+        transparent
+      ),
+      radial-gradient(
+        circle at var(--wx, 0) var(--wy, 0),
+        transparent calc(var(--wr, 0px) - 7rem),
+        rgb(var(--glow) / var(--wa, 0)) calc(var(--wr, 0px) - 3px),
+        transparent var(--wr, 0px)
+      );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  [data-tilt] {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+  /* One by one, as the page opens. */
+  .magic-in {
+    animation: magic-in 0.75s cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--i, 0) * 70ms) backwards;
+  }
+}
+@keyframes magic-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) { .magic-in { animation: none; } }
+
 /* Chat with the rooster. The box grows out of the button. */
 @keyframes gallo-open {
   from { opacity: 0; transform: translateY(1.75rem) scale(0.86) rotate(2deg); }

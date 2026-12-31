@@ -9,6 +9,7 @@ import { ArrowDown } from "lucide-react";
 import { CardDeck, StatDial } from "@/components/landing/bento";
 import { Brand, LandingFooter, Notch } from "@/components/landing/chrome";
 import { Dawn } from "@/components/landing/dawn";
+import { FloatingMenu } from "@/components/landing/floating-menu";
 import { OpenDemo } from "@/components/landing/open-demo";
 import { Faq, Plans } from "@/components/landing/plans";
 import {
@@ -19,6 +20,7 @@ import {
   Statement,
   SunriseEgg,
 } from "@/components/landing/scroll-scenes";
+import { MagicField } from "@/components/magic-field";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { RoosterWithEggs } from "@/components/rooster/rooster";
 import { SmoothScroll } from "@/components/marketing/smooth-scroll";
@@ -145,10 +147,12 @@ export function Landing() {
   return (
     <SmoothScroll>
       <div className="light bg-cream text-ink">
+        <FloatingMenu />
+        <MagicField>
         <main className="mx-auto max-w-[96rem] space-y-4 overflow-x-clip p-3 sm:p-4">
           <Hero />
 
-          <section id="nest" className="grid scroll-mt-4 items-center gap-4 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
+          <section id="nest" className="grid scroll-mt-20 items-center gap-4 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
             <StatDial />
             <CardDeck />
           </section>
@@ -163,7 +167,7 @@ export function Landing() {
             <BigRows />
           </section>
 
-          <section id="inside" className="relative isolate scroll-mt-4 overflow-hidden rounded-[2.25rem]">
+          <section id="inside" className="relative isolate scroll-mt-20 overflow-hidden rounded-[2.25rem]">
             <Dawn className="-z-10" sunX={0.22} sunY={0.85} />
             <Screen />
           </section>
@@ -172,7 +176,7 @@ export function Landing() {
             <PushLines />
           </section>
 
-          <section id="pricing" className="scroll-mt-8 rounded-[2.25rem] bg-[#f3e6d6] p-5 sm:p-10">
+          <section id="pricing" className="scroll-mt-20 rounded-[2.25rem] bg-[#f3e6d6] p-5 sm:p-10">
             <Plans />
             <div className="mt-4">
               <Faq />
@@ -197,6 +201,7 @@ export function Landing() {
             <SunriseEgg />
           </section>
         </main>
+        </MagicField>
         <LandingFooter />
         <LandingChatbot />
       </div>

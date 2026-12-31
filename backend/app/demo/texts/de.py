@@ -2,7 +2,7 @@ from app.demo.texts.base import Texts
 
 TEXTS = Texts(
     flagship="Flagship Zürich",
-    window_campaign="Schaufensterkampagne",
+    window_campaign="Kampagne Schaufenster",
     menu_glassware="Gläser zur Karte",
     lobby_lights="Licht für die Lobby",
     showroom_milan="Showroom Mailand",

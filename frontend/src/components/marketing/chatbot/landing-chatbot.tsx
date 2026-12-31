@@ -126,7 +126,12 @@ export default function LandingChatbot() {
   const suggestions = [t("suggest1"), t("suggest2"), t("suggest3")];
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div
+      className={cn(
+        "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 transition-[opacity,translate,visibility] duration-500 sm:bottom-6 sm:right-6",
+        !open && "[[data-name-shown]_&]:invisible [[data-name-shown]_&]:translate-y-8 [[data-name-shown]_&]:opacity-0",
+      )}
+    >
       {open && (
         <div
           id="gallo-chatbot-panel"

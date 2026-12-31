@@ -37,7 +37,8 @@ export function StatDial() {
   return (
     <div
       {...hold}
-      className="relative mx-auto grid aspect-square w-full max-w-sm place-items-center rounded-full bg-ink text-center text-cream"
+      data-tilt="7"
+      className="magic magic-ink relative mx-auto grid aspect-square w-full max-w-sm place-items-center rounded-full bg-ink text-center text-cream"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -89,8 +90,9 @@ export function CardDeck() {
   return (
     <div
       {...hold}
+      data-tilt="3"
       className={cn(
-        "relative flex h-full min-h-[25rem] flex-col gap-5 rounded-[2.25rem] p-4 transition-colors duration-700 sm:flex-row sm:items-stretch",
+        "group/deck magic relative flex h-full min-h-[25rem] flex-col gap-5 rounded-[2.25rem] p-4 transition-colors duration-700 sm:flex-row sm:items-stretch",
         card.tone,
       )}
     >
@@ -104,7 +106,7 @@ export function CardDeck() {
             sizes="(min-width: 1024px) 26rem, 90vw"
             className={cn(
               "object-cover transition-all duration-1000 ease-out",
-              i === index ? "scale-100 opacity-100" : "scale-110 opacity-0",
+              i === index ? "scale-100 opacity-100 group-hover/deck:scale-105" : "scale-110 opacity-0",
             )}
           />
         ))}

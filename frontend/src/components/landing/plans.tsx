@@ -201,9 +201,10 @@ export function Plans() {
           return (
             <article
               key={plan.id}
+              data-tilt="4"
               className={cn(
-                "flex flex-col rounded-[2.25rem] p-7",
-                plan.highlighted ? "bg-ink text-cream" : "bg-white text-ink",
+                "magic flex flex-col rounded-[2.25rem] p-7",
+                plan.highlighted ? "magic-ink bg-ink text-cream" : "bg-white text-ink",
               )}
             >
               <div className="flex min-h-7 items-center justify-between gap-2">
@@ -282,7 +283,7 @@ export function Faq() {
   return (
     <div className="grid gap-x-4 gap-y-3 lg:grid-cols-2">
       {QUESTIONS.map((q) => (
-        <details key={q} className="group h-fit rounded-[1.75rem] bg-white px-6 py-5">
+        <details key={q} className="group magic h-fit rounded-[1.75rem] bg-white px-6 py-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl text-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-sun [&::-webkit-details-marker]:hidden">
             {t(`faq.${q}.q`)}
             <Plus className="h-5 w-5 shrink-0 transition-transform duration-300 group-open:rotate-45" aria-hidden />

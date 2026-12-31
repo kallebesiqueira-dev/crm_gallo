@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { Mail } from "lucide-react";
+import { GiantName } from "@/components/landing/giant-name";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { cn } from "@/lib/utils";
 
@@ -42,47 +44,67 @@ export function Notch({ at, children, className }: { at: keyof typeof CORNER; ch
   );
 }
 
-const LINK = "rounded outline-none transition-colors hover:text-sun focus-visible:ring-2 focus-visible:ring-sun";
+const PILL =
+  "inline-flex min-h-11 items-center justify-center rounded-full border text-center border-cream/20 px-5 text-base font-medium outline-none transition-colors hover:bg-cream hover:text-ink focus-visible:ring-2 focus-visible:ring-sun";
 
 export function LandingFooter() {
   const t = useTranslations("marketing");
   const tLanding = useTranslations("landing");
   const locale = useLocale();
   return (
-    <footer className="bg-ink px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-14 text-cream sm:px-10">
-      <div className="mx-auto max-w-[90rem]">
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <Brand />
+    <footer className="relative isolate overflow-hidden bg-ink pt-14 text-cream sm:pt-20">
+      <div className="mx-auto max-w-[96rem] px-6 sm:px-10">
+        <div className="flex flex-col justify-between gap-10 lg:flex-row">
+          <div>
+            <Brand />
+            <p className="mt-5 max-w-xs text-pretty text-base text-cream/70">{tLanding("sub")}</p>
+            <a
+              href="mailto:gallo-crm@hotmail.com"
+              className="mt-4 inline-flex items-center gap-2 rounded font-medium text-sun outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sun"
+            >
+              <Mail className="h-4 w-4" aria-hidden />
+              gallo-crm@hotmail.com
+            </a>
+          </div>
+          <nav aria-label="Gallo CRM" className="grid grid-cols-2 content-start gap-2 sm:flex sm:max-w-2xl sm:flex-wrap lg:justify-end">
+            <Link href={`/${locale}#inside`} className={PILL}>
+              {tLanding("menuProduct")}
+            </Link>
+            <Link href={`/${locale}#pricing`} className={PILL}>
+              {tLanding("menuPlans")}
+            </Link>
+            <Link href={`/${locale}/login`} className={PILL}>
+              {tLanding("signIn")}
+            </Link>
+            <a href="https://wa.me/393717403464" className={PILL}>
+              WhatsApp
+            </a>
+            <Link href={`/${locale}/terms`} className={PILL}>
+              {t("footerTerms")}
+            </Link>
+            <Link href={`/${locale}/privacy`} className={PILL}>
+              {t("footerPrivacy")}
+            </Link>
+            <Link href={`/${locale}/cookies`} className={PILL}>
+              {t("footerCookies")}
+            </Link>
+            <Link href={`/${locale}/security`} className={PILL}>
+              {t("footerSecurity")}
+            </Link>
+            <a href="https://github.com/kallebesiqueira-dev/crm_gallo" className={cn(PILL, "max-sm:col-span-2")}>
+              GitHub
+            </a>
+          </nav>
+        </div>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-cream/15 pt-6 text-sm leading-relaxed text-cream/70">
+          <p>
+            © {new Date().getFullYear()} GALLO CRM S.r.l. · {t("footerVAT")} IT03270000777 · Via Statale 21, 21030
+            Marchirolo (VA), Italia · AGPL-3.0
+          </p>
           <LanguageSwitcher />
         </div>
-        <nav className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-base">
-          {(
-            [
-              ["terms", "footerTerms"],
-              ["privacy", "footerPrivacy"],
-              ["cookies", "footerCookies"],
-              ["security", "footerSecurity"],
-            ] as const
-          ).map(([path, key]) => (
-            <Link key={path} href={`/${locale}/${path}`} className={LINK}>
-              {t(key)}
-            </Link>
-          ))}
-          <a href="https://github.com/kallebesiqueira-dev/crm_gallo" className={LINK}>
-            {tLanding("source")}
-          </a>
-          <a href="https://wa.me/393717403464" className={LINK}>
-            WhatsApp
-          </a>
-          <a href="mailto:gallo-crm@hotmail.com" className={LINK}>
-            gallo-crm@hotmail.com
-          </a>
-        </nav>
-        <p className="mt-10 border-t border-cream/15 pr-20 pt-6 text-sm leading-relaxed text-cream/70">
-          © {new Date().getFullYear()} GALLO CRM S.r.l. · {t("footerVAT")} IT03270000777 · Via Statale 21, 21030
-          Marchirolo (VA), Italia · AGPL-3.0
-        </p>
       </div>
+      <GiantName />
     </footer>
   );
 }

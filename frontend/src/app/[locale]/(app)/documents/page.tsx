@@ -161,7 +161,7 @@ export default function DocumentsPage() {
               onClick={() => setGroup(active ? null : g)}
               aria-pressed={active}
               className={cn(
-                "rounded-3xl bg-card p-5 text-left outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                "magic rounded-3xl bg-card p-5 text-left outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
                 active && `ring-2 ${style.ring}`,
               )}
             >
@@ -209,7 +209,7 @@ export default function DocumentsPage() {
               <Link
                 key={`${d.kind}-${d.id}`}
                 href={href}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-card px-5 py-4 outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                className="magic flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-card px-5 py-4 outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Icon className="h-5 w-5 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1 basis-48">
