@@ -88,8 +88,6 @@ All along the way: teams and roles, tags, saved views, custom fields, duplicate 
 
 <sub>Before dawn: the dark theme.</sub>
 
-<p align="center"><img src="docs/screenshots/phone-dashboard.webp" alt="Dashboard on a phone" width="260">&nbsp;&nbsp;&nbsp;<img src="docs/screenshots/phone-pipeline.webp" alt="Pipeline on a phone" width="260"></p>
-
 ## 06:40 · The rooster answers
 
 He speaks the language of the page. Three visitors, three languages, same bird:
