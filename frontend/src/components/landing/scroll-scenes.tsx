@@ -204,7 +204,7 @@ export function PushLines() {
 // A photo for each kind of screen, each one ending where a row of cards ends.
 const SCREENS = [
   { name: "dashboard-phone", width: 780, height: 1584, sizes: "23rem", className: "sm:hidden" },
-  { name: "dashboard-tablet", width: 1251, height: 1871, sizes: "42rem", className: "max-sm:hidden lg:hidden" },
+  { name: "dashboard-tablet", width: 1251, height: 1979, sizes: "42rem", className: "max-sm:hidden lg:hidden" },
   { name: "dashboard", width: 1800, height: 1619, sizes: "72rem", className: "max-lg:hidden" },
 ];
 

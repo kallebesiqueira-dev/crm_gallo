@@ -961,7 +961,8 @@
     "footerPrivacy": "Política de privacidade",
     "footerCookies": "Cookies",
     "footerSecurity": "Segurança",
-    "footerVAT": "CNPJ/VAT"
+    "footerBy": "Desenvolvido por {name}",
+    "footerProduct": "Um produto <agency>CTRL Agency</agency>"
   },
   "pricing": {
     "monthly": "Mensal",

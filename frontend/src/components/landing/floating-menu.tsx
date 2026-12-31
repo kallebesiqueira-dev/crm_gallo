@@ -70,7 +70,7 @@ export function FloatingMenu() {
           onClick={unfold}
           className="flex shrink-0 items-center gap-3 rounded-full pr-3 outline-none focus-visible:ring-2 focus-visible:ring-sun"
         >
-          <Image src="/landing/mark.webp" alt="" width={96} height={96} className="h-10 w-10 rounded-full" />
+          <Image src="/landing/logo.webp" alt="" width={96} height={96} className="h-10 w-10 rounded-full" />
           <span aria-hidden className="grid gap-1.5">
             <span className={cn("h-0.5 w-5 rounded-full bg-cream transition-transform duration-500", open && "translate-y-1 rotate-45")} />
             <span className={cn("h-0.5 w-5 rounded-full bg-cream transition-transform duration-500", open && "-translate-y-1 -rotate-45")} />
