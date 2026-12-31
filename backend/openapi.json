@@ -378,19 +378,22 @@
       "AssistantRequest": {
         "properties": {
           "history": {
-            "default": [],
             "items": {
               "$ref": "#/components/schemas/ChatMessage"
             },
+            "maxItems": 12,
             "title": "History",
             "type": "array"
           },
           "locale": {
             "default": "en",
+            "maxLength": 8,
             "title": "Locale",
             "type": "string"
           },
           "message": {
+            "maxLength": 4000,
+            "minLength": 1,
             "title": "Message",
             "type": "string"
           }
@@ -1118,10 +1121,16 @@
       "ChatMessage": {
         "properties": {
           "content": {
+            "maxLength": 4000,
+            "minLength": 1,
             "title": "Content",
             "type": "string"
           },
           "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
             "title": "Role",
             "type": "string"
           }
@@ -1350,6 +1359,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -1390,6 +1400,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -1401,6 +1412,7 @@
           "size": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1413,6 +1425,7 @@
           "website": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -1483,6 +1496,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -1523,6 +1537,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -1534,6 +1549,7 @@
           "size": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1556,6 +1572,7 @@
           "website": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -1628,6 +1645,7 @@
           "country": {
             "anyOf": [
               {
+                "maxLength": 2,
                 "type": "string"
               },
               {
@@ -1663,6 +1681,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -1710,6 +1729,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -1721,6 +1741,7 @@
           "size": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1733,6 +1754,7 @@
           "website": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -1873,6 +1895,7 @@
           "value": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -2302,6 +2325,7 @@
           "value": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -2885,6 +2909,7 @@
           },
           "position": {
             "default": 0,
+            "maximum": 2147483647.0,
             "minimum": 0.0,
             "title": "Position",
             "type": "integer"
@@ -2958,6 +2983,7 @@
           },
           "position": {
             "default": 0,
+            "maximum": 2147483647.0,
             "minimum": 0.0,
             "title": "Position",
             "type": "integer"
@@ -3027,6 +3053,7 @@
           "position": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -3083,6 +3110,7 @@
           "company": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -3106,6 +3134,7 @@
           "consent_source": {
             "anyOf": [
               {
+                "maxLength": 8,
                 "type": "string"
               },
               {
@@ -3164,6 +3193,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -3204,6 +3234,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -3215,6 +3246,7 @@
           "website": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -3270,6 +3302,7 @@
           "company": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -3361,6 +3394,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -3401,6 +3435,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -3422,6 +3457,7 @@
           "website": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -3460,6 +3496,7 @@
           "company": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -3483,6 +3520,7 @@
           "consent_source": {
             "anyOf": [
               {
+                "maxLength": 8,
                 "type": "string"
               },
               {
@@ -3506,6 +3544,7 @@
           "country": {
             "anyOf": [
               {
+                "maxLength": 2,
                 "type": "string"
               },
               {
@@ -3541,6 +3580,7 @@
           "first_name": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -3552,6 +3592,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -3563,6 +3604,7 @@
           "last_name": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -3597,6 +3639,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -3608,6 +3651,7 @@
           "website": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -3908,6 +3952,7 @@
           "value": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -4104,6 +4149,8 @@
         "properties": {
           "sort_index": {
             "default": 0,
+            "maximum": 2147483647.0,
+            "minimum": -2147483647.0,
             "title": "Sort Index",
             "type": "integer"
           },
@@ -4325,6 +4372,8 @@
           "sort_index": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": -2147483647.0,
                 "type": "integer"
               },
               {
@@ -4358,6 +4407,7 @@
           "title": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -4369,6 +4419,7 @@
           "value": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -5493,6 +5544,7 @@
           "budget": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -5509,6 +5561,7 @@
           "company": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -5532,6 +5585,7 @@
           "company_size": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -5544,6 +5598,7 @@
           "consent_source": {
             "anyOf": [
               {
+                "maxLength": 8,
                 "type": "string"
               },
               {
@@ -5602,6 +5657,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -5642,6 +5698,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -5653,6 +5710,7 @@
           "source": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -5768,6 +5826,7 @@
           "company": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -5791,6 +5850,7 @@
           "company_size": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -5871,6 +5931,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -5911,6 +5972,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -5922,6 +5984,7 @@
           "source": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -6025,6 +6088,8 @@
           "budget": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -6040,6 +6105,7 @@
           "company": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -6063,6 +6129,8 @@
           "company_size": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": 0.0,
                 "type": "integer"
               },
               {
@@ -6074,6 +6142,7 @@
           "consent_source": {
             "anyOf": [
               {
+                "maxLength": 8,
                 "type": "string"
               },
               {
@@ -6097,6 +6166,7 @@
           "country": {
             "anyOf": [
               {
+                "maxLength": 2,
                 "type": "string"
               },
               {
@@ -6132,6 +6202,7 @@
           "first_name": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -6143,6 +6214,7 @@
           "industry": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -6154,6 +6226,7 @@
           "last_name": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -6188,6 +6261,7 @@
           "phone": {
             "anyOf": [
               {
+                "maxLength": 50,
                 "type": "string"
               },
               {
@@ -6199,6 +6273,7 @@
           "source": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -7780,6 +7855,7 @@
           "price": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -8015,6 +8091,7 @@
           "price": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -8194,6 +8271,7 @@
           "quantity": {
             "anyOf": [
               {
+                "maximum": 999999999.999,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -8207,12 +8285,15 @@
           },
           "sort_index": {
             "default": 0,
+            "maximum": 2147483647.0,
+            "minimum": -2147483647.0,
             "title": "Sort Index",
             "type": "integer"
           },
           "unit_price": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -8738,6 +8819,7 @@
           "target": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -8896,6 +8978,7 @@
           "target": {
             "anyOf": [
               {
+                "maximum": 9999999999.99,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -10287,6 +10370,7 @@
           "title": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -11915,7 +11999,8 @@
               "enum": [
                 "lead",
                 "customer",
-                "deal"
+                "deal",
+                "company"
               ],
               "title": "Entity Type",
               "type": "string"
@@ -15216,8 +15301,75 @@
       }
     },
     "/api/contracts/{contract_id}/pdf": {
+      "get": {
+        "description": "Draw the contract as a PDF and return the file. Stores nothing and needs\nno worker, so it answers on every deployment.",
+        "operationId": "download_contract_pdf_api_contracts__contract_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contract Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "defaults to the user's",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 5,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "defaults to the user's",
+              "title": "Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The PDF file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Download Contract Pdf",
+        "tags": [
+          "contracts"
+        ]
+      },
       "post": {
-        "description": "Enqueue a contract PDF (ADR-016) and return 202.\n\nThe worker renders the document and attaches it to the contract, so it\nsurfaces in `GET /api/attachments?entity_type=contract&...` and\ndownloads via the existing presigned-URL endpoint. Idempotent within a\n5-minute window — a double-click returns `{queued: false}`.",
+        "description": "Enqueue a contract PDF (ADR-016) and return 202.\n\nThe worker renders the document and attaches it to the contract, so it\nsurfaces in `GET /api/attachments?entity_type=contract&...` and\ndownloads via the existing presigned-URL endpoint. Idempotent within a\n5-minute window — a double-click returns `{queued: false}`. On a server without\na worker the answer carries `download_url`, the GET below.",
         "operationId": "generate_contract_pdf_endpoint_api_contracts__contract_id__pdf_post",
         "parameters": [
           {
@@ -16620,8 +16772,75 @@
       }
     },
     "/api/deals/{deal_id}/pdf": {
+      "get": {
+        "description": "Draw the deal as a PDF and return the file. Stores nothing and needs\nno worker, so it answers on every deployment.",
+        "operationId": "download_deal_pdf_api_deals__deal_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Deal Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "defaults to the user's",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 5,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "defaults to the user's",
+              "title": "Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The PDF file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Download Deal Pdf",
+        "tags": [
+          "deals"
+        ]
+      },
       "post": {
-        "description": "Enqueue a deal-summary PDF (ADR-016) and return 202.\n\nThe worker renders the document and attaches it to the deal, so the\nresult shows up in `GET /api/attachments?entity_type=deal&...` and\ndownloads via the existing presigned-URL endpoint. Idempotent within\na 5-minute window — a double-click returns `{queued: false}`.",
+        "description": "Enqueue a deal-summary PDF (ADR-016) and return 202.\n\nThe worker renders the document and attaches it to the deal, so the\nresult shows up in `GET /api/attachments?entity_type=deal&...` and\ndownloads via the existing presigned-URL endpoint. Idempotent within\na 5-minute window — a double-click returns `{queued: false}`. On a server\nwithout a worker the answer carries `download_url`, the GET below.",
         "operationId": "generate_deal_pdf_endpoint_api_deals__deal_id__pdf_post",
         "parameters": [
           {
@@ -18346,7 +18565,8 @@
               "enum": [
                 "lead",
                 "customer",
-                "deal"
+                "deal",
+                "company"
               ],
               "title": "Entity Type",
               "type": "string"
@@ -20642,8 +20862,75 @@
       }
     },
     "/api/quotes/{quote_id}/pdf": {
+      "get": {
+        "description": "Draw the quote as a PDF and return the file. Stores nothing and needs\nno worker, so it answers on every deployment.",
+        "operationId": "download_quote_pdf_api_quotes__quote_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "defaults to the user's",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 5,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "defaults to the user's",
+              "title": "Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The PDF file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Download Quote Pdf",
+        "tags": [
+          "quotes"
+        ]
+      },
       "post": {
-        "description": "Enqueue a quote PDF (ADR-016) and return 202.\n\nThe worker renders the document and attaches it to the quote, so it\nsurfaces in `GET /api/attachments?entity_type=quote&...` and downloads\nvia the existing presigned-URL endpoint. Idempotent within a 5-minute\nwindow — a double-click returns `{queued: false}`.",
+        "description": "Enqueue a quote PDF (ADR-016) and return 202.\n\nThe worker renders the document and attaches it to the quote, so it\nsurfaces in `GET /api/attachments?entity_type=quote&...` and downloads\nvia the existing presigned-URL endpoint. Idempotent within a 5-minute\nwindow — a double-click returns `{queued: false}`. On a server without\na worker the answer carries `download_url`, the GET below.",
         "operationId": "generate_quote_pdf_endpoint_api_quotes__quote_id__pdf_post",
         "parameters": [
           {
@@ -21244,11 +21531,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
         "summary": "View Signing Page",
         "tags": [
           "signatures"
@@ -21300,11 +21582,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
         "summary": "Submit Signature",
         "tags": [
           "signatures"
@@ -21357,11 +21634,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
         "summary": "Decline Signature",
         "tags": [
           "signatures"
@@ -21405,11 +21677,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
         "summary": "Signature Webhook",
         "tags": [
           "signatures"

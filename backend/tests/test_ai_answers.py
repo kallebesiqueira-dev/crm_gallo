@@ -37,6 +37,12 @@ def _capture(monkeypatch, module, answer):
 @pytest.mark.parametrize("locale", list(LANGUAGES))
 def test_landing_chat_names_the_language_last(monkeypatch, locale):
     monkeypatch.setattr(chatbot.settings, "public_chatbot_enabled", True)
+    monkeypatch.setattr(chatbot, "is_configured", lambda: True)
+
+    async def allowed():
+        return True
+
+    monkeypatch.setattr(chatbot, "spend_shared_ai", allowed)
     seen = _capture(monkeypatch, chatbot, "**Oi**")
     assert asyncio.run(chatbot.answer_question("Quanto custa?", None, locale)) == ("Oi", "ai")
     assert seen["system"].endswith(house_style(locale))

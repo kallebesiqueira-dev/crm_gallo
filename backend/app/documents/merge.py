@@ -30,7 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Contract, Customer, Organization, QuoteLineItem, User
-from app.money import q2
+from app.pdf.labels import format_date, format_money, format_quantity, language_of
 
 # `{{ token }}` — whitespace-tolerant, dotted names only. Captures the
 # bare token (e.g. `customer.name`). Anything else is left untouched.
@@ -51,18 +51,16 @@ class FieldSpec:
 # is implicitly `contract` today — when a second document type is added
 # this becomes a per-type catalog.
 FIELD_CATALOG: list[FieldSpec] = [
-    FieldSpec("today", "Today's date", "The date the template is applied.", "2026-06-03"),
+    FieldSpec("today", "Today's date", "The date the template is applied.", "3 Jun 2026"),
     FieldSpec("organization.name", "Your organisation", "Your organisation's name.", "Acme GmbH"),
     FieldSpec("contract.number", "Contract number", "The contract's stable number.", "C-000007"),
     FieldSpec("contract.title", "Contract title", "The contract's title.", "Annual Support"),
-    FieldSpec(
-        "contract.value", "Contract value", "The agreed amount, with currency.", "EUR 1200.00"
-    ),
+    FieldSpec("contract.value", "Contract value", "The agreed amount, with currency.", "€1,200.00"),
     FieldSpec("contract.currency", "Currency", "The contract's currency code.", "EUR"),
     FieldSpec(
-        "contract.effective_date", "Effective date", "Start of the term (or blank).", "2026-07-01"
+        "contract.effective_date", "Effective date", "Start of the term (or blank).", "1 Jul 2026"
     ),
-    FieldSpec("contract.end_date", "End date", "End of the term (or blank).", "2027-06-30"),
+    FieldSpec("contract.end_date", "End date", "End of the term (or blank).", "30 Jun 2027"),
     FieldSpec("customer.name", "Customer name", "The customer's full name.", "Jane Doe"),
     FieldSpec("customer.company", "Customer company", "The customer's company.", "Doe Ltd"),
     FieldSpec("customer.email", "Customer email", "The customer's email.", "jane@doe.example"),
@@ -72,7 +70,7 @@ FIELD_CATALOG: list[FieldSpec] = [
         "line_items",
         "Line items",
         "A rolled-up list of the source quote's lines + totals.",
-        "- Widget — 2 × EUR 10.00 = EUR 20.00\n…",
+        "- Widget — 2 × €10.00 = €20.00\n…",
     ),
 ]
 
@@ -97,23 +95,22 @@ def render_merge(body: str, context: dict[str, str]) -> str:
     return _TOKEN_RE.sub(_sub, body)
 
 
-def _money(amount, currency: str) -> str:
-    return f"{currency} {q2(amount):.2f}"
-
-
-def _format_line_items(items: list[QuoteLineItem], currency: str) -> str:
+def _format_line_items(items: list[QuoteLineItem], currency: str, language: str) -> str:
     """Roll quote lines into a newline-delimited block (pre-line safe)."""
     if not items:
         return "—"
     lines = [
-        f"- {li.description} — {li.quantity.normalize():f} × {_money(li.unit_price, currency)}"
-        f" = {_money(li.line_total, currency)}"
+        f"- {li.description} — {format_quantity(li.quantity, language)} × "
+        f"{format_money(li.unit_price, currency, language)}"
+        f" = {format_money(li.line_total, currency, language)}"
         for li in items
     ]
     return "\n".join(lines)
 
 
-async def build_contract_context(db: AsyncSession, contract: Contract) -> dict[str, str]:
+async def build_contract_context(
+    db: AsyncSession, contract: Contract, locale: str = "en"
+) -> dict[str, str]:
     """Resolve the catalog tokens for `contract` into a string map.
 
     Reads the related organisation / customer / owner names and, if the
@@ -121,6 +118,7 @@ async def build_contract_context(db: AsyncSession, contract: Contract) -> dict[s
     `{{ line_items }}` roll-up. Missing optional data resolves to an empty
     string (the placeholder simply renders blank).
     """
+    language = language_of(locale)
     org_name = (
         await db.execute(
             select(Organization.name).where(Organization.id == contract.organization_id)
@@ -166,19 +164,17 @@ async def build_contract_context(db: AsyncSession, contract: Contract) -> dict[s
             .scalars()
             .all()
         )
-        line_items_block = _format_line_items(list(items), currency)
+        line_items_block = _format_line_items(list(items), currency, language)
 
     return {
-        "today": date.today().isoformat(),
+        "today": format_date(date.today(), language),
         "organization.name": org_name,
         "contract.number": contract.number,
         "contract.title": contract.title,
-        "contract.value": _money(contract.value, currency),
+        "contract.value": format_money(contract.value, currency, language),
         "contract.currency": currency,
-        "contract.effective_date": (
-            contract.effective_date.isoformat() if contract.effective_date else ""
-        ),
-        "contract.end_date": contract.end_date.isoformat() if contract.end_date else "",
+        "contract.effective_date": format_date(contract.effective_date, language) or "",
+        "contract.end_date": format_date(contract.end_date, language) or "",
         "customer.name": customer_name,
         "customer.company": customer_company,
         "customer.email": customer_email,

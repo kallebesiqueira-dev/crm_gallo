@@ -37,6 +37,8 @@ from app.activities import (
 from app.audit import record_audit
 from app.config import get_settings
 from app.database import get_db, set_current_org_id
+from app.demo import block_demo_writes
+from app.demo import whatsapp as demo_whatsapp
 from app.deps import get_current_org_id, get_current_user, require_roles
 from app.events import EventType, record_event
 from app.models import (
@@ -129,6 +131,28 @@ async def _webhook_ip_guard(request: Request) -> None:
 # Connecting / disconnecting a number changes the org's messaging identity, so
 # gate account mutations to admin. Reading + sending is any member's job.
 manage = require_roles(UserRole.admin)
+# The connected number is the link to Meta, so a demo keeps the one it came with.
+_NO_DEMO = [Depends(block_demo_writes)]
+
+
+async def _dispatch(
+    db: AsyncSession, conv: Conversation, msg: Message, user: User, *content: dict | None
+) -> None:
+    """Hand a stored message to the worker, or play the send out in a demo."""
+    if user.is_demo:
+        await demo_whatsapp.deliver(db, conv, msg, user)
+        return
+
+    from app.worker.queue import enqueue
+
+    await enqueue(
+        "send_whatsapp_message",
+        str(msg.id),
+        str(msg.organization_id),
+        *content,
+        dedupe_key=f"wa_send:{msg.id}",
+        dedupe_ttl_seconds=300,
+    )
 
 
 # ============================ Webhook (public) ============================
@@ -271,7 +295,12 @@ async def list_accounts(
     return [_account_out(a) for a in rows]
 
 
-@router.post("/accounts", response_model=WhatsAppAccountOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/accounts",
+    response_model=WhatsAppAccountOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=_NO_DEMO,
+)
 async def connect_account(
     payload: WhatsAppAccountConnect,
     user: User = Depends(manage),
@@ -331,7 +360,7 @@ async def connect_account(
     return _account_out(account)
 
 
-@router.patch("/accounts/{account_id}", response_model=WhatsAppAccountOut)
+@router.patch("/accounts/{account_id}", response_model=WhatsAppAccountOut, dependencies=_NO_DEMO)
 async def update_account(
     account_id: uuid.UUID,
     payload: WhatsAppAccountUpdate,
@@ -358,7 +387,9 @@ async def update_account(
     return _account_out(account)
 
 
-@router.delete("/accounts/{account_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/accounts/{account_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=_NO_DEMO
+)
 async def disconnect_account(
     account_id: uuid.UUID,
     user: User = Depends(manage),
@@ -386,7 +417,7 @@ async def disconnect_account(
 async def list_templates(
     account_id: uuid.UUID,
     status_filter: str | None = Query(default=None, alias="status"),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     org_id: uuid.UUID = Depends(get_current_org_id),
     db: AsyncSession = Depends(get_db),
 ) -> list[WhatsAppTemplateOut]:
@@ -404,11 +435,16 @@ async def list_templates(
             status_code=409,
             detail="account has no WABA id; reconnect with a waba_id to list templates",
         )
-    try:
-        raw = await fetch_message_templates(account.waba_id, account.access_token)
-    except WhatsAppSendError as e:
-        raise HTTPException(status_code=502, detail=f"WhatsApp template list failed: {e}") from e
-    parsed = [parse_template(t) for t in raw]
+    if user.is_demo:
+        parsed = demo_whatsapp.templates(user.locale)
+    else:
+        try:
+            raw = await fetch_message_templates(account.waba_id, account.access_token)
+        except WhatsAppSendError as e:
+            raise HTTPException(
+                status_code=502, detail=f"WhatsApp template list failed: {e}"
+            ) from e
+        parsed = [parse_template(t) for t in raw]
     if status_filter:
         wanted = status_filter.upper()
         parsed = [t for t in parsed if t["status"].upper() == wanted]
@@ -421,13 +457,15 @@ async def list_templates(
 )
 async def get_business_profile(
     account_id: uuid.UUID,
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     org_id: uuid.UUID = Depends(get_current_org_id),
     db: AsyncSession = Depends(get_db),
 ) -> WhatsAppBusinessProfileOut:
     """Read the number's public business profile (the customer-facing "about"
     card) live from Meta."""
     account = await _get_account_or_404(db, account_id, org_id)
+    if user.is_demo:
+        return WhatsAppBusinessProfileOut(**demo_whatsapp.profile(user.locale))
     try:
         raw = await fetch_business_profile(account.phone_number_id, account.access_token)
     except WhatsAppSendError as e:
@@ -438,6 +476,7 @@ async def get_business_profile(
 @router.patch(
     "/accounts/{account_id}/profile",
     response_model=WhatsAppBusinessProfileOut,
+    dependencies=_NO_DEMO,
 )
 async def patch_business_profile(
     account_id: uuid.UUID,
@@ -543,7 +582,7 @@ async def get_conversation(
 @router.post("/conversations/{conversation_id}/read", response_model=ConversationOut)
 async def mark_read(
     conversation_id: uuid.UUID,
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     org_id: uuid.UUID = Depends(get_current_org_id),
     db: AsyncSession = Depends(get_db),
 ) -> Conversation:
@@ -551,6 +590,8 @@ async def mark_read(
     conv.unread_count = 0
     await db.commit()
     await db.refresh(conv)
+    if user.is_demo:
+        return conv
 
     # Send a read receipt (blue ticks) to the contact for the most recent inbound
     # message that carries a wamid. Best-effort: the worker is fire-and-forget and
@@ -994,15 +1035,7 @@ async def send_message(
     await db.commit()
     await db.refresh(msg)
 
-    from app.worker.queue import enqueue
-
-    await enqueue(
-        "send_whatsapp_message",
-        str(msg.id),
-        str(org_id),
-        dedupe_key=f"wa_send:{msg.id}",
-        dedupe_ttl_seconds=300,
-    )
+    await _dispatch(db, conv, msg, user)
     return msg
 
 
@@ -1064,19 +1097,16 @@ async def send_template_message(
     await db.commit()
     await db.refresh(msg)
 
-    from app.worker.queue import enqueue
-
-    await enqueue(
-        "send_whatsapp_message",
-        str(msg.id),
-        str(org_id),
+    await _dispatch(
+        db,
+        conv,
+        msg,
+        user,
         {
             "name": payload.template_name,
             "language": payload.language_code,
             "params": payload.body_params,
         },
-        dedupe_key=f"wa_send:{msg.id}",
-        dedupe_ttl_seconds=300,
     )
     return msg
 
@@ -1142,12 +1172,11 @@ async def send_media_message(
     await db.commit()
     await db.refresh(msg)
 
-    from app.worker.queue import enqueue
-
-    await enqueue(
-        "send_whatsapp_message",
-        str(msg.id),
-        str(org_id),
+    await _dispatch(
+        db,
+        conv,
+        msg,
+        user,
         None,
         {
             "media_type": payload.media_type,
@@ -1156,8 +1185,6 @@ async def send_media_message(
             "caption": payload.caption,
             "filename": payload.filename,
         },
-        dedupe_key=f"wa_send:{msg.id}",
-        dedupe_ttl_seconds=300,
     )
     return msg
 
@@ -1223,12 +1250,11 @@ async def send_interactive_message(
     await db.commit()
     await db.refresh(msg)
 
-    from app.worker.queue import enqueue
-
-    await enqueue(
-        "send_whatsapp_message",
-        str(msg.id),
-        str(org_id),
+    await _dispatch(
+        db,
+        conv,
+        msg,
+        user,
         None,
         None,
         {
@@ -1240,8 +1266,6 @@ async def send_interactive_message(
             "button_text": payload.button_text,
             "sections": [s.model_dump() for s in payload.sections] if payload.sections else None,
         },
-        dedupe_key=f"wa_send:{msg.id}",
-        dedupe_ttl_seconds=300,
     )
     return msg
 
@@ -1313,17 +1337,14 @@ async def send_message_reaction(
     await db.commit()
     await db.refresh(msg)
 
-    from app.worker.queue import enqueue
-
-    await enqueue(
-        "send_whatsapp_message",
-        str(msg.id),
-        str(org_id),
+    await _dispatch(
+        db,
+        conv,
+        msg,
+        user,
         None,
         None,
         None,
         {"message_id": target.wa_message_id, "emoji": payload.emoji},
-        dedupe_key=f"wa_send:{msg.id}",
-        dedupe_ttl_seconds=300,
     )
     return msg

@@ -12,6 +12,8 @@ from __future__ import annotations
 from typing import Any
 
 from app.logging_setup import get_logger
+from app.models import DEMO_EMAIL_DOMAIN
+from app.redis_client import redis_backed
 
 log = get_logger(__name__)
 
@@ -31,10 +33,20 @@ async def send(
     URL is also logged at the call site as a recovery fallback. The
     worker owns delivery retries once the job is on the queue.
     """
+    if to.lower().endswith(f"@{DEMO_EMAIL_DOMAIN}"):
+        return  # nobody reads the inbox of a demo visitor
+
     # Deferred import: `app.worker.queue` pulls in the worker settings
     # → jobs → back into this package. Importing it lazily here keeps
     # `app.email` import-safe from inside the worker.
     from app.worker.queue import enqueue
+
+    if not redis_backed():
+        # No worker to hand it to: deliver while the request waits.
+        from app.worker.jobs import send_email
+
+        await send_email({}, to, template, locale, ctx)
+        return
 
     await enqueue(
         "send_email",

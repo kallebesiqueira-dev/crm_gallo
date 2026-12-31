@@ -394,6 +394,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 
 
 # Anonymous demo visitors can read these screens but not act through them.
+# WhatsApp, signatures, orgs and invites close single routes instead.
 _NO_DEMO_WRITES = [Depends(block_demo_writes)]
 
 app.include_router(auth.router)
@@ -414,18 +415,18 @@ app.include_router(tags.router)
 app.include_router(search.router)
 app.include_router(segments.router)
 app.include_router(duplicates.router)
-app.include_router(forms.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(forms.router)
 app.include_router(deals.router)
 app.include_router(quotes.router)
 app.include_router(contracts.router)
 app.include_router(document_templates.router)
-app.include_router(signatures.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(signatures.router)
 app.include_router(tasks.router)
 app.include_router(dashboard.router)
 app.include_router(fx.router)
 app.include_router(llm_usage.router)
 app.include_router(performance.router)
-app.include_router(automations.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(automations.router)
 app.include_router(assistant.router)
 app.include_router(trash.router)
 app.include_router(audit.router)
@@ -433,7 +434,7 @@ app.include_router(admin_dlq.router)
 app.include_router(outbox.router)
 app.include_router(webhooks.router, dependencies=_NO_DEMO_WRITES)
 app.include_router(whatsapp.webhook_router)
-app.include_router(whatsapp.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(whatsapp.router)
 app.include_router(activities.router)
 app.include_router(notes.router)
 app.include_router(attachments.router, dependencies=_NO_DEMO_WRITES)
@@ -451,7 +452,7 @@ app.include_router(notifications.router)
 # Org membership / switch / create — feeds the org switcher UI.
 # Mounted BEFORE invites so its /api/orgs/me and /api/orgs/me/switch
 # routes are matched first against the more general /api/orgs prefix.
-app.include_router(orgs.router, dependencies=_NO_DEMO_WRITES)
+app.include_router(orgs.router)
 # Invites split into three routers because the auth surface differs:
 # admin-protected create/list/revoke, public preview by token, public
 # accept-and-register.

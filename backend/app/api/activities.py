@@ -37,7 +37,7 @@ router = APIRouter(prefix="/api/activities", tags=["activities"])
 # Anchor to the known entity vocabulary so a typo doesn't quietly
 # return an empty list. `Literal` makes FastAPI emit it as an enum
 # in OpenAPI too.
-EntityType = Literal["lead", "customer", "deal"]
+EntityType = Literal["lead", "customer", "deal", "company"]
 
 
 @router.get("", response_model=list[ActivityOut])

@@ -33,7 +33,7 @@ router = APIRouter(prefix="/api/notes", tags=["notes"])
 
 # Anchor to the same vocabulary the Activity timeline uses so a
 # typo doesn't quietly silo notes from the rest of the entity view.
-EntityType = Literal["lead", "customer", "deal"]
+EntityType = Literal["lead", "customer", "deal", "company"]
 
 
 async def _get_note_or_404(db: AsyncSession, note_id: uuid.UUID, org_id: uuid.UUID) -> Note:

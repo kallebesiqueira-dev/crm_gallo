@@ -59,6 +59,9 @@ async def enqueue(
     1 hour is conservative enough that retries within the window
     are intentional re-tries (manual re-click), not noise.
     """
+    # First: without a worker this raises, and must not leave a dedupe key
+    # behind that would turn the next click into "already queued".
+    pool = await get_arq()
     if dedupe_key is not None:
         r = get_redis()
         # `nx=True` makes SET atomic: returns True if the key was
@@ -66,5 +69,4 @@ async def enqueue(
         ok = await r.set(f"job:dedupe:{dedupe_key}", "1", nx=True, ex=dedupe_ttl_seconds)
         if not ok:
             return None
-    pool = await get_arq()
     return await pool.enqueue_job(function_name, *args, **kwargs)

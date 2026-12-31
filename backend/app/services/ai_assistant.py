@@ -52,6 +52,24 @@ _BUSY = {
 }
 
 
+_SPENT = {
+    "en": "You have used all the AI answers of this demo. Everything else keeps working, and an "
+    "account of your own has more.",
+    "pt": "Você já usou todas as respostas de IA desta demo. O resto continua funcionando, e uma "
+    "conta sua tem mais.",
+    "it": "Hai usato tutte le risposte dell'IA di questa demo. Il resto continua a funzionare, e "
+    "un account tuo ne ha di più.",
+    "es": "Ya usaste todas las respuestas de IA de esta demo. Lo demás sigue funcionando, y una "
+    "cuenta propia tiene más.",
+    "fr": "Vous avez utilisé toutes les réponses de l'IA de cette démo. Le reste continue de "
+    "fonctionner, et un compte à vous en offre davantage.",
+    "de": "Sie haben alle KI-Antworten dieser Demo verbraucht. Alles andere funktioniert weiter, "
+    "und ein eigenes Konto hat mehr davon.",
+    "rm": "Ti has duvrà tut las respostas da l'IA da questa demo. Il rest funcziunescha vinavant, "
+    "ed in agen conto ha dapli.",
+}
+
+
 def _say(texts: dict[str, str], locale: str) -> str:
     return texts.get(locale[:2], texts["en"])
 
@@ -65,7 +83,10 @@ async def chat(
     locale: str = "en",
     history: list[dict] | None = None,
     facts: str = "",
+    allowed: bool = True,
 ) -> str:
+    if not allowed:
+        return _say(_SPENT, locale)
     if not is_configured():
         return _say(_OFF, locale)
     try:
@@ -86,11 +107,12 @@ async def chat_stream(
     locale: str = "en",
     history: list[dict] | None = None,
     facts: str = "",
+    allowed: bool = True,
 ) -> AsyncGenerator[str, None]:
     """Streaming variant of chat(): yields text as it arrives. The client
     cleans the text, because Markdown can be split between two pieces."""
-    if not is_configured():
-        yield _say(_OFF, locale)
+    if not allowed or not is_configured():
+        yield _say(_OFF if allowed else _SPENT, locale)
         return
     try:
         async for chunk in chat_completion_stream(
@@ -105,14 +127,34 @@ async def chat_stream(
         yield _say(_BUSY, locale)
 
 
-def _heuristic_summary(customer: Customer) -> str:
-    bits = [
-        f"{customer.first_name} {customer.last_name}",
-        customer.company or "",
-        customer.industry or "",
-        customer.country or "",
-    ]
-    return ", ".join(b for b in bits if b)
+# name, open deals + their value, next task
+_SUMMARY = {
+    "en": ("{n} open deals worth {value}.", "No open deals.", "Next: {task}."),
+    "pt": ("{n} negócios abertos, somando {value}.", "Sem negócios abertos.", "Próximo: {task}."),
+    "it": ("{n} trattative aperte per {value}.", "Nessuna trattativa aperta.", "Prossimo: {task}."),
+    "es": ("{n} negocios abiertos por {value}.", "Sin negocios abiertos.", "Siguiente: {task}."),
+    "fr": ("{n} affaires en cours pour {value}.", "Aucune affaire en cours.", "À suivre : {task}."),
+    "de": ("{n} offene Geschäfte über {value}.", "Keine offenen Geschäfte.", "Danach: {task}."),
+}
+
+
+def _heuristic_summary(
+    customer: Customer, locale: str, open_deals: list[Any], open_tasks: list[Any]
+) -> str:
+    """The plain facts, for when no model can be asked."""
+    language = "de" if locale.startswith("rm") else locale[:2]
+    some, none, following = _SUMMARY.get(language, _SUMMARY["en"])
+    who = f"{customer.first_name} {customer.last_name}"
+    if customer.company:
+        who += f", {customer.company}"
+    totals: dict[str, float] = {}
+    for deal in open_deals:
+        totals[deal.currency.value] = totals.get(deal.currency.value, 0) + float(deal.value or 0)
+    value = " + ".join(f"{amount:.0f} {currency}" for currency, amount in totals.items())
+    parts = [f"{who}.", some.format(n=len(open_deals), value=value) if open_deals else none]
+    if open_tasks:
+        parts.append(following.format(task=open_tasks[0].title))
+    return " ".join(parts)
 
 
 async def summarize_customer(
@@ -122,7 +164,7 @@ async def summarize_customer(
     open_tasks: list[Any] | None = None,
 ) -> str:
     if not is_configured():
-        return _heuristic_summary(customer)
+        return _heuristic_summary(customer, locale, open_deals or [], open_tasks or [])
 
     payload: dict[str, Any] = {
         "name": f"{customer.first_name} {customer.last_name}",
@@ -167,4 +209,4 @@ async def summarize_customer(
         return plain(summary)
     except LLMError as e:
         logger.warning("Summary LLM failed: %s", e)
-        return _heuristic_summary(customer)
+        return _heuristic_summary(customer, locale, open_deals or [], open_tasks or [])

@@ -13,8 +13,9 @@ from __future__ import annotations
 from app.config import get_settings
 from app.logging_setup import get_logger
 from app.services.ai_language import house_style, plain
+from app.services.budget import spend_shared_ai
 from app.services.chatbot_answers import ready_answer
-from app.services.llm import TEMP_CHATBOT, LLMError, Message, chat_completion
+from app.services.llm import TEMP_CHATBOT, LLMError, Message, chat_completion, is_configured
 
 log = get_logger(__name__)
 settings = get_settings()
@@ -57,7 +58,7 @@ async def answer_question(
     if not message:
         return ready_answer("", locale), "fallback"
 
-    if not settings.public_chatbot_enabled:
+    if not settings.public_chatbot_enabled or not is_configured() or not await spend_shared_ai():
         return ready_answer(message, locale), "fallback"
 
     messages: list[Message] = []

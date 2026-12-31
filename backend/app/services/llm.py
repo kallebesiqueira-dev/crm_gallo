@@ -138,6 +138,17 @@ async def _chat_ollama(
     return content.strip()
 
 
+# These models think before they answer, and the thinking counts as output:
+# keep it short and leave room, or a small limit returns an empty answer.
+_THINKING_ROOM = 700
+
+
+def _openai_limits(max_tokens: int) -> dict:
+    if "gpt-oss" in settings.llm_model:
+        return {"max_tokens": max_tokens + _THINKING_ROOM, "reasoning_effort": "low"}
+    return {"max_tokens": max_tokens}
+
+
 async def _chat_openai_compatible(
     messages: list[Message], system: str | None, max_tokens: int, temperature: float | None = None
 ) -> str:
@@ -157,7 +168,7 @@ async def _chat_openai_compatible(
     payload = {
         "model": settings.llm_model,
         "messages": payload_messages,
-        "max_tokens": max_tokens,
+        **_openai_limits(max_tokens),
         "stream": False,
     }
     if temperature is not None:
@@ -264,7 +275,7 @@ async def _stream_openai_compatible(
     payload = {
         "model": settings.llm_model,
         "messages": payload_messages,
-        "max_tokens": max_tokens,
+        **_openai_limits(max_tokens),
         "stream": True,
     }
     if temperature is not None:
@@ -319,6 +330,14 @@ def _provider_configured(name: str) -> bool:
     return False
 
 
+# Set for the current request once a visitor has used up the free answers.
+_paused: ContextVar[bool] = ContextVar("llm_paused", default=False)
+
+
+def pause() -> None:
+    _paused.set(True)
+
+
 async def chat_completion(
     messages: list[Message],
     system: str | None = None,
@@ -335,6 +354,8 @@ async def chat_completion(
     the provider default. Callers pick a value per use case — e.g. 0.0 for the
     deterministic lead score, warmer for the conversational assistant.
     """
+    if _paused.get():
+        raise LLMError("AI allowance used up")
     provider = settings.llm_provider.lower()
     order = [provider] + [
         p for p in ("openai_compat", "anthropic") if p != provider and _provider_configured(p)

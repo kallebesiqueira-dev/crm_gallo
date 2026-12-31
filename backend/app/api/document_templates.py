@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import record_audit
@@ -51,6 +52,17 @@ async def _get_template_or_404(
     if not tpl or tpl.deleted_at is not None:
         raise HTTPException(status_code=404, detail="Template not found")
     return tpl
+
+
+async def _flush(db: AsyncSession) -> None:
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        if "uq_document_templates_org_name" in str(exc.orig):
+            raise HTTPException(
+                status_code=409, detail="A template with this name already exists."
+            ) from exc
+        raise
 
 
 async def _clear_other_defaults(
@@ -131,7 +143,7 @@ async def create_template(
         created_by_user_id=user.id,
     )
     db.add(tpl)
-    await db.flush()
+    await _flush(db)
     if tpl.is_default:
         await _clear_other_defaults(db, org_id, tpl.doc_type, keep_id=tpl.id)
 
@@ -160,6 +172,7 @@ async def update_template(
     changes = payload.model_dump(exclude_unset=True)
     for field, value in changes.items():
         setattr(tpl, field, value)
+    await _flush(db)
     if changes.get("is_default") is True:
         await _clear_other_defaults(db, org_id, tpl.doc_type, keep_id=tpl.id)
 

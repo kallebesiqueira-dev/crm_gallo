@@ -13,12 +13,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Contract
+from app.services.quotes import next_in_sequence
 
 
 async def next_contract_number(db: AsyncSession, organization_id: uuid.UUID) -> str:
     """Next human-facing contract number for the org, e.g. `C-000007`.
 
-    Zero-padded so lexicographic max == numeric max. Includes
+    The longest, then highest number is the latest. Includes
     soft-deleted rows (`include_deleted=True`) so a deleted contract's
     number is never silently reused while another revision of it may
     still reference the sequence. Callers must hold a per-org advisory
@@ -27,17 +28,10 @@ async def next_contract_number(db: AsyncSession, organization_id: uuid.UUID) -> 
     if two creates still collide.
     """
     result = await db.execute(
-        select(func.max(Contract.number))
+        select(Contract.number)
         .where(Contract.organization_id == organization_id)
+        .order_by(func.length(Contract.number).desc(), Contract.number.desc())
+        .limit(1)
         .execution_options(include_deleted=True)
     )
-    current = result.scalar_one_or_none()
-    if current is None:
-        return "C-000001"
-    try:
-        n = int(current.rsplit("-", 1)[1]) + 1
-    except (IndexError, ValueError):
-        # Defensive: a manually-inserted non-conforming number. Fall
-        # back to 1; the unique index still guards against a collision.
-        n = 1
-    return f"C-{n:06d}"
+    return next_in_sequence(result.scalar_one_or_none(), "C")

@@ -2,7 +2,7 @@ import os
 from functools import lru_cache
 from urllib.parse import quote, unquote, urlparse, urlunparse
 
-from pydantic import model_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_SECRETS = {"change-me", "change-me-in-production-use-a-long-random-string"}
@@ -76,12 +76,14 @@ class Settings(BaseSettings):
     # EVERY org — an org admin role is not enough (every self-signup is one).
     platform_admin_emails: str = ""
     # LLM-cost protection — per-user (see app.rate_limit.user_or_ip_key).
-    rate_limit_score_per_hour: int = 10
+    rate_limit_score_per_hour: int = 60
     rate_limit_assistant_per_minute: int = 30
     # Public, unauthenticated landing chatbot — keyed per-IP. Generous enough
     # for a real visitor conversation, low enough to blunt scraping/abuse of
     # the (cost-bearing) LLM from an anonymous endpoint.
     rate_limit_chatbot_per_minute: int = 20
+    # AI answers a day for everyone without an account: demos + landing chat.
+    shared_ai_daily_limit: int = 500
     # Public, unauthenticated Web-to-Lead form submit — keyed per-IP. Blunts
     # automated lead-spam while staying generous for a legitimate visitor who
     # fat-fingers and resubmits a couple of times.
@@ -182,9 +184,10 @@ class Settings(BaseSettings):
     # GDPR for production) → a self-hosted vLLM by changing env vars only, no
     # code change. Empty key → the provider raises a clear "not configured"
     # error and chat_completion falls back to another configured provider.
-    llm_base_url: str = ""  # e.g. https://api.groq.com/openai/v1
+    # Only the key is a secret, so it is the only one a Groq deploy has to set.
+    llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_api_key: str = ""
-    llm_model: str = ""  # e.g. openai/gpt-oss-120b  (Groq) / mistral-small-latest
+    llm_model: str = "openai/gpt-oss-120b"  # or mistral-small-latest, …
 
     # Google Gemini key. Gemini exposes an OpenAI-compatible endpoint, so it is
     # wired through the generic `openai_compat` provider (LLM_BASE_URL=
@@ -345,6 +348,12 @@ class Settings(BaseSettings):
     whatsapp_api_version: str = "v21.0"
     whatsapp_graph_url: str = "https://graph.facebook.com"
 
+    @field_validator("llm_base_url", "llm_model")
+    @classmethod
+    def _blank_means_default(cls, value: str, info: ValidationInfo) -> str:
+        """`LLM_MODEL=` left empty in an .env file must not erase the default."""
+        return value.strip() or cls.model_fields[info.field_name].default
+
     @model_validator(mode="after")
     def _use_neon_when_connected(self) -> "Settings":
         if not self.neon_database_url:
@@ -352,6 +361,8 @@ class Settings(BaseSettings):
         owner = _asyncpg_url(self.neon_database_url_unpooled or self.neon_database_url)
         self.database_url = owner
         self.sync_database_url = _sync_url(owner)
+        if self.s3_endpoint_url == type(self).model_fields["s3_endpoint_url"].default:
+            self.s3_endpoint_url = ""  # no MinIO next to a serverless API
         password = _crm_app_password_from_env()
         self.app_database_url = (
             _with_user(_asyncpg_url(self.neon_database_url), "crm_app", password)

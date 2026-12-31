@@ -104,14 +104,12 @@ def test_format_line_items_block():
             line_total=Decimal("500.00"),
         ),
     ]
-    block = _format_line_items(items, "EUR")
-    assert block == (
-        "- Setup — 2 × EUR 1000.00 = EUR 2000.00\n- Training — 1 × EUR 500.00 = EUR 500.00"
-    )
+    block = _format_line_items(items, "EUR", "en")
+    assert block == ("- Setup — 2 × €1,000.00 = €2,000.00\n- Training — 1 × €500.00 = €500.00")
 
 
 def test_format_line_items_empty():
-    assert _format_line_items([], "EUR") == "—"
+    assert _format_line_items([], "EUR", "en") == "—"
 
 
 def test_catalog_tokens_match():
@@ -229,8 +227,8 @@ def test_from_quote_with_template_rolls_up_line_items(admin_client):
     assert r.status_code == 201, r.text
     c = r.json()
     assert c["applied_template_id"] == tpl["id"]
-    assert "- Setup — 2 × EUR 1000.00 = EUR 2000.00" in c["body"]
-    assert "- Training — 1 × EUR 500.00 = EUR 500.00" in c["body"]
+    assert "- Setup — 2 × €1,000.00 = €2,000.00" in c["body"]
+    assert "- Training — 1 × €500.00 = €500.00" in c["body"]
 
 
 # ---------- RLS / cross-org ----------

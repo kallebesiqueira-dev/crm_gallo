@@ -176,11 +176,15 @@ jobs:
         # treats unresolved deps as a failure too, so the lockfile
         # has to actually match.
         #
-        # Ignored vulnerabilities (revisit each on dep-bump rounds): none.
+        # Ignored vulnerabilities (revisit each on dep-bump rounds):
+        #  * CVE-2026-137940, pillow 13.0.0. A crafted TIFF crashes a program
+        #    that divides by -1 with ImageMath. Nothing here calls ImageMath,
+        #    and no fixed release exists yet. Drop this line when one does.
         # (TD-29 CLOSED 2026-06-17: pytest 9.1 + pytest-asyncio 1.4 land the
         #  GHSA-6w46-j5rx-g56g fix (pytest>=9), so the ignore is dropped.)
         # (TD-28 CLOSED 2026-06-12: starlette 1.3.1 + fastapi 0.136 —
         #  the two starlette ignores are gone.)
         run: |
-          pip-audit --strict --requirement requirements.txt
+          pip-audit --strict --requirement requirements.txt \
+            --ignore-vuln CVE-2026-137940
         continue-on-error: false

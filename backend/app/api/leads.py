@@ -22,6 +22,7 @@ from app.models import Lead, LeadStage, User
 from app.notifications import NotificationType, notify
 from app.pagination import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, CursorPage, paginate
 from app.rate_limit import limiter, user_or_ip_key
+from app.redis_client import redis_backed
 from app.schemas import LeadCreate, LeadOut, LeadScoreOut, LeadUpdate
 from app.services import llm
 from app.services.ai_credits import ensure_credits
@@ -301,18 +302,7 @@ async def delete_lead(
     await invalidate_dashboard_cache(org_id)
 
 
-@router.post("/{lead_id}/score", response_model=LeadOut)
-@limiter.limit(f"{settings.rate_limit_score_per_hour}/hour", key_func=user_or_ip_key)
-async def score(
-    request: Request,
-    lead_id: uuid.UUID,
-    user: User = Depends(get_current_user),
-    org_id: uuid.UUID = Depends(get_current_org_id),
-    db: AsyncSession = Depends(get_db),
-) -> Lead:
-    lead = await _get_lead_or_404(db, lead_id, org_id)
-    ensure_can_mutate(user, lead.owner_id)
-    await ensure_credits(db, org_id)
+async def _score_now(db: AsyncSession, lead: Lead, user: User, org_id: uuid.UUID) -> Lead:
     with llm.capture_usage() as usage:
         result = await score_lead(lead, user.locale)
     lead.ai_score = result["score"]
@@ -352,6 +342,21 @@ async def score(
     return lead
 
 
+@router.post("/{lead_id}/score", response_model=LeadOut)
+@limiter.limit(f"{settings.rate_limit_score_per_hour}/hour", key_func=user_or_ip_key)
+async def score(
+    request: Request,
+    lead_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    org_id: uuid.UUID = Depends(get_current_org_id),
+    db: AsyncSession = Depends(get_db),
+) -> Lead:
+    lead = await _get_lead_or_404(db, lead_id, org_id)
+    ensure_can_mutate(user, lead.owner_id)
+    await ensure_credits(db, org_id, user)
+    return await _score_now(db, lead, user, org_id)
+
+
 @router.post("/{lead_id}/score-async", status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit(f"{settings.rate_limit_score_per_hour}/hour", key_func=user_or_ip_key)
 async def score_async(
@@ -380,7 +385,12 @@ async def score_async(
     # Gate here too — async scoring is still a user-initiated AI action, so it
     # must count against the plan's monthly credits like the sync /score does
     # (otherwise it's a quota bypass).
-    await ensure_credits(db, org_id)
+    await ensure_credits(db, org_id, user)
+
+    if not redis_backed():
+        # No worker would pick the job up, so score while the client waits.
+        await _score_now(db, lead, user, org_id)
+        return {"queued": False, "scored": True}
 
     from app.worker.queue import enqueue
 

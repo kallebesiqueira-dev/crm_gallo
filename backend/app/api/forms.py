@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import record_audit
 from app.database import get_db
+from app.demo.seed import dead_form_token
 from app.deps import get_current_org_id, get_current_user, require_roles
 from app.models import User, UserRole, WebForm
 from app.schemas import WebFormCreate, WebFormOut, WebFormUpdate
@@ -51,7 +52,7 @@ async def create_form(
     form = WebForm(
         **payload.model_dump(),
         organization_id=org_id,
-        token=mint_token(org_id),
+        token=dead_form_token() if user.is_demo else mint_token(org_id),
         created_by_user_id=user.id,
     )
     db.add(form)

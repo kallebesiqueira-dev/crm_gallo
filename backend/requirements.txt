@@ -29,6 +29,9 @@ jinja2==3.1.6
 # read_only mode streams rows so a large sheet doesn't load fully into
 # memory. CSV uses the stdlib; this is only pulled in for .xlsx files.
 openpyxl==3.1.5
+# Quote/contract/deal PDFs drawn in-process (app/pdf/document.py). Pure
+# Python, BSD licence, no system libraries: works on a serverless host.
+reportlab==5.2.0
 # HTML->PDF for documents/contracts (ADR-016). Pure-Python rendering
 # (pydyf), but needs Pango/HarfBuzz/fonts system libs — see Dockerfile.
 # Bumped 62.3 -> 68.0 to clear CVE-2025-68616 (SSRF). pydyf must move
