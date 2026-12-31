@@ -191,7 +191,7 @@ export function NavSections({ collapsed = false, onNavigate }: { collapsed?: boo
   }
 
   return (
-    <nav ref={nav} className="min-h-0 scroll-py-12 flex-1 overflow-y-auto px-3 pb-4 [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin]">
+    <nav ref={nav} className="min-h-0 scroll-py-12 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin]">
       <ul>{item(DASHBOARD_ITEM)}</ul>
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>
