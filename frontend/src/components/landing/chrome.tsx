@@ -20,7 +20,7 @@ export function Brand({ className }: { className?: string }) {
         className,
       )}
     >
-      <Image src="/landing/mark.webp" alt="" width={96} height={96} priority className="h-11 w-11 rounded-[0.95rem]" />
+      <Image src="/landing/logo.webp" alt="" width={96} height={96} priority className="h-11 w-11 rounded-full" />
       <span className="font-display text-xl font-bold tracking-tight">Gallo CRM</span>
     </Link>
   );

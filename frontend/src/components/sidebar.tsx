@@ -118,7 +118,7 @@ export function NavBrand({ collapsed = false }: { collapsed?: boolean }) {
       aria-label={org?.name ?? "Gallo CRM"}
       className="flex min-w-0 items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <Image src="/landing/mark.webp" alt="" width={88} height={88} className="h-11 w-11 shrink-0 rounded-2xl" />
+      <Image src="/landing/logo.webp" alt="" width={88} height={88} className="h-11 w-11 shrink-0 rounded-full" />
       {!collapsed && (
         <span className="min-w-0">
           <span className="block truncate font-display text-lg font-semibold leading-tight tracking-tight">
