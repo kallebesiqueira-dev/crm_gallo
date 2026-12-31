@@ -9,7 +9,7 @@ WORKDIR /app
 # Bump the date to invalidate this layer: CI's layer cache otherwise pins
 # `apt-get upgrade` to whenever the layer was last built, so OS security
 # patches (e.g. openssl deb13u2) never land in the scanned image.
-ARG APT_SNAPSHOT=2026-06-10
+ARG APT_SNAPSHOT=2026-12-31
 RUN echo "apt snapshot: ${APT_SNAPSHOT}" \
  && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential libpq-dev curl \
