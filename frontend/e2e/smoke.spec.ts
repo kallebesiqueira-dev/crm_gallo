@@ -64,6 +64,7 @@ async function signOut(page: Page): Promise<void> {
 // waiting for it proves the register page has hydrated before we submit.
 async function register(page: Page): Promise<string> {
   const email = `e2e+${Date.now()}@example.com`;
+  await page.context().addCookies([{ name: "gallo_consent", value: "essential", url: test.info().project.use.baseURL! }]);
   await page.goto("/en/register");
   await page.locator("#full_name").fill(FULL_NAME);
   await page.locator("#email").fill(email);

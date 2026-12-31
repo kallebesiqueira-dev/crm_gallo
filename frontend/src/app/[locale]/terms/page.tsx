@@ -12,7 +12,7 @@ export default function TermsPage() {
   const t = useTranslations("legal.terms");
 
   return (
-    <LegalShell title={t("title")} lastUpdated="2026-05-30">
+    <LegalShell title={t("title")} lastUpdated="2026-05-30" draft>
       <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
         {t("intro")}
       </p>

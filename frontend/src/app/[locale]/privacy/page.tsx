@@ -11,7 +11,7 @@ const CONTACT = "gallo-crm@hotmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" lastUpdated="2026-06-08">
+    <LegalShell title="Privacy Policy" lastUpdated="2026-12-31" draft>
       <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
         This Privacy Policy explains what personal data GALLO CRM S.r.l.
         (&ldquo;Gallo CRM&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects,
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
         <p>
           Some optional features (lead scoring, summarisation and the assistant)
           process the relevant records using third-party AI providers, including
-          Anthropic. Depending on the configured provider this may involve a
+          Groq. Depending on the configured provider this may involve a
           transfer of the processed records outside the EEA (e.g. to the United
           States) for the duration of the request only.
         </p>
@@ -115,11 +115,12 @@ export default function PrivacyPage() {
           data-processing agreement:
         </p>
         <ul className="ml-6 list-disc space-y-1.5">
-          <li><strong>Railway</strong> — application &amp; database hosting (EU region).</li>
+          <li><strong>Vercel</strong> — application hosting.</li>
+          <li><strong>Neon</strong> — database hosting.</li>
           <li><strong>Cloudflare R2</strong> — file/attachment storage (EU jurisdiction).</li>
           <li><strong>Stripe</strong> — subscription billing and payment processing.</li>
           <li><strong>Resend</strong> — transactional email delivery.</li>
-          <li><strong>Anthropic</strong> — AI processing for optional features (may involve a US transfer).</li>
+          <li><strong>Groq</strong> — AI processing for optional features (may involve a US transfer).</li>
           <li><strong>Sentry</strong> — error and performance monitoring (EU region).</li>
         </ul>
         <p>

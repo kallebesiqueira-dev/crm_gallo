@@ -8,7 +8,7 @@ import { OpenDemo } from "@/components/landing/open-demo";
 import { cn } from "@/lib/utils";
 
 /**
- * The menu once the top of the page is gone: a small pill that opens under
+ * The menu between the top of the page and the footer: a small pill that opens under
  * the pointer, on keyboard focus, or with a tap.
  */
 export function FloatingMenu() {
@@ -26,7 +26,8 @@ export function FloatingMenu() {
 
   useEffect(() => {
     const read = () => {
-      const past = scrollY > innerHeight * 0.75;
+      const footer = document.querySelector("footer")?.getBoundingClientRect().top ?? Infinity;
+      const past = scrollY > innerHeight * 0.75 && footer > innerHeight;
       setShown(past);
       if (!past || (from.current !== null && Math.abs(scrollY - from.current) > 60)) {
         from.current = null;
@@ -57,7 +58,7 @@ export function FloatingMenu() {
       onFocus={unfold}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
       className={cn(
-        "fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 mx-auto w-fit max-w-[calc(100vw-1rem)] rounded-full bg-ink/90 p-1.5 text-sm font-medium text-cream ring-1 ring-cream/15 shadow-[0_1rem_2.5rem_-0.75rem_rgba(23,13,31,0.6)] backdrop-blur-xl transition-[translate,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
+        "fixed left-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 w-fit max-w-[calc(100vw-1rem)] sm:left-6 rounded-full bg-ink/90 p-1.5 text-sm font-medium text-cream ring-1 ring-cream/15 shadow-[0_1rem_2.5rem_-0.75rem_rgba(23,13,31,0.6)] backdrop-blur-xl transition-[translate,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
         !shown && "-translate-y-24 opacity-0",
       )}
     >

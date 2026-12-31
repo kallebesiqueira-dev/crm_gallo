@@ -9,21 +9,17 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Recolher menu",
     "expandSidebar": "Abrir menu",
-    "tagline": "CRM com IA para empresas modernas",
     "switchOrg": "Trocar de organização",
     "newOrg": "Nova organização",
     "orgName": "Nome da organização",
-    "create": "Criar",
-    "help": "Ajuda"
+    "create": "Criar"
   },
   "nav": {
     "dashboard": "Painel",
     "leads": "Leads",
     "customers": "Clientes",
-    "deals": "Negócios",
     "pipeline": "Pipeline",
     "tasks": "Tarefas",
-    "calendar": "Calendário",
     "quotes": "Orçamentos",
     "contracts": "Contratos",
     "documents": "Documentos",
@@ -32,17 +28,13 @@
     "reports": "Relatórios",
     "billing": "Faturamento",
     "settings": "Configurações",
-    "team": "Equipe",
     "trash": "Lixeira",
     "audit": "Auditoria",
     "companies": "Empresas",
     "duplicates": "Duplicados",
-    "forms": "Formulários",
     "inbox": "WhatsApp",
     "performance": "Desempenho",
-    "automations": "Automações",
     "products": "Produtos",
-    "notifications": "Notificações",
     "groups": {
       "vendite": "Vendas",
       "clienti": "Clientes",
@@ -223,12 +215,8 @@
   },
   "dashboard": {
     "totalLeads": "Total de leads",
-    "totalCustomers": "Total de clientes",
-    "totalDeals": "Total de negócios",
     "pipelineValue": "Valor do pipeline",
     "conversionRate": "Taxa de conversão",
-    "leadsByStage": "Leads por estágio",
-    "leadsCreated": "Leads criados",
     "noData": "Sem dados",
     "pipeline": "Pipeline",
     "myTasks": "Minhas tarefas",
@@ -240,12 +228,10 @@
     "newActivity": "Nova tarefa",
     "pipelineTasks": "Pipeline e tarefas",
     "viewCalendar": "Ver calendário",
-    "summary": "Resumo",
     "recentDocuments": "Documentos recentes",
     "noDocuments": "Nenhum documento ainda.",
     "financialOverview": "Visão financeira",
     "payments": "Pagamentos",
-    "total": "Total",
     "openAmounts": "Valores em aberto",
     "openLabel": "Em aberto",
     "overdue": "Em atraso",
@@ -728,12 +714,10 @@
     "apply": "Aplicar",
     "noResults": "Nenhum registro encontrado com esses filtros.",
     "system": "sistema",
-    "forbidden": "O registro de auditoria é restrito a admin/manager.",
     "colWhen": "Quando",
     "colActor": "Ator",
     "colAction": "Ação",
     "colEntity": "Entidade",
-    "colMetadata": "Metadados",
     "showingRange": "Mostrando {from}–{to}",
     "prev": "Anterior",
     "next": "Próximo",
@@ -783,7 +767,6 @@
     "leads": "Leads",
     "salesFunnel": "Funil de vendas",
     "breakdownByCurrency": "Distribuição por moeda",
-    "summary": "Resumo",
     "totalLeads": "Total de leads",
     "totalDeals": "Total de negócios",
     "totalCustomers": "Total de clientes",
@@ -842,7 +825,6 @@
     "supersededBy": "Uma versão mais recente substitui esta.",
     "confirmDelete": "Excluir este orçamento? Isto não pode ser desfeito.",
     "details": "Detalhes",
-    "created": "Criado",
     "createContract": "Criar contrato",
     "removeLine": "Remover linha"
   },
@@ -893,8 +875,7 @@
     "yes": "Sim",
     "no": "Não",
     "sourceQuote": "Orçamento de origem",
-    "viewQuote": "Ver orçamento",
-    "created": "Criado"
+    "viewQuote": "Ver orçamento"
   },
   "signatures": {
     "panelTitle": "Assinatura eletrônica",
@@ -960,7 +941,6 @@
     "confirm": "Confirmar",
     "confirmTitle": "Tem certeza?",
     "confirmDelete": "Apagar este registro? Esta ação não pode ser desfeita.",
-    "noPermission": "Você não tem permissão para isso.",
     "back": "Voltar",
     "saved": "Salvo",
     "loadMore": "Carregar mais",
@@ -1091,7 +1071,6 @@
     "noInvoicesYet": "Nenhuma fatura ainda — você está no plano Free.",
     "invoicesAtPortal": "Faturas, métodos de pagamento e cancelamento vivem no Portal do Cliente Stripe.",
     "comparePlans": "Comparar planos",
-    "stripeNotConfigured": "A Stripe não está configurada neste ambiente. Os planos pagos ficarão disponíveis após a configuração.",
     "checkoutSuccess": "Sua assinatura está ativa. Bem-vindo a bordo!",
     "checkoutCanceled": "Checkout cancelado. Seu plano não foi alterado.",
     "freeBannerTitle": "Você está no plano Free",
@@ -1171,22 +1150,27 @@
       "title": "Política de Cookies",
       "intro": "Esta política explica como o Gallo CRM usa cookies e tecnologias similares quando você visita nosso site ou usa o serviço.",
       "s1": {
-        "title": "O que são cookies?"
+        "title": "O que são cookies?",
+        "body": "São pequenos arquivos que o site guarda no seu navegador para lembrar de algo entre uma visita e outra. Usamos também o armazenamento local do navegador, que funciona de forma parecida."
       },
       "s2": {
-        "title": "Como usamos cookies"
+        "title": "Como usamos cookies",
+        "body": "Para manter você conectado, proteger sua conta e lembrar suas preferências. Se você permitir, também para saber quais telas são usadas. Não usamos cookies de publicidade."
       },
       "s3": {
         "title": "Tipos de cookies que usamos"
       },
       "s4": {
-        "title": "Cookies de terceiros"
+        "title": "Cookies de terceiros",
+        "body": "Estes serviços podem guardar dados no seu navegador quando o recurso correspondente está em uso:"
       },
       "s5": {
-        "title": "Gerenciar suas preferências"
+        "title": "Gerenciar suas preferências",
+        "body": "O botão no início desta página abre suas opções a qualquer momento. Sua resposta vale por seis meses. Você também pode apagar os cookies nas configurações do navegador, mas sem os essenciais o login não funciona."
       },
       "s6": {
-        "title": "Alterações nesta política"
+        "title": "Alterações nesta política",
+        "body": "Se a política mudar, a data no topo muda junto. Antes de ligar qualquer cookie novo que não seja essencial, pedimos sua permissão de novo."
       },
       "s7": {
         "title": "Contato"
@@ -1194,20 +1178,31 @@
       "cat": {
         "essential": {
           "label": "Essenciais",
-          "body": "Necessários para o serviço funcionar (login, segurança, idioma). Não podem ser desativados."
+          "body": "Necessários para o serviço funcionar (login, segurança, idioma). Não podem ser desativados.",
+          "when": "Sempre"
         },
         "functional": {
           "label": "Funcionais",
-          "body": "Lembram suas escolhas de interface (tema, layout). Melhoram a experiência mas não são obrigatórios."
+          "body": "Guardam no seu aparelho o que você escolheu: tema, menu recolhido, organização do painel.",
+          "when": "Quando você escolhe"
         },
         "analytics": {
           "label": "Analíticos",
-          "body": "Nos ajudam a entender como o serviço é usado de forma agregada. Sem dados pessoais identificáveis."
+          "body": "Mostram quais telas são usadas, para sabermos o que melhorar. Só ligam com o seu sim.",
+          "when": "Só com permissão"
         },
         "marketing": {
           "label": "Marketing",
-          "body": "No momento não usamos nenhum. Vamos atualizar esta política e pedir seu consentimento antes de ativar."
+          "body": "No momento não usamos nenhum. Vamos atualizar esta política e pedir seu consentimento antes de ativar.",
+          "when": "Nenhum"
         }
+      },
+      "manage": "Mudar minha escolha",
+      "partners": {
+        "stripe": "pagamento dos planos",
+        "cloudflare": "proteção contra robôs no login",
+        "posthog": "estatísticas de uso, só com permissão",
+        "sentry": "aviso de erros técnicos"
       }
     }
   },
@@ -1293,7 +1288,6 @@
     "title": "Visões salvas",
     "save": "Salvar visão",
     "savePrompt": "Dê um nome a esta visão",
-    "empty": "Nenhuma salva.",
     "delete": "Excluir",
     "confirmDelete": "Excluir a visão \"{name}\"?"
   },
@@ -1472,7 +1466,6 @@
   },
   "search": {
     "placeholder": "Buscar leads, clientes, empresas…",
-    "hint": "Digite ao menos 2 caracteres para buscar.",
     "noResults": "Nenhum resultado",
     "newLead": "Novo lead",
     "newCustomer": "Novo cliente",
@@ -1661,5 +1654,20 @@
     "viewer": "Só leitura",
     "member": "Membro",
     "owner": "Proprietário"
+  },
+  "cookieNotice": {
+    "title": "Cookies, só com o seu sim",
+    "body": "Os essenciais mantêm sua conta segura. Os de estatística mostram o que melhorar e só ligam se você deixar.",
+    "policy": "Ver política",
+    "accept": "Aceitar",
+    "reject": "Recusar",
+    "choose": "Escolher",
+    "save": "Salvar escolha",
+    "close": "Fechar sem aceitar",
+    "essential": "Essenciais",
+    "essentialHint": "Login, segurança e idioma",
+    "always": "Sempre",
+    "stats": "Estatísticas",
+    "statsHint": "Quais telas são usadas"
   }
 }
