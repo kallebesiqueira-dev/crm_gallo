@@ -55,8 +55,88 @@ DEMO_TTL = timedelta(hours=24)
 # oldest one makes room for the next visitor.
 DEMO_MAX_LIVE = 300
 
-# Task titles are the only sentences in the sample data. Names of people,
-# companies and projects read the same in every language.
+# Deals and products, in the language of the page. English is the key.
+_NAMES: dict[str, tuple[str, ...]] = {
+    "en": (
+        "Flagship Zurich",
+        "Window campaign",
+        "Menu glassware",
+        "Lobby lights",
+        "Showroom Milano",
+        "Retainer 2027",
+        "Summer terrace",
+        "Atelier Paris",
+        "Pendant lamp",
+        "Glass panel",
+        "Installation day",
+    ),
+    "it": (
+        "Flagship Zurigo",
+        "Campagna vetrine",
+        "Calici per il menù",
+        "Luci della hall",
+        "Showroom Milano",
+        "Contratto annuale 2027",
+        "Terrazza estiva",
+        "Atelier Parigi",
+        "Lampada a sospensione",
+        "Pannello in vetro",
+        "Giornata di montaggio",
+    ),
+    "pt": (
+        "Flagship Zurique",
+        "Campanha de vitrine",
+        "Taças do cardápio",
+        "Luzes do lobby",
+        "Showroom Milão",
+        "Contrato anual 2027",
+        "Terraço de verão",
+        "Ateliê Paris",
+        "Luminária pendente",
+        "Painel de vidro",
+        "Dia de instalação",
+    ),
+    "es": (
+        "Flagship Zúrich",
+        "Campaña de escaparate",
+        "Copas para la carta",
+        "Luces del vestíbulo",
+        "Showroom Milán",
+        "Contrato anual 2027",
+        "Terraza de verano",
+        "Atelier París",
+        "Lámpara colgante",
+        "Panel de vidrio",
+        "Día de instalación",
+    ),
+    "fr": (
+        "Flagship Zurich",
+        "Campagne vitrine",
+        "Verres pour la carte",
+        "Lumières du hall",
+        "Showroom Milan",
+        "Contrat annuel 2027",
+        "Terrasse d'été",
+        "Atelier Paris",
+        "Lampe suspendue",
+        "Panneau de verre",
+        "Journée de pose",
+    ),
+    "de": (
+        "Flagship Zürich",
+        "Schaufensterkampagne",
+        "Gläser zur Karte",
+        "Licht für die Lobby",
+        "Showroom Mailand",
+        "Jahresvertrag 2027",
+        "Sommerterrasse",
+        "Atelier Paris",
+        "Pendelleuchte",
+        "Glaspaneel",
+        "Montagetag",
+    ),
+}
+
 _TASKS: dict[str, tuple[str, ...]] = {
     "en": (
         "Call Elena about the flagship delivery",
@@ -208,6 +288,9 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
     now = datetime.now(UTC)
     today = now.date()
     own = {"organization_id": org.id, "owner_id": user.id}
+    # No Romansh sample data: German is the closest one its readers share.
+    language = "de" if locale == "rm" else locale
+    names = dict(zip(_NAMES["en"], _NAMES.get(language, _NAMES["en"]), strict=True))
 
     companies = [
         Company(
@@ -249,6 +332,7 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
         )
     ]
     db.add_all(customers)
+    await db.flush()  # the deals below need their ids
 
     stage = LeadStage
     db.add_all(
@@ -296,7 +380,7 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
     open_deals = [
         Deal(
             **own,
-            title=title,
+            title=names[title],
             value=Decimal(value),
             currency=Currency.EUR,
             stage=deal_stage,
@@ -346,7 +430,7 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
         )
 
     products = [
-        Product(**own, name=name, price=Decimal(price))
+        Product(**own, name=names[name], price=Decimal(price))
         for name, price in (("Pendant lamp", 420), ("Glass panel", 1150), ("Installation day", 780))
     ]
     db.add_all(products)
@@ -362,12 +446,11 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
         1,
     ):
         prices = (420, 1150, 780)
-        names = ("Pendant lamp", "Glass panel", "Installation day")
         subtotal = sum(Decimal(prices[p]) * qty for p, qty in lines)
         quote = Quote(
             **own,
             number=f"Q-{today.year}-{n:04d}",
-            title=title,
+            title=names[title],
             status=status,
             currency=Currency.EUR,
             customer_id=customers[c].id,
@@ -383,7 +466,7 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
             QuoteLineItem(
                 organization_id=org.id,
                 quote_id=quote.id,
-                description=names[p],
+                description=products[p].name,
                 quantity=Decimal(qty),
                 unit_price=Decimal(prices[p]),
                 line_total=Decimal(prices[p]) * qty,
@@ -393,7 +476,7 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
         )
     await db.flush()
 
-    titles = _TASKS.get("de" if locale == "rm" else locale, _TASKS["en"])
+    titles = _TASKS.get(language, _TASKS["en"])
     t, p = TaskStatus, TaskPriority
     db.add_all(
         Task(
@@ -424,7 +507,7 @@ async def fill_workspace(db: AsyncSession, org: Organization, user: User, locale
             author_user_id=user.id,
             entity_type="deal",
             entity_id=open_deals[0].id,
-            body="80 × Pendant lamp, 40 × Glass panel. Zurich, Bahnhofstrasse.",
+            body=f"80 × {products[0].name}, 40 × {products[1].name}. Bahnhofstrasse 21.",
         )
     )
     db.add(
