@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 
 import { locales } from "@/i18n/config";
+import { SITE_URL } from "@/lib/site";
 
 // Served at /sitemap.xml (the next-intl middleware matcher excludes dotted
 // paths, so it isn't locale-redirected). The authed app lives under (app) and
 // redirects to login, so only the public, indexable content routes are listed.
-const BASE = "https://app.gallo-crm.com";
 const PATHS = ["", "privacy", "security", "terms", "cookies"] as const;
 
 function urlFor(locale: string, path: string): string {
-  return `${BASE}/${locale}${path ? `/${path}` : ""}`;
+  return `${SITE_URL}/${locale}${path ? `/${path}` : ""}`;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -1,51 +1,34 @@
-/**
- * Chart color palette — designer-tuned for high readability on light and dark.
- * Hue order roughly follows a sales-funnel feel: cool → warm → success.
- */
-
+/** Chart colours: the dawn, plus the cool tones of the hour before it. */
 export const CHART_COLORS = {
-  blue: "#3b82f6",
-  cyan: "#06b6d4",
-  teal: "#14b8a6",
-  emerald: "#10b981",
-  lime: "#84cc16",
-  amber: "#f59e0b",
-  orange: "#f97316",
-  red: "#ef4444",
-  rose: "#f43f5e",
-  fuchsia: "#d946ef",
-  violet: "#8b5cf6",
-  indigo: "#6366f1",
+  dusk: "#6a3df0",
+  sun: "#f0a020",
+  coral: "#f0492a",
+  sage: "#2f9e78",
+  sky: "#3a86c8",
+  plum: "#a13c8e",
+  shell: "#d9b08c",
+  ash: "#8d8294",
 } as const;
 
 export const STAGE_COLORS: Record<string, string> = {
-  new: CHART_COLORS.indigo,
-  contacted: CHART_COLORS.cyan,
-  qualified: CHART_COLORS.teal,
-  proposal_sent: CHART_COLORS.amber,
-  negotiation: CHART_COLORS.orange,
-  won: CHART_COLORS.emerald,
-  lost: CHART_COLORS.red,
+  new: CHART_COLORS.shell,
+  contacted: CHART_COLORS.sky,
+  qualified: CHART_COLORS.plum,
+  proposal_sent: CHART_COLORS.coral,
+  negotiation: CHART_COLORS.dusk,
+  won: CHART_COLORS.sun,
+  lost: CHART_COLORS.ash,
 };
 
 export const CURRENCY_COLORS: Record<string, string> = {
-  EUR: CHART_COLORS.blue,
-  CHF: CHART_COLORS.violet,
-  USD: CHART_COLORS.emerald,
-  GBP: CHART_COLORS.fuchsia,
+  EUR: CHART_COLORS.dusk,
+  CHF: CHART_COLORS.coral,
+  USD: CHART_COLORS.sage,
+  GBP: CHART_COLORS.sun,
 };
 
-/** Cycles through a colorful sequence regardless of input size. */
+const ORDER = Object.values(CHART_COLORS);
+
 export function rotatingColor(i: number): string {
-  const order = [
-    CHART_COLORS.blue,
-    CHART_COLORS.emerald,
-    CHART_COLORS.amber,
-    CHART_COLORS.violet,
-    CHART_COLORS.cyan,
-    CHART_COLORS.rose,
-    CHART_COLORS.teal,
-    CHART_COLORS.orange,
-  ];
-  return order[i % order.length];
+  return ORDER[i % ORDER.length];
 }

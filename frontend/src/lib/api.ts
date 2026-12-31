@@ -3,6 +3,22 @@ import { API_URL } from "./api-base";
 
 export { API_URL };
 
+const DEMO_LIMIT: Record<string, string> = {
+  en: "This is switched off in the demo. Create an account to use it.",
+  de: "Das ist in der Demo ausgeschaltet. Erstellen Sie ein Konto, um es zu nutzen.",
+  fr: "C’est désactivé dans la démo. Créez un compte pour l’utiliser.",
+  it: "Nella demo è disattivato. Crea un account per usarlo.",
+  rm: "Quai è deactivà en la demo. Crea in conto per l’utilisar.",
+  pt: "Isso fica desligado na demo. Crie uma conta para usar.",
+  es: "Esto está desactivado en la demo. Crea una cuenta para usarlo.",
+};
+
+/** In the language of the page; this client has no access to the messages. */
+function demoLimitMessage(): string {
+  const lang = typeof document === "undefined" ? "en" : document.documentElement.lang;
+  return DEMO_LIMIT[lang] ?? DEMO_LIMIT.en;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -1246,6 +1262,7 @@ async function request<T>(
     if (res.status === 403 && detail === "mfa_enrollment_required") {
       onMfaEnrollmentRequired?.();
     }
+    if (detail === "demo_not_available") detail = demoLimitMessage();
     throw new ApiError(res.status, detail);
   }
   if (res.status === 204) return undefined as T;
@@ -1288,6 +1305,17 @@ export const api = {
       }
       throw new ApiError(res.status, detail);
     }
+    return res.json();
+  },
+  /** Creates a private sample workspace and signs the visitor in to it. */
+  async openDemo(locale: string): Promise<AuthResponse> {
+    const res = await fetch(`${API_URL}/api/auth/demo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale }),
+      credentials: "include",
+    });
+    if (!res.ok) throw new ApiError(res.status, "demo_failed");
     return res.json();
   },
   register: (payload: {

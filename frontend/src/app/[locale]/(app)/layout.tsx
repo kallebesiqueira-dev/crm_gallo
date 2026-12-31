@@ -20,6 +20,7 @@ import { PlanBadge } from "@/components/plan-badge";
 import { OrgSwitcher } from "@/components/org-switcher";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { AssistantPanel } from "@/components/assistant-panel";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { SupportDialog } from "@/components/support-dialog";
 import { GlobalSearch } from "@/components/global-search";
@@ -231,10 +232,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ConfirmProvider>
       <CurrencyProvider initial={user?.display_currency ?? "EUR"} locale={locale}>
-      <div className="flex min-h-dvh bg-muted/30">
+      <div className="flex min-h-dvh bg-background">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-50 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur-xl sm:px-4">
+          <header className="sticky top-0 z-50 flex h-[4.25rem] items-center gap-2 bg-background/85 px-3 backdrop-blur-xl sm:px-6">
             <div className="flex shrink-0 items-center gap-2">
               <MobileNav />
               <div className="hidden sm:block">
@@ -245,7 +246,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-muted/50 px-3 text-left text-sm text-muted-foreground transition hover:border-primary/40 md:max-w-md"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-card px-4 text-left text-sm text-muted-foreground outline-none transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:max-w-md"
             >
               <Search className="h-4 w-4 shrink-0" />
               <span className="flex-1 truncate">{tSearch("placeholder")}</span>
@@ -255,11 +256,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <div className="flex items-center rounded-full border bg-muted/40 p-0.5">
+              <div className="flex h-11 items-center rounded-full bg-card px-1">
                 <Link
                   href={`/${locale}/inbox`}
                   aria-label={tNav("inbox")}
-                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground sm:grid"
+                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground sm:grid"
                 >
                   <Mail className="h-4 w-4" />
                 </Link>
@@ -272,7 +273,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     setAssistantOpen(true);
                   }}
                   aria-label={tNav("assistant")}
-                  className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground"
+                  className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground"
                 >
                   <Sparkles className="h-4 w-4" />
                 </button>
@@ -280,7 +281,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setSupportOpen(true)}
                   aria-label="Help"
-                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground sm:grid"
+                  className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground sm:grid"
                 >
                   <HelpCircle className="h-4 w-4" />
                 </button>
@@ -290,13 +291,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex h-9 items-center gap-2 rounded-full border bg-background py-0.5 pl-0.5 pr-2 text-left transition hover:bg-accent"
+                    className="flex h-11 items-center gap-2 rounded-full bg-card py-1 pl-1.5 pr-1.5 sm:pr-4 text-left transition hover:bg-accent"
                     aria-label={fullName}
                   >
                     {user ? (
-                      <AvatarUpload entityType="user" entityId={user.id} fallback={initials} size={28} />
+                      <EntityAvatar entityType="user" entityId={user.id} fallback={initials} size={32} />
                     ) : (
-                      <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xs font-semibold text-white">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-dusk text-xs font-semibold text-white">
                         {initials}
                       </span>
                     )}
@@ -306,13 +307,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuContent
                   align="end"
                   sideOffset={8}
-                  className="z-50 w-64 rounded-xl border bg-popover p-1.5 shadow-lg"
+                  className="z-50 w-64 rounded-3xl border bg-popover p-1.5 shadow-lg"
                 >
                   <div className="flex items-center gap-3 px-2.5 py-2">
                     {user ? (
                       <AvatarUpload entityType="user" entityId={user.id} fallback={initials} size={36} />
                     ) : (
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xs font-semibold text-white">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-dusk text-xs font-semibold text-white">
                         {initials}
                       </span>
                     )}
@@ -351,7 +352,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
           {banner}
 
-          <main className="flex-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</main>
+          <main className="flex-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pt-1">{children}</main>
         </div>
       </div>
       <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} />

@@ -74,7 +74,7 @@ export function ReportsView() {
       stage,
       label: tStages(stage),
       count: Number(count),
-      color: STAGE_COLORS[stage] ?? CHART_COLORS.blue,
+      color: STAGE_COLORS[stage] ?? CHART_COLORS.dusk,
     }));
   }, [stats, tStages]);
 
@@ -108,7 +108,7 @@ export function ReportsView() {
       name: currency,
       value: Math.round(value),
       won: Math.round(won[currency] ?? 0),
-      color: CURRENCY_COLORS[currency] ?? CHART_COLORS.blue,
+      color: CURRENCY_COLORS[currency] ?? CHART_COLORS.dusk,
     }));
   }, [deals]);
 
@@ -137,14 +137,13 @@ export function ReportsView() {
       {/* Summary tiles */}
       {stats && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric label={t("totalLeads")} value={intFmt.format(stats.total_leads)} accent="indigo" />
+          <Metric label={t("totalLeads")} value={intFmt.format(stats.total_leads)} />
           <Metric
             label={t("conversionRate")}
             value={`${(stats.conversion_rate * 100).toFixed(1)}%`}
-            accent="emerald"
           />
-          <Metric label={t("totalDeals")} value={intFmt.format(stats.total_deals)} accent="violet" />
-          <Metric label={t("totalCustomers")} value={intFmt.format(stats.total_customers)} accent="amber" />
+          <Metric label={t("totalDeals")} value={intFmt.format(stats.total_deals)} />
+          <Metric label={t("totalCustomers")} value={intFmt.format(stats.total_customers)} />
         </div>
       )}
 
@@ -165,8 +164,8 @@ export function ReportsView() {
                 <AreaChart data={trendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="leadsGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHART_COLORS.blue} stopOpacity={0.6} />
-                      <stop offset="100%" stopColor={CHART_COLORS.blue} stopOpacity={0.02} />
+                      <stop offset="0%" stopColor={CHART_COLORS.dusk} stopOpacity={0.6} />
+                      <stop offset="100%" stopColor={CHART_COLORS.dusk} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
@@ -186,7 +185,7 @@ export function ReportsView() {
                     type="monotone"
                     dataKey="count"
                     name={t("leadsCreated")}
-                    stroke={CHART_COLORS.blue}
+                    stroke={CHART_COLORS.dusk}
                     strokeWidth={2}
                     fill="url(#leadsGradient)"
                   />
@@ -330,7 +329,7 @@ export function ReportsView() {
                     <div className="text-base font-semibold">
                       {moneyFmt.format(c.value).replace("€", c.name + " ")}
                     </div>
-                    <div className="text-[10px] text-emerald-600">
+                    <div className="text-xs text-emerald-800 dark:text-emerald-300">
                       {t("won")}: {c.won.toLocaleString(locale)}
                     </div>
                   </div>
@@ -347,24 +346,12 @@ export function ReportsView() {
 function Metric({
   label,
   value,
-  accent,
 }: {
   label: string;
   value: string | number;
-  accent: "indigo" | "emerald" | "violet" | "amber";
 }) {
-  const accentStyle: Record<string, string> = {
-    indigo: "from-indigo-500/20 to-indigo-500/0",
-    emerald: "from-emerald-500/20 to-emerald-500/0",
-    violet: "from-violet-500/20 to-violet-500/0",
-    amber: "from-amber-500/20 to-amber-500/0",
-  };
   return (
     <div className="relative overflow-hidden rounded-lg border bg-card p-4">
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accentStyle[accent]}`}
-      />
       <div className="relative">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
         <div className="mt-1 text-2xl font-semibold">{value}</div>

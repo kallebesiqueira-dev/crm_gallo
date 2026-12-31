@@ -25,7 +25,7 @@ export default function QuotesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <Button asChild size="sm">
           <Link href={`/${locale}/quotes/new`}>
@@ -72,7 +72,7 @@ export default function QuotesPage() {
                       </div>
                     </div>
                     <div className="text-sm tabular-nums">
-                      {q.currency} {q.total.toFixed(2)}
+                      {q.total.toLocaleString(locale, { style: "currency", currency: q.currency })}
                     </div>
                     <Badge variant={STATUS_VARIANT[q.status]}>{t(`statuses.${q.status}`)}</Badge>
                   </Link>

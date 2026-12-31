@@ -33,7 +33,7 @@ function DealRow({ deal }: { deal: DealTodayItem }) {
   return (
     <Link
       href={`/${locale}/pipeline/${deal.id}`}
-      className="flex items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
+      className="flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
     >
       <div className="min-w-0">
         <p className="truncate font-medium">{deal.title}</p>
@@ -76,7 +76,7 @@ function TaskRow({ task, locale, onDone }: { task: TaskTodayItem; locale: string
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
+    <div className="flex items-center gap-2 rounded-2xl bg-card px-4 py-3 text-sm">
       <Button
         size="sm"
         variant="ghost"
@@ -240,42 +240,42 @@ export default function HojePage() {
             title={t("overdueDeals")}
             icon={AlertCircle}
             items={data.overdue_deals}
-            color="text-red-600"
+            color="text-red-700 dark:text-red-400"
             renderItem={(item, i) => <DealRow key={i} deal={item as DealTodayItem} />}
           />
           <Section
             title={t("todayDeals")}
             icon={CalendarClock}
             items={data.today_deals}
-            color="text-amber-600"
+            color="text-amber-800 dark:text-amber-300"
             renderItem={(item, i) => <DealRow key={i} deal={item as DealTodayItem} />}
           />
           <Section
             title={t("overdueTasks")}
             icon={Timer}
             items={data.overdue_tasks}
-            color="text-red-500"
+            color="text-red-700 dark:text-red-400"
             renderItem={(item, i) => <TaskRow key={i} task={item as TaskTodayItem} locale={locale} onDone={removeTask} />}
           />
           <Section
             title={t("todayTasks")}
             icon={ListTodo}
             items={data.today_tasks}
-            color="text-blue-600"
+            color="text-primary"
             renderItem={(item, i) => <TaskRow key={i} task={item as TaskTodayItem} locale={locale} onDone={removeTask} />}
           />
           <Section
             title={t("noActionDeals")}
             icon={PhoneCall}
             items={data.no_action_deals}
-            color="text-orange-500"
+            color="text-orange-800 dark:text-orange-300"
             renderItem={(item, i) => <DealRow key={i} deal={item as DealTodayItem} />}
           />
           <Section
             title={t("staleDeals")}
             icon={Clock}
             items={data.stale_deals}
-            color="text-slate-500"
+            color="text-muted-foreground"
             renderItem={(item, i) => <DealRow key={i} deal={item as DealTodayItem} />}
           />
         </div>

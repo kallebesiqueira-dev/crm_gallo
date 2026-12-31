@@ -1,7 +1,24 @@
-// Root of every locale is the landing page. The actual content lives in
-// the pricing route's client component so the marketing surface stays a
-// single source of truth — `/` and `/pricing` render the same screen,
-// with `/pricing` doubling as a deep link to the comparison/cards section.
-// When the user signs in, the (app)/* segment takes over and they jump
-// straight to /dashboard from any nav action.
-export { default } from "./pricing/page";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { Landing } from "@/components/landing/landing";
+
+// `/` and `/pricing` show the same screen; `/pricing` stays as a deep link.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "landing" });
+  const title = `Gallo CRM · ${t("title1")} ${t("title2")}`;
+  const description = t("sub");
+  const images = [{ url: "/landing/og.jpg", width: 1200, height: 630 }];
+  return {
+    title,
+    description,
+    openGraph: { title, description, images, locale, type: "website" },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+export default Landing;

@@ -125,7 +125,7 @@ export default function LandingChatbot() {
           aria-label={open ? t("close") : t("launcherLabel")}
           aria-expanded={open}
           aria-controls="gallo-chatbot-panel"
-          className="block cursor-pointer rounded-2xl transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2"
+          className="block cursor-pointer rounded-2xl transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2"
         >
           <WavingRobot greeting={t("waveHello")} />
         </button>
@@ -143,7 +143,7 @@ export default function LandingChatbot() {
             "h-[68vh] max-h-[600px] w-[calc(100vw-2rem)] sm:w-[380px]",
           )}
         >
-          <header className="flex items-center gap-3 bg-violet-600 px-4 py-3 text-white">
+          <header className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
             <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white/15">
               <WavingRobot compact />
             </span>
@@ -174,7 +174,7 @@ export default function LandingChatbot() {
                 className={cn("flex gap-2", m.role === "user" ? "justify-end" : "justify-start")}
               >
                 {m.role === "assistant" && (
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sun text-ink">
                     <Bot className="h-4 w-4" aria-hidden="true" />
                   </span>
                 )}
@@ -182,7 +182,7 @@ export default function LandingChatbot() {
                   className={cn(
                     "max-w-[78%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
                     m.role === "user"
-                      ? "rounded-br-sm bg-violet-600 text-white"
+                      ? "rounded-br-sm bg-ink text-white"
                       : "rounded-bl-sm bg-muted text-foreground",
                   )}
                 >
@@ -203,7 +203,7 @@ export default function LandingChatbot() {
 
             {loading && (
               <div className="flex gap-2">
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sun text-ink">
                   <Bot className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-muted px-3.5 py-3" aria-hidden="true">
@@ -238,7 +238,7 @@ export default function LandingChatbot() {
                     key={s}
                     type="button"
                     onClick={() => void send(s)}
-                    className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 transition-colors hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300"
+                    className="rounded-full border border-ink/15 bg-cream px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-sun focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun"
                   >
                     {s}
                   </button>
@@ -266,13 +266,13 @@ export default function LandingChatbot() {
                   }
                 }}
                 placeholder={t("placeholder")}
-                className="max-h-28 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="max-h-28 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label={t("send")}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-600 text-white transition-colors hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-white transition-colors hover:bg-dusk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2 disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
@@ -29,7 +29,7 @@ import {
   useTasksInfinite,
   useUpdateTask,
 } from "@/lib/use-tasks";
-import { cn } from "@/lib/utils";
+import { cn, dayDate, isPastDay } from "@/lib/utils";
 
 type TasksView = "list" | "month";
 
@@ -49,6 +49,7 @@ const PRIORITY_VARIANT: Record<TaskPriority, "secondary" | "warning" | "danger">
 };
 
 export default function TasksPage() {
+  const locale = useLocale();
   const t = useTranslations("tasks");
   const tCommon = useTranslations("common");
   const qc = useQueryClient();
@@ -243,12 +244,12 @@ export default function TasksPage() {
                     {task.due_date && (
                       <div
                         className={
-                          task.status !== "done" && new Date(task.due_date) < new Date()
+                          task.status !== "done" && isPastDay(task.due_date)
                             ? "text-xs font-medium text-red-600 dark:text-red-400"
                             : "text-xs text-muted-foreground"
                         }
                       >
-                        {t("due")}: {new Date(task.due_date).toLocaleDateString()}
+                        {t("due")}: {dayDate(task.due_date).toLocaleDateString(locale)}
                       </div>
                     )}
                   </div>

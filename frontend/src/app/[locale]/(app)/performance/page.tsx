@@ -121,7 +121,7 @@ export default function PerformancePage() {
         stage: f.stage,
         label: tStages(f.stage),
         count: f.count,
-        color: STAGE_COLORS[f.stage] ?? CHART_COLORS.blue,
+        color: STAGE_COLORS[f.stage] ?? CHART_COLORS.dusk,
       })),
     [summary, tStages],
   );
@@ -130,16 +130,15 @@ export default function PerformancePage() {
     if (!summary) return [];
     const days = (n: number | null) => (n == null ? "—" : t("daysValue", { days: n }));
     return [
-      { label: t("wonValue"), value: moneyFmt.format(summary.won_value_eur), accent: "from-emerald-500/15 to-emerald-500/0" },
-      { label: t("wonCount"), value: intFmt.format(summary.won_count), accent: "from-indigo-500/15 to-indigo-500/0" },
-      { label: t("winRate"), value: pctFmt(summary.win_rate), accent: "from-violet-500/15 to-violet-500/0" },
-      { label: t("lostCount"), value: intFmt.format(summary.lost_count), accent: "from-rose-500/15 to-rose-500/0" },
-      { label: t("avgDays"), value: days(summary.avg_days_to_close), accent: "from-cyan-500/15 to-cyan-500/0" },
-      { label: t("medianDays"), value: days(summary.median_days_to_close), accent: "from-blue-500/15 to-blue-500/0" },
-      { label: t("leadConversion"), value: pctFmt(summary.lead_conversion_rate), accent: "from-amber-500/15 to-amber-500/0" },
-      { label: t("leadsLost"), value: intFmt.format(summary.leads_lost), accent: "from-rose-500/15 to-rose-500/0" },
+      { label: t("wonValue"), value: moneyFmt.format(summary.won_value_eur) },
+      { label: t("wonCount"), value: intFmt.format(summary.won_count) },
+      { label: t("winRate"), value: pctFmt(summary.win_rate) },
+      { label: t("lostCount"), value: intFmt.format(summary.lost_count) },
+      { label: t("avgDays"), value: days(summary.avg_days_to_close) },
+      { label: t("medianDays"), value: days(summary.median_days_to_close) },
+      { label: t("leadConversion"), value: pctFmt(summary.lead_conversion_rate) },
+      { label: t("leadsLost"), value: intFmt.format(summary.leads_lost) },
     ];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, moneyFmt, intFmt, t]);
 
   return (
@@ -155,7 +154,7 @@ export default function PerformancePage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* Performance | Report — one analytics screen (skills.md §4) */}
-          <div className="inline-flex rounded-md border p-0.5" role="tablist">
+          <div className="inline-flex rounded-full bg-card p-1" role="tablist">
             {(
               [
                 { key: "performance" as const, label: tNav("performance") },
@@ -169,9 +168,9 @@ export default function PerformancePage() {
                 aria-selected={tab === key}
                 onClick={() => switchTab(key)}
                 className={cn(
-                  "rounded px-3 py-1.5 text-sm font-medium transition-colors",
+                  "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                   tab === key
-                    ? "bg-primary text-primary-foreground shadow-sm"
+                    ? "bg-foreground text-background"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -180,16 +179,16 @@ export default function PerformancePage() {
             ))}
           </div>
           {tab === "performance" && (
-            <div className="flex rounded-md border bg-card p-0.5">
+            <div className="flex rounded-full bg-card p-1">
               {PERIODS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => setPeriod(p)}
                   className={
-                    "rounded px-3 py-1 text-sm font-medium transition-colors " +
+                    "rounded-full px-4 py-1.5 text-sm font-medium transition-colors " +
                     (period === p
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-accent text-foreground"
                       : "text-muted-foreground hover:text-foreground")
                   }
                 >
@@ -213,9 +212,8 @@ export default function PerformancePage() {
         <>
       {/* KPI tiles */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map(({ label, value, accent }) => (
+        {cards.map(({ label, value }) => (
           <Card key={label} className="relative overflow-hidden">
-            <div aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accent}`} />
             <div className="relative">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check, MailCheck } from "lucide-react";
@@ -121,44 +120,8 @@ export default function RegisterPage() {
     }
   }
 
-  const benefits = [
-    tMarketing("benefitFreeTier"),
-    tMarketing("benefitNoCard"),
-    tMarketing("benefitCancel"),
-  ];
-
   return (
-    <AuthShell
-      brand={
-        <div className="flex flex-col items-center gap-7 text-center lg:px-6">
-          <div className="relative">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-violet-600/25 blur-3xl"
-            />
-            <Image
-              src="/gallo-login.png"
-              alt="GALLO CRM"
-              width={245}
-              height={439}
-              priority
-              sizes="(min-width: 1024px) 260px, 45vw"
-              className="h-auto w-auto max-h-[58vh] select-none drop-shadow-[0_24px_60px_rgba(124,58,237,0.30)]"
-            />
-          </div>
-          <ul className="space-y-3">
-            {benefits.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-sm">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-500">
-                  <Check className="h-3 w-3" />
-                </span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      }
-    >
+    <AuthShell>
       <Suspense fallback={null}>
         <SearchParamWatcher name="plan" onValue={setPlanParam} />
       </Suspense>

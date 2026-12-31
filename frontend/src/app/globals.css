@@ -5,79 +5,57 @@
    @theme during this engine bump. */
 @config "../../tailwind.config.ts";
 
-/* Landing splash: hide the landing until the once-per-session intro has played,
-   so the page never flashes BEFORE the <LandingSplash> overlay mounts. An inline
-   script in the landing page adds `gallo-splash-pending` before first paint;
-   <LandingSplash> removes it when the intro fades. `!important` beats the base
-   body background so the brief pre-overlay frame is the splash's dark colour,
-   not a white flash. */
-html.gallo-splash-pending,
-html.gallo-splash-pending body {
-  background: #0a0612 !important;
-}
-html.gallo-splash-pending body {
-  overflow: hidden;
-}
-.gallo-splash-pending [data-landing-root] {
-  visibility: hidden;
-}
-
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+  /* Morning: ink on warm paper. `.light` pins it on pages that have one look. */
+  :root,
+  .light {
+    --background: 36 65% 95%;
+    --foreground: 273 41% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 273 41% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 262 83% 58%;
+    --popover-foreground: 273 41% 9%;
+    --primary: 255 78% 57%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 270 40% 96%;
-    --secondary-foreground: 263 45% 24%;
-    --muted: 264 30% 96%;
-    --muted-foreground: 263 12% 47%;
-    --accent: 268 60% 96%;
-    --accent-foreground: 263 45% 24%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 264 30% 90%;
-    --input: 264 30% 90%;
-    --ring: 262 83% 58%;
-    --radius: 0.5rem; /* Design System #10: squarer/corporate (was 0.75rem) */
+    --secondary: 34 58% 90%;
+    --secondary-foreground: 273 41% 9%;
+    --muted: 34 50% 92%;
+    --muted-foreground: 275 12% 38%;
+    --accent: 34 60% 91%;
+    --accent-foreground: 273 41% 9%;
+    --destructive: 8 78% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 33 36% 85%;
+    --input: 33 30% 80%;
+    --ring: 255 78% 57%;
+    --radius: 0.9rem;
 
-    /* Sidebar surface — the brand purple, now token-driven instead of
-       hardcoded hex. Same in light and dark (brand-fixed), so defined once
-       here. Hue aligned to --primary (262deg) and saturation pulled back a
-       touch from the old gradient for a more sophisticated, less aggressive
-       feel. Overlay states (active fill, borders) stay as white/alpha. */
-    --sidebar: 264 52% 11%; /* darkest stop — also tooltip surface */
-    --sidebar-from: 260 45% 26%;
-    --sidebar-via: 262 50% 18%;
-    --sidebar-to: 264 52% 11%;
-    --sidebar-foreground: 250 40% 98%;
-    --sidebar-muted: 252 30% 78%; /* inactive item + group headers */
+    /* The sidebar is night in both themes. */
+    --sidebar: 275 41% 9%;
+    --sidebar-foreground: 36 65% 95%;
   }
 
+  /* Before dawn: same shapes, amber takes over as the accent. */
   .dark {
-    --background: 258 38% 7%;
-    --foreground: 250 40% 98%;
-    --card: 256 33% 12%;
-    --card-foreground: 250 40% 98%;
-    --popover: 256 33% 12%;
-    --popover-foreground: 250 40% 98%;
-    --primary: 258 90% 70%;
-    --primary-foreground: 258 38% 7%;
-    --secondary: 256 28% 20%;
-    --secondary-foreground: 250 40% 98%;
-    --muted: 256 25% 18%;
-    --muted-foreground: 252 18% 66%;
-    --accent: 256 28% 22%;
-    --accent-foreground: 250 40% 98%;
-    --destructive: 0 63% 41%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 256 25% 22%;
-    --input: 256 25% 22%;
-    --ring: 258 90% 70%;
+    --background: 274 45% 6%;
+    --foreground: 36 65% 95%;
+    --card: 275 34% 11%;
+    --card-foreground: 36 65% 95%;
+    --popover: 275 34% 12%;
+    --popover-foreground: 36 65% 95%;
+    --primary: 36 100% 62%;
+    --primary-foreground: 275 41% 9%;
+    --secondary: 275 25% 19%;
+    --secondary-foreground: 36 65% 95%;
+    --muted: 275 26% 16%;
+    --muted-foreground: 290 12% 70%;
+    --accent: 275 25% 19%;
+    --accent-foreground: 36 65% 95%;
+    --destructive: 9 90% 66%;
+    --destructive-foreground: 275 41% 9%;
+    --border: 275 22% 20%;
+    --input: 275 22% 26%;
+    --ring: 36 100% 62%;
   }
 
   * {
@@ -88,13 +66,17 @@ html.gallo-splash-pending body {
     font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
     /* Native form controls (checkbox / radio / select option highlight) use
-       the brand violet instead of the OS default blue. Inherited, so it
+       the brand colour instead of the OS default blue. Inherited, so it
        applies to every control app-wide; follows light/dark --primary. */
     accent-color: hsl(var(--primary));
   }
+  h1 {
+    font-family: var(--font-display), var(--font-instrument), sans-serif;
+    letter-spacing: -0.025em;
+  }
   /* Native <select> dropdown options: the browser renders the listbox and
      ignores accent-color, so the selected option highlights blue by default.
-     Tint the selected/hovered option to the brand violet (Chromium honors
+     Tint the selected/hovered option to the brand colour (Chromium honors
      <option> background styling). */
   option:checked,
   option:hover {
@@ -105,30 +87,6 @@ html.gallo-splash-pending body {
   ::selection {
     background: hsl(var(--primary) / 0.28);
   }
-}
-
-@keyframes gallo-shine {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
-}
-
-.gallo-wordmark {
-  background-image: linear-gradient(
-    105deg,
-    rgba(255, 255, 255, 0.18) 20%,
-    rgba(255, 255, 255, 0.92) 46%,
-    rgba(196, 181, 253, 0.95) 52%,
-    rgba(255, 255, 255, 0.18) 78%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gallo-shine 5.5s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallo-wordmark { animation: none; }
 }
 
 /* Landing mascot: idle float, a short wave on load, and a greeting bubble. */

@@ -23,7 +23,8 @@ import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/confirm-dialog";
 import { api, ApiError, type Deal, type DealStage } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { EggShape } from "@/components/dashboard/egg";
+import { cn, dayDate } from "@/lib/utils";
 import { ActionIcon } from "@/lib/action-icons";
 
 const STAGES: DealStage[] = [
@@ -124,8 +125,8 @@ export default function PipelinePage() {
     const moving = deals.find((d) => d.id === dealId);
     if (!moving || moving.stage === targetStage) return;
 
-    const targetMax = Math.max(0, ...byStage[targetStage].map((d) => d.sort_index));
-    const newSortIndex = targetMax + 1;
+    // The card lands on top of its new column, where the person is looking.
+    const newSortIndex = Math.min(1, ...byStage[targetStage].map((d) => d.sort_index)) - 1;
 
     setDeals((prev) =>
       prev.map((d) =>
@@ -150,7 +151,7 @@ export default function PipelinePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <Button asChild>
           <Link href={`/${locale}/pipeline/new`}>
@@ -167,6 +168,8 @@ export default function PipelinePage() {
       )}
 
       <DndContext
+        // Refocusing the card after a drop would scroll the page to it.
+        accessibility={{ restoreFocus: false }}
         sensors={sensors}
         collisionDetection={closestCorners}
         onDragStart={onDragStart}
@@ -217,13 +220,14 @@ function Column({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex min-h-[300px] flex-col rounded-xl border bg-card p-3 transition-colors",
-        isOver && "border-primary bg-primary/5",
+        "flex min-h-[300px] flex-col rounded-[1.75rem] bg-card p-3 transition-colors",
+        isOver && "ring-2 ring-primary",
       )}
     >
-      <div className="mb-3 flex items-center justify-between">
-        <div>
-          <div className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-sm font-semibold text-transparent dark:from-violet-400 dark:to-fuchsia-400">
+      <div className="mb-3 flex items-center gap-2.5">
+        <EggShape stage={stage} className="h-10 w-8 shrink-0" />
+        <div className="min-w-0">
+          <div className="truncate font-display text-base font-semibold tracking-tight">
             {label}
           </div>
           <div className="text-xs text-muted-foreground">
@@ -270,7 +274,7 @@ function DealCard({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "relative p-3",
+        "relative rounded-2xl border-0 bg-muted p-3",
         (dragging || isDragging) && "opacity-60 shadow-lg",
       )}
     >
@@ -293,7 +297,7 @@ function DealCard({
           </a>
         </div>
         <div className="mt-1 flex items-center justify-between text-xs">
-          <span className="font-mono text-muted-foreground">
+          <span className="text-sm font-semibold tabular-nums">
             {formatMoney(deal.value, deal.currency, locale)}
           </span>
           <Badge variant="outline" className="text-[10px]">
@@ -301,24 +305,24 @@ function DealCard({
           </Badge>
         </div>
         {deal.expected_close_date && (
-          <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-            {new Date(deal.expected_close_date).toLocaleDateString(locale)}
+          <div className="mt-1 text-xs text-muted-foreground">
+            {dayDate(deal.expected_close_date).toLocaleDateString(locale)}
           </div>
         )}
         {deal.next_action_at ? (
           <div className={cn(
-            "mt-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px]",
+            "mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs",
             new Date(deal.next_action_at) < new Date()
-              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+              ? "bg-coral text-ink"
               : new Date(deal.next_action_at).toDateString() === new Date().toDateString()
-              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+              ? "bg-sun text-ink"
+              : "bg-card text-muted-foreground",
           )}>
             <ActionIcon type={deal.next_action_type} className="h-3 w-3" />
             <span>{new Date(deal.next_action_at).toLocaleDateString(locale)}</span>
           </div>
         ) : (
-          <div className="mt-1.5 text-[10px] italic text-muted-foreground/40">
+          <div className="mt-1.5 text-xs text-muted-foreground">
             {t("noFollowUp")}
           </div>
         )}

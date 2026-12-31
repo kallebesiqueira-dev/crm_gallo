@@ -236,7 +236,7 @@ export function AssistantPanel({
         <div className="flex-1 overflow-y-auto px-4">
           {!hasConvo ? (
             <div className="flex flex-col gap-2 py-6">
-              <h2 className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-white dark:to-violet-200">
+              <h2 className="font-display text-2xl font-bold tracking-tight">
                 {t("hero")}
               </h2>
               <p className="text-sm text-muted-foreground">{t("empty")}</p>

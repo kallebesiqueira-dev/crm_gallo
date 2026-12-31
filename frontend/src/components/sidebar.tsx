@@ -36,12 +36,8 @@ import { cn } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 
 /**
- * App sidebar — a pinned "home" item followed by six professional groups, on a
- * deep-purple gradient (same in light and dark, per the brand). Item labels use
- * the existing `nav` i18n namespace; the GROUP headers are Italian for now and
- * move to i18n once the shared messages files are free. New entries join their
- * group as each feature ships (e.g. `inbox`/Comunicazioni, added by the
- * WhatsApp work, lives under Lavoro).
+ * App sidebar: a pinned "home" item and six collapsible groups on a floating
+ * night panel, the same in light and dark. Labels come from the `nav` messages.
  */
 type NavItem = { href: string; label: string; icon: LucideIcon | ComponentType<{ className?: string }> };
 
@@ -158,25 +154,20 @@ export function Sidebar() {
         title={collapsed ? tNav(label) : undefined}
         aria-label={collapsed ? tNav(label) : undefined}
         className={cn(
-          "group relative flex items-center rounded-md py-1 text-[13px] font-medium transition-colors",
-          collapsed ? "justify-center px-2" : "gap-2 px-2",
-          active
-            ? "bg-white/15 text-white shadow-sm"
-            : "text-violet-100/70 hover:bg-white/10 hover:text-white",
+          "group relative flex h-9 items-center rounded-full text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sun",
+          collapsed ? "justify-center px-2" : "gap-3 px-3",
+          active ? "bg-cream text-ink" : "text-cream/75 hover:bg-white/10 hover:text-cream",
         )}
       >
-        {active && !collapsed && (
-          <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-white" />
-        )}
         <Icon className="h-4 w-4 shrink-0" />
         {!collapsed && <span className="truncate">{tNav(label)}</span>}
         {badge && badge > 0 ? (
           collapsed ? (
-            <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[9px] font-bold text-white">
+            <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-sun text-[9px] font-bold text-ink">
               {badge > 99 ? "99" : badge}
             </span>
           ) : (
-            <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">
+            <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-sun px-1.5 text-xs font-bold text-ink">
               {badge > 99 ? "99+" : badge}
             </span>
           )
@@ -197,15 +188,15 @@ export function Sidebar() {
     <aside
       data-tour="nav"
       className={cn(
-        "hidden shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[hsl(var(--sidebar-from))] via-[hsl(var(--sidebar-via))] to-[hsl(var(--sidebar-to))] text-[hsl(var(--sidebar-foreground))] transition-[width] duration-300 ease-in-out md:flex",
-        collapsed ? "w-14" : "w-52",
+        "sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] shrink-0 flex-col rounded-[2rem] bg-[hsl(var(--sidebar))] text-[hsl(var(--sidebar-foreground))] transition-[width] duration-300 ease-in-out md:flex",
+        collapsed ? "w-16" : "w-60",
       )}
     >
       {/* Brand */}
       <div
         className={cn(
-          "flex items-center border-b border-white/10",
-          collapsed ? "justify-center px-2 py-2.5" : "gap-2 px-3 py-2.5",
+          "flex items-center",
+          collapsed ? "justify-center px-2 pb-2 pt-4" : "gap-2 px-4 pb-3 pt-4",
         )}
       >
         <Link
@@ -213,26 +204,13 @@ export function Sidebar() {
           aria-label={tApp("name")}
           className={cn("flex items-center", collapsed ? "" : "gap-2.5")}
         >
-          <Image
-            src="/gallo-logo.png"
-            alt=""
-            width={48}
-            height={48}
-            className="h-8 w-8 shrink-0 rounded-md object-contain"
-          />
-          {!collapsed && (
-            <div className="leading-tight">
-              <div className="text-sm font-semibold tracking-wide">GALLO</div>
-              <div className="text-[10px] font-medium uppercase tracking-wider text-violet-200/55">
-                CRM
-              </div>
-            </div>
-          )}
+          <Image src="/landing/mark.webp" alt="" width={80} height={80} className="h-10 w-10 shrink-0 rounded-[0.9rem]" />
+          {!collapsed && <span className="font-display text-xl font-bold tracking-tight">Gallo CRM</span>}
         </Link>
       </div>
 
       {/* Nav — pinned home, then the six groups */}
-      <nav className="flex-1 space-y-2 overflow-y-auto px-2 py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div>{renderItem(DASHBOARD_ITEM)}</div>
         {NAV_GROUPS.map((group) => {
           const shut = !collapsed && closedGroups[group.label];
@@ -246,7 +224,7 @@ export function Sidebar() {
                   onClick={() =>
                     setClosedGroups((prev) => ({ ...prev, [group.label]: !prev[group.label] }))
                   }
-                  className="flex w-full items-center justify-between px-2 pb-0.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-violet-200/45 hover:text-white"
+                  className="flex w-full items-center justify-between px-3 pb-1 pt-2 text-xs font-medium text-cream/60 outline-none hover:text-cream focus-visible:text-sun"
                 >
                   {tNav(`groups.${group.label.toLowerCase()}`)}
                   <ChevronDown className={cn("h-3 w-3 transition", shut && "-rotate-90")} />
@@ -262,15 +240,15 @@ export function Sidebar() {
       </nav>
 
       {/* Collapse / expand */}
-      <div className="border-t border-white/10 p-2">
+      <div className="p-3">
         <button
           type="button"
           onClick={toggle}
           aria-label={collapsed ? tApp("expandSidebar") : tApp("collapseSidebar")}
           title={collapsed ? tApp("expandSidebar") : tApp("collapseSidebar")}
           className={cn(
-            "flex w-full items-center rounded-md py-1.5 text-[13px] font-medium text-violet-100/70 transition-colors hover:bg-white/10 hover:text-white",
-            collapsed ? "justify-center px-2" : "gap-2 px-2",
+            "flex h-9 w-full items-center rounded-full text-sm font-medium text-cream/75 outline-none transition-colors hover:bg-white/10 hover:text-cream focus-visible:ring-2 focus-visible:ring-sun",
+            collapsed ? "justify-center px-2" : "gap-3 px-3",
           )}
         >
           {collapsed ? (

@@ -187,7 +187,7 @@ function CookieCategory({
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-      <ul className="mt-2 ml-5 list-disc space-y-1 text-xs text-muted-foreground/80">
+      <ul className="mt-2 ml-5 list-disc space-y-1 text-xs text-muted-foreground">
         {examples.map((e) => (
           <li key={e}>{e}</li>
         ))}

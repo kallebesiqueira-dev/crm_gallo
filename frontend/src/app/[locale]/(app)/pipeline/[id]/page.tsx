@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { dayDate } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 import { useConfirm } from "@/components/confirm-dialog";
 import { ActivityTimeline } from "@/components/activity-timeline";
@@ -167,7 +168,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
               label={t("expectedClose")}
               value={
                 deal.expected_close_date
-                  ? new Date(deal.expected_close_date).toLocaleDateString(locale)
+                  ? dayDate(deal.expected_close_date).toLocaleDateString(locale)
                   : null
               }
             />

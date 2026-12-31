@@ -7,8 +7,8 @@
   },
   "app": {
     "name": "GALLO CRM",
-    "collapseSidebar": "Collapse",
-    "expandSidebar": "Expandir barra lateral",
+    "collapseSidebar": "Contraer menú",
+    "expandSidebar": "Expandir menú",
     "tagline": "CRM impulsado por IA para empresas modernas"
   },
   "nav": {
@@ -211,12 +211,10 @@
     "loginNotVerified": "Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada para el enlace de confirmación."
   },
   "dashboard": {
-    "welcome": "Bienvenido a tu panel de CRM. Gestiona leads, clientes, negocios e insights de IA.",
     "totalLeads": "Total de leads",
     "totalCustomers": "Total de clientes",
     "totalDeals": "Total de negocios",
     "pipelineValue": "Valor del pipeline",
-    "openTasks": "Tareas abiertas",
     "conversionRate": "Tasa de conversión",
     "leadsByStage": "Leads por etapa",
     "leadsCreated": "Leads creados",
@@ -245,7 +243,21 @@
     "outstanding": "Pendientes",
     "accepted": "Aceptado",
     "rejected": "Rechazado",
-    "customizeHint": "Secciones visibles"
+    "customizeHint": "Secciones visibles",
+    "morning": "Buenos días, {name}",
+    "afternoon": "Buenas tardes, {name}",
+    "evening": "Buenas noches, {name}",
+    "nextUp": "Tu próximo paso",
+    "late": "Atrasado",
+    "today": "Hoy",
+    "allClear": "Todo al día. Date una vuelta.",
+    "openDeal": "Abrir negocio",
+    "seeDay": "Ver el día",
+    "wonMonth": "Ganado este mes",
+    "vsLast": "{value} respecto al mes pasado",
+    "nest": "El nido",
+    "nestHint": "Cuanto más grande el huevo, más dinero en la etapa.",
+    "done": "Completar"
   },
   "leads": {
     "firstName": "Nombre",
@@ -895,283 +907,29 @@
     "select": "Seleccionar"
   },
   "marketing": {
-    "scroll": {
-      "eyebrow": "El recorrido",
-      "title": "Del primer hola a la firma",
-      "steps": {
-        "capture": {"title": "Captar", "body": "Los leads llegan de formularios, importaciones o la bandeja — ya puntuados, con el siguiente paso."},
-        "work": {"title": "Mover el tablero", "body": "Vencidos, para hoy o parados: todo en un sitio, no en una hoja de cálculo."},
-        "propose": {"title": "Proponer", "body": "Presupuestos y contratos se quedan en el negocio, en la moneda que el cliente paga."},
-        "close": {"title": "Cerrar", "body": "Firma dentro del producto. La lista de mañana dice a quién llamar."}
-      }
-    },
-    "benefitFreeTier": "Gratis para siempre para hasta 2 usuarios",
-    "benefitNoCard": "Sin tarjeta de crédito",
-    "benefitCancel": "Cancela cuando quieras, tus datos son tuyos",
     "seePricing": "Ver precios",
     "backToLogin": "Volver al inicio de sesión",
-    "noCardRequired": "Sin tarjeta para el plan Free",
-    "securePayment": "Pago seguro vía Stripe",
-    "vatIncluded": "IVA calculado en el checkout",
-    "heroEyebrow": "¡Hola!",
-    "heroHeadlineLine1": "El CRM hecho",
-    "heroHeadlineLine2": "para quien vende de verdad.",
-    "heroBadgeTitle": "Amado por equipos comerciales",
-    "heroBadgeSubtitle": "Mejor CRM con IA · 2026",
-    "heroSubheadline": "Sigue leads, lleva tu pipeline y cierra más negocios con un copiloto IA integrado — en 7 idiomas, con privacidad nivel europeo.",
-    "ctaPrimary": "Empezar gratis",
-    "ctaSecondary": "Ver precios",
-    "heroTrustline": "Gratis para siempre para 2 usuarios · Sin tarjeta · Cancela cuando quieras",
-    "navManifesto": "Manifiesto",
-    "navAbout": "Quiénes somos",
-    "navValues": "Valores",
-    "navFeatures": "Funcionalidades",
-    "navPricing": "Precios",
-    "navFaq": "FAQ",
-    "manifesto": {
-      "eyebrow": "Nuestro objetivo",
-      "line1": "No somos solo un CRM.",
-      "line2": "El límite es tu creatividad.",
-      "line3": "Conecta cualquier cosa, automatiza todo. Gallo CRM es la plataforma que se adapta a tu forma de trabajar — no al revés.",
-      "pillars": {
-        "connect": {
-          "title": "Conecta cualquier cosa",
-          "body": "API REST, webhooks salientes y WhatsApp — conecta los canales que tus clientes realmente usan."
-        },
-        "automate": {
-          "title": "Automatiza todo",
-          "body": "Flujos visuales que reaccionan a cada evento del pipeline. Sin escribir una sola línea."
-        },
-        "create": {
-          "title": "Crea sin límites",
-          "body": "Open source y extensible. Tu equipo moldea la herramienta — no al revés."
-        }
-      }
-    },
-    "about": {
-      "eyebrow": "Quiénes somos",
-      "title": "Construimos el CRM que siempre quisimos tener.",
-      "lead": "Somos un pequeño equipo europeo de ingenieros y comerciales convencidos de que un buen CRM debe desaparecer detrás del trabajo real, no añadir fricción.",
-      "body": "Pasamos por startups B2B y agencias multilingües donde las herramientas comerciales eran pesadas, caras y nunca realmente localizadas. Así que construimos una distinta: open source, IA-nativa, multilingüe desde el primer día y con privacidad europea en el centro. Gallo CRM es nuestra respuesta — un copiloto honesto para quien vende.",
-      "missionTitle": "Nuestra misión",
-      "missionSubtitle": "Por qué existimos",
-      "missionBody": "Permitir que cada equipo comercial — desde el fundador en solitario hasta el grupo enterprise — cierre más negocios con una herramienta que entiende su idioma, respeta sus datos y crece con ellos.",
-      "mini": {
-        "1": {
-          "value": "2025",
-          "label": "Año de fundación"
-        },
-        "2": {
-          "value": "7",
-          "label": "Idiomas nativos"
-        },
-        "3": {
-          "value": "100%",
-          "label": "Open source"
-        }
-      },
-      "timeline": {
-        "1": {
-          "year": "2025",
-          "title": "Nace Gallo CRM",
-          "body": "El primer prototipo cobra vida: pipeline, lead scoring con IA y UI en 3 idiomas."
-        },
-        "2": {
-          "year": "2026",
-          "title": "Lanzamiento público",
-          "body": "Open source bajo AGPL-3.0, 7 idiomas nativos, multiinquilino, automatizaciones e integración Stripe."
-        },
-        "3": {
-          "year": "Próximos pasos",
-          "title": "Integraciones y móvil",
-          "body": "Sincronización de correo/calendario externos (Gmail, Outlook), canal de WhatsApp y app móvil en camino."
-        }
-      }
-    },
-    "values": {
-      "eyebrow": "Nuestros valores",
-      "title": "Lo que nos guía cada día.",
-      "subtitle": "No son palabras en una diapositiva: son los principios que deciden cómo escribimos código, cómo tratamos tus datos y cómo hablamos con quien nos elige.",
-      "items": {
-        "customer": {
-          "title": "Cliente en el centro",
-          "body": "Cada función nace escuchando a equipos comerciales reales. Sin funciones vanidosas, sin upsell agresivo."
-        },
-        "privacy": {
-          "title": "Privacidad europea",
-          "body": "Datos residentes en la UE, GDPR-ready, sin tracking oculto. Tus datos son tuyos, y punto."
-        },
-        "openSource": {
-          "title": "Open source",
-          "body": "Publicado bajo AGPL-3.0. Léelo, modifícalo, auto-hospédalo. Sin lock-in propietario, nunca."
-        },
-        "ethicalAi": {
-          "title": "IA ética y transparente",
-          "body": "Siempre decimos qué modelo corre, cuándo entra y por qué. Sin magia, sin caja negra."
-        },
-        "multilingual": {
-          "title": "Multilingüe de verdad",
-          "body": "7 idiomas traducidos a mano, nunca generados por máquina. Tu equipo francés y alemán se sienten igual de en casa."
-        },
-        "transparency": {
-          "title": "Transparencia radical",
-          "body": "Roadmap pública, precios claros, facturación simple. Sin sorpresas a fin de mes."
-        }
-      }
-    },
-    "comparison": {
-      "eyebrow": "Por qué Gallo",
-      "titlePre": "Mientras otros CRM te obligan a usar tres herramientas distintas,",
-      "titleAccent": "Gallo te lo da todo en uno.",
-      "subtitle": "IA, automatizaciones, datos, soporte y recorridos del cliente integrados — todo trabajando junto, a tu ritmo.",
-      "left": {
-        "headerPre": "Otros",
-        "headerAccent": "CRM's",
-        "subtitle": "Toca cruzar los dedos para que todo funcione.",
-        "items": {
-          "automation": {
-            "title": "Automatización",
-            "body": "Solo reglas básicas, sin inteligencia integrada."
-          },
-          "growth": {
-            "title": "Crecimiento",
-            "body": "Depende de ajustes manuales y plugins externos."
-          }
-        }
-      },
-      "right": {
-        "headerPre": "CRM",
-        "headerAccent": "Gallo",
-        "subtitle": "Es todo en uno. Es del Gallo.",
-        "items": {
-          "automation": {
-            "title": "Automatización",
-            "body": "Con IA, intent y sentiment integrados de fábrica."
-          },
-          "growth": {
-            "title": "Crecimiento",
-            "body": "Fluido, escala contigo sin configuración oculta."
-          }
-        }
-      }
-    },
-    "footerTagline": "CRM impulsado por IA, hecho para equipos comerciales modernos. Open source bajo AGPL-3.0.",
-    "footerProduct": "Producto",
-    "footerLegal": "Legal",
-    "footerCompany": "Empresa",
     "footerTerms": "Términos de servicio",
     "footerPrivacy": "Política de privacidad",
     "footerCookies": "Cookies",
     "footerSecurity": "Seguridad",
-    "footerBusinessName": "Razón social",
-    "footerVAT": "CIF/VAT",
-    "footerAddress": "Dirección",
-    "footerPhone": "Teléfono",
-    "footerEmail": "Email",
-    "footerWebsite": "Sitio",
-    "footerRightsReserved": "Todos los derechos reservados",
-    "footerPartnersBadge": "Tech Partners",
-    "footerPartnersTitle": "Construido con los mejores.",
-    "footerPartnersBody": "Seguridad, IA, pagos e infraestructura entregados por socios enterprise — los mismos en los que confían los equipos Fortune 500.",
-    "footerPartners": {
-      "security": "Seguridad",
-      "ai": "Inteligencia artificial",
-      "payments": "Pagos",
-      "infrastructure": "Infraestructura",
-      "privacy": "Privacidad"
-    },
-    "feature": {
-      "ai": {
-        "eyebrow": "Copiloto IA",
-        "title": "Una IA que conoce tu pipeline tan bien como tú.",
-        "body": "Puntúa cada lead, redacta correos de seguimiento y muestra la próxima mejor acción — impulsado por IA avanzada y basado en tus datos del CRM.",
-        "bullet": {
-          "1": "Scoring de lead con probabilidad de conversión y análisis de riesgo",
-          "2": "Correos de seguimiento en un clic en el idioma del cliente",
-          "3": "Fallback heurístico cuando estás sin conexión o sin crédito"
-        }
-      },
-      "pipeline": {
-        "eyebrow": "Pipeline que funciona",
-        "title": "Arrastra, suelta, gana. Tu kanban, hecho para ventas.",
-        "body": "Construye el pipeline que encaja con tu equipo. Mueve negocios entre etapas, ve forecasts ponderados de un vistazo y nunca pierdas un seguimiento.",
-        "bullet": {
-          "1": "Negocios multi-moneda con probabilidad ponderada",
-          "2": "Borrado suave con Papelera — restaura todo en un clic",
-          "3": "Desglose por etapa, tasas de conversión y forecasts"
-        }
-      },
-      "intl": {
-        "eyebrow": "Realmente multilingüe",
-        "title": "Vende en el idioma de tu cliente. En los siete.",
-        "body": "Cambia la UI, el asistente y los correos salientes entre English, Português, Deutsch, Français, Italiano, Español y Rumantsch — sin perder el contexto.",
-        "bullet": {
-          "1": "7 idiomas totalmente traducidos, sin fallback automático",
-          "2": "Preferencia de idioma por usuario",
-          "3": "Compatible con residencia de datos UE, GDPR"
-        }
-      }
-    },
-    "mobileShowcase": {
-      "badge": "Adaptable",
-      "headline": "Tu CRM en el bolsillo — en 7 idiomas",
-      "description": "GALLO CRM es responsive de principio a fin: la misma experiencia rápida y enfocada en el móvil entre reuniones o en tu escritorio — traducido a todos los idiomas disponibles.",
-      "point1": "Diseñado mobile-first — cada pantalla se adapta del móvil al escritorio",
-      "point2": "Gestiona tu pipeline, registra seguimientos y cierra tratos sobre la marcha",
-      "point3": "Totalmente traducido a 7 idiomas europeos"
-    }
+    "footerVAT": "CIF/VAT"
   },
   "pricing": {
-    "signIn": "Iniciar sesión",
-    "getStarted": "Empezar",
-    "pricingEyebrow": "Precios",
-    "heroBadge": "Nuevo — Premium con 14 días de prueba",
-    "heroTitle": "Precios que escalan con tu equipo.",
-    "heroSubtitle": "Empieza gratis con dos puestos. Mejora cuando necesites funciones avanzadas — mensual o anual vía Stripe.",
     "monthly": "Mensual",
     "yearly": "Anual",
-    "free": "Gratis",
     "perUserPerMonth": "/ usuario / mes",
     "freeCtaSubtext": "Hasta 2 usuarios · para siempre",
-    "billedMonthly": "Facturación mensual",
     "billedYearly": "Facturación anual {total} (-20%)",
     "trialBadge": "{days} días de prueba gratis",
     "startFree": "Empezar gratis",
     "choose": "Elegir plan",
     "redirecting": "Redirigiendo…",
     "mostPopular": "Más popular",
-    "compareTitle": "Comparar funcionalidades",
-    "compareSubtitle": "Todo del Free, más lo que desbloqueas en cada plan.",
-    "feature": "Funcionalidad",
-    "matrix": {
-      "users": "Usuarios",
-      "upTo": "Hasta {n}",
-      "unlimited": "Ilimitado",
-      "coreCrm": "Leads, clientes, negocios, pipeline",
-      "reports": "Informes y gráficos",
-      "automations": "Automatizaciones de workflow",
-      "api": "API + Webhooks",
-      "support": "Soporte",
-      "supportDedicated": "Dedicado",
-      "supportPriority": "Prioritario",
-      "supportEmail": "Email",
-      "contracts": "Contratos y firma electrónica",
-      "audit": "Registro de auditoría",
-      "aiCredits": "Créditos de IA"
-    },
-    "faqTitle": "Preguntas frecuentes",
     "faq": {
       "1": {
         "q": "¿Puedo usar el plan Free para siempre?",
         "a": "Sí. El plan Free es completo para hasta dos usuarios, sin límite de tiempo y sin tarjeta de crédito."
-      },
-      "2": {
-        "q": "¿Qué pasa cuando añado un tercer usuario?",
-        "a": "Pediremos a un admin que mejore a Standard o Premium antes de que el nuevo usuario pueda registrarse. Los usuarios actuales siguen sin interrupción."
-      },
-      "3": {
-        "q": "¿Qué métodos de pago aceptáis?",
-        "a": "Todas las tarjetas principales vía Stripe Checkout. SEPA y transferencia bancaria disponibles bajo petición para planes anuales."
       },
       "4": {
         "q": "¿Puedo cancelar cuando quiera?",
@@ -1181,29 +939,11 @@
         "q": "¿Son míos mis datos de verdad?",
         "a": "Absolutamente. Somos open source bajo AGPL-3.0. Exporta tus datos cuando quieras; tras cancelar los guardamos 30 días por seguridad y los borramos a petición."
       },
-      "6": {
-        "q": "¿Cómo funciona el AI scoring?",
-        "a": "Cada lead recibe un puntaje 0-100 basado en los campos completados, actividades registradas y contexto histórico. Usamos un modelo de IA avanzado para el razonamiento y un fallback heurístico si el provider está offline. Transparente: siempre ves qué modelo respondió y sobre qué datos."
-      },
       "7": {
         "q": "¿Puedo self-hostar Gallo CRM?",
         "a": "Sí. El código es público bajo AGPL-3.0. Clona el repo, ejecuta docker compose up y tu instancia está lista en 5 minutos. Mantenemos imágenes Docker actualizadas, desplegables en cualquier host Docker."
-      },
-      "8": {
-        "q": "¿Qué integraciones están disponibles?",
-        "a": "Stripe para facturación, WhatsApp Business para mensajes, además de una API REST y webhooks salientes para integraciones custom. Sincronización de email y calendario, Slack y más están en la roadmap pública."
-      },
-      "9": {
-        "q": "¿Gallo CRM cumple con el GDPR?",
-        "a": "Sí. Datos alojados en la UE, cifrado at-rest y in-transit, logs de auditoría inmutables, exportación self-service y derecho al olvido implementado. Data Processing Agreement disponible en los planes Premium."
-      },
-      "10": {
-        "q": "¿Qué incluye el soporte Premium?",
-        "a": "Soporte por email con objetivo de respuesta en 4 horas hábiles, un onboarding guiado de 90 minutos y un account manager dedicado para equipos 10+."
       }
     },
-    "ctaTitle": "¿Listo para tomarte en serio tu pipeline?",
-    "ctaSubtitle": "Regístrate gratis en menos de 30 segundos. Mejora solo cuando lo necesites.",
     "stripeNotConfigured": "Stripe aún no está configurado en este entorno. El plan Free sigue funcionando.",
     "checkoutCanceled": "Checkout cancelado. No se ha realizado ningún cargo.",
     "plans": {
@@ -1260,7 +1000,8 @@
           "Gerente de cuenta dedicado"
         ]
       }
-    }
+    },
+    "free": "Gratis"
   },
   "billing": {
     "title": "Facturación",
@@ -1765,5 +1506,58 @@
     "done": "Finalizar",
     "progress": "{step} / {total}",
     "replay": "Ver el recorrido de nuevo"
+  },
+  "landing": {
+    "title1": "Despierta",
+    "title2": "vendiendo.",
+    "sub": "El CRM que canta cuando toca actuar.",
+    "openDemo": "Abrir la demo",
+    "demoNote": "Sin contraseña. Un espacio solo tuyo durante 24 horas.",
+    "opening": "Eclosionando…",
+    "demoError": "La demo no se abrió. Inténtalo de nuevo en un minuto.",
+    "signIn": "Entrar",
+    "start": "Crear cuenta",
+    "menuProduct": "Por dentro",
+    "menuPlans": "Planes",
+    "stat1": "idiomas",
+    "stat2": "clic hasta la demo",
+    "stat3": "para dos personas",
+    "stat4": "código abierto",
+    "cardTodayT": "Hora de llamar",
+    "cardTodayD": "El día empieza por la próxima acción.",
+    "cardFunnelT": "Todo en el nido",
+    "cardFunnelD": "Cada negocio, una etapa clara.",
+    "cardTalkT": "Conversación caliente",
+    "cardTalkD": "WhatsApp al lado del negocio.",
+    "cardQuoteT": "Sello de oro",
+    "cardQuoteD": "De la propuesta a la firma.",
+    "statement": "El gallo no espera al despertador. Tu próximo cliente tampoco.",
+    "walkTitle": "Del primer hola al huevo de oro",
+    "walk1": "Hola",
+    "walk2": "Charla",
+    "walk3": "Propuesta",
+    "walk4": "Acuerdo",
+    "walk5": "Huevo de oro",
+    "rowsLabel": "Qué hay en el nido",
+    "row1T": "Hoy",
+    "row1D": "Qué hacer ahora",
+    "row2T": "Embudo",
+    "row2D": "Arrastra hasta el sí",
+    "row3T": "Mensajes",
+    "row3D": "WhatsApp del equipo",
+    "row4T": "Propuestas",
+    "row4D": "PDF listo",
+    "row5T": "Asistente",
+    "row5D": "Pregunta y responde",
+    "push1": "Menos planilla",
+    "push2": "Más huevos de oro",
+    "plansTitle": "Empieza con un huevo",
+    "plansMore": "Todo el plan",
+    "ctaTitle": "Quiquiriquí. Te toca.",
+    "screenAlt": "Panel de CRM Gallo con los datos de la demo",
+    "roosterAlt": "El gallo de CRM Gallo con un huevo común y un huevo de oro",
+    "next": "Siguiente",
+    "scrollDown": "Bajar",
+    "source": "Código en GitHub"
   }
 }

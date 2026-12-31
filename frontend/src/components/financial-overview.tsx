@@ -47,7 +47,7 @@ export function FinancialOverview({ stats }: { stats: DashboardStats | null }) {
               </div>
             )}
             <div className="mt-3 space-y-1.5 text-xs">
-              <LegendRow color="bg-violet-500" label={t("openLabel")} value={eur2.format(q?.open_eur ?? 0)} />
+              <LegendRow color="bg-dusk" label={t("openLabel")} value={eur2.format(q?.open_eur ?? 0)} />
               <LegendRow color="bg-rose-500" label={t("overdue")} value={eur2.format(q?.overdue_eur ?? 0)} />
             </div>
           </div>
@@ -61,8 +61,8 @@ export function FinancialOverview({ stats }: { stats: DashboardStats | null }) {
         <div className="mt-2 flex items-center gap-4">
           <CitazioniRings q={q} />
           <div className="min-w-0 flex-1 space-y-2 text-xs">
-            <LegendRow color="bg-violet-500" label={t("outstanding")} value={eur2.format(q?.outstanding_eur ?? 0)} />
-            <LegendRow color="bg-fuchsia-500" label={t("accepted")} value={eur2.format(q?.accepted_eur ?? 0)} />
+            <LegendRow color="bg-dusk" label={t("outstanding")} value={eur2.format(q?.outstanding_eur ?? 0)} />
+            <LegendRow color="bg-sun" label={t("accepted")} value={eur2.format(q?.accepted_eur ?? 0)} />
             <LegendRow color="bg-rose-400" label={t("rejected")} value={eur2.format(q?.rejected_eur ?? 0)} />
           </div>
         </div>
@@ -77,7 +77,7 @@ function Panel({ className, children }: { className?: string; children: React.Re
       className={cn(
         "rounded-2xl border bg-card shadow-sm",
         "border-border",
-        "dark:border-white/10 dark:bg-[#1d1545] dark:shadow-[0_8px_40px_-12px_rgba(139,92,246,0.25)]",
+        "dark:border-white/10 dark:bg-card",
         className,
       )}
     >
@@ -138,7 +138,7 @@ function PaymentsBars({
               against; the bar aligns to the bottom. */}
           <div className="flex w-full flex-1 items-end">
             <div
-              className="w-full rounded-t-md bg-gradient-to-t from-violet-600 to-fuchsia-400 transition-all hover:opacity-80"
+              className="w-full rounded-t-md bg-dusk transition-all hover:opacity-80"
               style={{ height: `${Math.max(2, (d.value_eur / max) * 100)}%` }}
               title={`${d.month}: ${d.value_eur}`}
             />
@@ -169,8 +169,8 @@ function DonutOpen({ pct }: { pct: number }) {
         />
         <defs>
           <linearGradient id="donutOpen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#d946ef" />
+            <stop offset="0%" stopColor="#6a3df0" />
+            <stop offset="100%" stopColor="#ffb23e" />
           </linearGradient>
         </defs>
       </svg>
@@ -183,9 +183,9 @@ function CitazioniRings({ q }: { q?: DashboardStats["quotes"] }) {
   const total = q?.total_eur ?? 0;
   const frac = (v: number) => (total > 0 ? v / total : 0);
   const rings = [
-    { r: 40, color: "#8b5cf6", f: frac(q?.outstanding_eur ?? 0) },
-    { r: 31, color: "#d946ef", f: frac(q?.accepted_eur ?? 0) },
-    { r: 22, color: "#fb7185", f: frac(q?.rejected_eur ?? 0) },
+    { r: 40, color: "#6a3df0", f: frac(q?.outstanding_eur ?? 0) },
+    { r: 31, color: "#ffb23e", f: frac(q?.accepted_eur ?? 0) },
+    { r: 22, color: "#ff5b3a", f: frac(q?.rejected_eur ?? 0) },
   ];
   return (
     <svg viewBox="0 0 100 100" className="h-28 w-28 -rotate-90">

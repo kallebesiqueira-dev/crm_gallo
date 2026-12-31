@@ -18,12 +18,12 @@ const PLAN_STYLE: Record<PlanId, { className: string; Icon: typeof Crown }> = {
   },
   business: {
     className:
-      "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+      "border-dusk/30 bg-dusk/10 text-dusk dark:text-[#b7a2ff]",
     Icon: Briefcase,
   },
   premium: {
     className:
-      "border-amber-500/30 bg-gradient-to-r from-amber-500/15 to-fuchsia-500/15 text-amber-700 dark:text-amber-300",
+      "border-sun/50 bg-sun/25 text-foreground",
     Icon: Crown,
   },
 };

@@ -101,7 +101,7 @@ export function AvatarUpload({
           <img src={url} alt="" className="h-full w-full object-cover" />
         ) : (
           <span
-            className="grid h-full w-full place-items-center bg-gradient-to-br from-violet-500 to-fuchsia-500 font-semibold text-white"
+            className="grid h-full w-full place-items-center bg-dusk font-semibold text-white"
             style={{ fontSize: size / 2.6 }}
           >
             {fallback}

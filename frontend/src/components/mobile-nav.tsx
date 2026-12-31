@@ -78,8 +78,8 @@ export function MobileNav() {
               onClick={() => setOpen(false)}
               aria-hidden="true"
             />
-            <div className="absolute inset-y-0 left-0 flex w-72 max-w-[82vw] flex-col border-r bg-card shadow-xl">
-              <div className="flex items-center justify-between border-b px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+            <div className="absolute inset-y-0 left-0 flex w-72 max-w-[82vw] flex-col rounded-r-[2rem] bg-ink text-cream shadow-xl">
+              <div className="flex items-center justify-between px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link
                   href={`/${locale}/dashboard`}
                   onClick={() => setOpen(false)}
@@ -87,19 +87,19 @@ export function MobileNav() {
                   aria-label={tApp("name")}
                 >
                   <Image
-                    src="/gallo-logo.png"
+                    src="/landing/mark.webp"
                     alt={tApp("name")}
-                    width={32}
-                    height={32}
-                    className="h-8 w-8 rounded-lg object-contain"
+                    width={80}
+                    height={80}
+                    className="h-10 w-10 rounded-[0.9rem]"
                   />
-                  <span className="text-sm font-semibold">GALLO CRM</span>
+                  <span className="font-display text-xl font-bold tracking-tight">Gallo CRM</span>
                 </Link>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
-                  className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="grid h-8 w-8 place-items-center rounded-full text-cream/75 transition-colors hover:bg-white/10 hover:text-cream"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -114,10 +114,10 @@ export function MobileNav() {
                       href={fullPath}
                       onClick={() => setOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                        "flex min-h-11 items-center gap-3 rounded-full px-4 text-base font-medium transition-colors",
                         active
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                          ? "bg-cream text-ink"
+                          : "text-cream/80 hover:bg-white/10 hover:text-cream",
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" />

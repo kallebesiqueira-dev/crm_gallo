@@ -241,7 +241,7 @@ export function PipelinesCard({ canManage }: Props) {
                       <div className="flex items-center gap-2 font-medium">
                         {p.name}
                         {p.is_default && (
-                          <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                          <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                             <Star className="h-3 w-3" />
                             {t("default")}
                           </span>
@@ -383,8 +383,8 @@ export function PipelinesCard({ canManage }: Props) {
                           key={s.id}
                           className={cn(
                             "flex items-center gap-1 rounded-full px-2 py-0.5 text-xs",
-                            s.is_won && "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-                            s.is_lost && "bg-destructive/15 text-destructive",
+                            s.is_won && "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+                            s.is_lost && "bg-red-500/15 text-red-800 dark:text-red-300",
                             !s.is_won && !s.is_lost && "bg-muted text-foreground",
                           )}
                         >
