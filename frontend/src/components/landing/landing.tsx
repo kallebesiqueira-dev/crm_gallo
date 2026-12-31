@@ -85,7 +85,7 @@ function Hero() {
         </nav>
         <Link
           href={`/${locale}/login`}
-          className="grid h-10 place-items-center rounded-full bg-ink/25 px-4 text-sm font-medium backdrop-blur-md md:hidden"
+          className="grid h-10 place-items-center rounded-full bg-ink/25 px-4 text-sm font-medium backdrop-blur-md max-[24rem]:px-2.5 max-[24rem]:text-xs md:hidden"
         >
           {t("signIn")}
         </Link>
@@ -123,7 +123,7 @@ function Hero() {
         initial={{ y: "22%", opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 1.2, delay: 0.15, ease: EASE }}
-        className="pointer-events-none relative z-0 -mx-2 mt-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mx-auto lg:mt-0 lg:w-[min(70cqw,118vh,68rem)]"
+        className="pointer-events-none relative z-0 mx-2 mt-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mx-auto lg:mt-0 lg:w-[min(70cqw,118vh,68rem)]"
       >
         <RoosterWithEggs alt={t("roosterAlt")} crow={crow} className="w-full" />
       </motion.div>

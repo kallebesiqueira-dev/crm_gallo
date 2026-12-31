@@ -3,10 +3,11 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
-import { PostHogProvider } from "@/components/posthog-provider";
+import { CookieNotice } from "@/components/cookie-notice";
 import { QueryProvider } from "@/components/query-provider";
 import { SentryBoot } from "@/sentry/sentry-boot";
 import { ToastProvider } from "@/components/toast-provider";
+import { UsageStats } from "@/components/usage-stats";
 import { locales, type Locale } from "@/i18n/config";
 
 // Served from the repository, so a build never waits on Google Fonts.
@@ -48,8 +49,10 @@ export default async function LocaleLayout({
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <ToastProvider>
               <QueryProvider>
-                <PostHogProvider>{children}</PostHogProvider>
+                {children}
               </QueryProvider>
+              <CookieNotice />
+              <UsageStats />
             </ToastProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

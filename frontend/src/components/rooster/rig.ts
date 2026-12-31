@@ -15,19 +15,19 @@ const BUST = { src: "/landing/rooster-bust.webp", art: { x: 360, y: 0, w: 680, h
 
 export const SCENES = {
   bust: { ...BUST, still: BUST.src },
-  /** Same bust, cut by the disc of the chat button. */
-  button: { ...BUST, still: "/landing/rooster-button.webp", round: true },
+  /** Same bust in the disc of the chat button, without the tail and the logo it would cut in half. */
+  button: { ...BUST, src: "/landing/rooster-chat.webp", still: "/landing/rooster-button.webp", round: true },
   /** Both hands, for the top of the landing. */
   hands: {
     src: "/landing/rooster-hands.webp",
     still: "/landing/rooster-hands.webp",
-    art: { x: 111, y: 21, w: 1173, h: 691 },
+    art: { x: 111, y: 21, w: 1193, h: 691 },
     view: { x: 111, y: -9, w: 1173, h: 721 },
   },
   /** One hand calls you over, for the sign-in pages. */
   come: {
-    src: "/landing/rooster-come.webp",
-    still: "/landing/rooster-come.webp",
+    src: "/landing/rooster-hands.webp",
+    still: "/landing/rooster-hands.webp",
     art: { x: 111, y: 21, w: 1193, h: 691 },
     view: { x: 111, y: -9, w: 1193, h: 721 },
     calls: true,

@@ -9,21 +9,17 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Menü einklappen",
     "expandSidebar": "Menü ausklappen",
-    "tagline": "KI-gestütztes CRM für moderne Unternehmen",
     "switchOrg": "Organisation wechseln",
     "newOrg": "Neue Organisation",
     "orgName": "Name der Organisation",
-    "create": "Erstellen",
-    "help": "Hilfe"
+    "create": "Erstellen"
   },
   "nav": {
     "dashboard": "Dashboard",
     "leads": "Leads",
     "customers": "Kunden",
-    "deals": "Deals",
     "pipeline": "Pipeline",
     "tasks": "Aufgaben",
-    "calendar": "Kalender",
     "quotes": "Angebote",
     "contracts": "Verträge",
     "documents": "Dokumente",
@@ -32,17 +28,13 @@
     "reports": "Berichte",
     "billing": "Abrechnung",
     "settings": "Einstellungen",
-    "team": "Team",
     "trash": "Papierkorb",
     "audit": "Audit-Log",
     "companies": "Unternehmen",
     "duplicates": "Duplikate",
-    "forms": "Formulare",
     "inbox": "WhatsApp",
     "performance": "Leistung",
-    "automations": "Automatisierungen",
     "products": "Produkte",
-    "notifications": "Benachrichtigungen",
     "groups": {
       "vendite": "Vertrieb",
       "clienti": "Kunden",
@@ -223,12 +215,8 @@
   },
   "dashboard": {
     "totalLeads": "Leads insgesamt",
-    "totalCustomers": "Kunden insgesamt",
-    "totalDeals": "Deals insgesamt",
     "pipelineValue": "Pipeline-Wert",
     "conversionRate": "Konversionsrate",
-    "leadsByStage": "Leads nach Phase",
-    "leadsCreated": "Leads erstellt",
     "noData": "Noch keine Daten",
     "pipeline": "Pipeline",
     "myTasks": "Meine Aufgaben",
@@ -240,12 +228,10 @@
     "newActivity": "Neue Aufgabe",
     "pipelineTasks": "Pipeline & Aufgaben",
     "viewCalendar": "Kalender öffnen",
-    "summary": "Übersicht",
     "recentDocuments": "Letzte Dokumente",
     "noDocuments": "Noch keine Dokumente.",
     "financialOverview": "Finanzübersicht",
     "payments": "Zahlungen",
-    "total": "Gesamt",
     "openAmounts": "Offene Beträge",
     "openLabel": "Offen",
     "overdue": "Überfällig",
@@ -728,12 +714,10 @@
     "apply": "Anwenden",
     "noResults": "Keine Audit-Einträge passen zu diesen Filtern.",
     "system": "System",
-    "forbidden": "Das Audit-Log ist nur für Admins/Manager.",
     "colWhen": "Wann",
     "colActor": "Akteur",
     "colAction": "Aktion",
     "colEntity": "Entität",
-    "colMetadata": "Metadaten",
     "showingRange": "Anzeige {from}–{to}",
     "prev": "Zurück",
     "next": "Weiter",
@@ -783,7 +767,6 @@
     "leads": "Leads",
     "salesFunnel": "Sales Funnel",
     "breakdownByCurrency": "Aufschlüsselung nach Währung",
-    "summary": "Zusammenfassung",
     "totalLeads": "Leads insgesamt",
     "totalDeals": "Deals insgesamt",
     "totalCustomers": "Kunden insgesamt",
@@ -842,7 +825,6 @@
     "supersededBy": "Eine neuere Version ersetzt dieses Angebot.",
     "confirmDelete": "Dieses Angebot löschen? Dies kann nicht rückgängig gemacht werden.",
     "details": "Details",
-    "created": "Erstellt",
     "createContract": "Vertrag erstellen",
     "removeLine": "Zeile entfernen"
   },
@@ -893,8 +875,7 @@
     "yes": "Ja",
     "no": "Nein",
     "sourceQuote": "Ursprungsangebot",
-    "viewQuote": "Angebot ansehen",
-    "created": "Erstellt"
+    "viewQuote": "Angebot ansehen"
   },
   "signatures": {
     "panelTitle": "E-Signatur",
@@ -960,7 +941,6 @@
     "confirm": "Bestätigen",
     "confirmTitle": "Sind Sie sicher?",
     "confirmDelete": "Diesen Datensatz löschen? Dies kann nicht rückgängig gemacht werden.",
-    "noPermission": "Sie haben keine Berechtigung dafür.",
     "back": "Zurück",
     "saved": "Gespeichert",
     "loadMore": "Mehr laden",
@@ -1091,7 +1071,6 @@
     "noInvoicesYet": "Noch keine Rechnungen — Sie sind auf dem Free-Plan.",
     "invoicesAtPortal": "Rechnungen, Zahlungsmethoden und Kündigung finden Sie im Stripe Customer Portal.",
     "comparePlans": "Pläne vergleichen",
-    "stripeNotConfigured": "Stripe ist in dieser Umgebung nicht konfiguriert. Bezahlte Pläne werden verfügbar, sobald es eingerichtet ist.",
     "checkoutSuccess": "Ihr Abonnement ist aktiv. Willkommen an Bord!",
     "checkoutCanceled": "Checkout abgebrochen. Ihr Plan wurde nicht geändert.",
     "freeBannerTitle": "Sie nutzen den Free-Plan",
@@ -1171,22 +1150,27 @@
       "title": "Cookie-Richtlinie",
       "intro": "Diese Richtlinie erklärt, wie Gallo CRM Cookies und ähnliche Technologien verwendet, wenn Sie unsere Website besuchen oder den Service nutzen.",
       "s1": {
-        "title": "Was sind Cookies?"
+        "title": "Was sind Cookies?",
+        "body": "Das sind kleine Dateien, die eine Website in Ihrem Browser ablegt, um sich zwischen zwei Besuchen etwas zu merken. Wir nutzen auch den lokalen Speicher des Browsers, der ähnlich funktioniert."
       },
       "s2": {
-        "title": "Wie wir Cookies verwenden"
+        "title": "Wie wir Cookies verwenden",
+        "body": "Um Sie angemeldet zu halten, Ihr Konto zu schützen und Ihre Einstellungen zu behalten. Wenn Sie es erlauben, auch um zu sehen, welche Seiten genutzt werden. Werbe-Cookies verwenden wir nicht."
       },
       "s3": {
         "title": "Arten der verwendeten Cookies"
       },
       "s4": {
-        "title": "Cookies von Drittanbietern"
+        "title": "Cookies von Drittanbietern",
+        "body": "Diese Dienste können Daten in Ihrem Browser speichern, wenn die jeweilige Funktion genutzt wird:"
       },
       "s5": {
-        "title": "Einstellungen verwalten"
+        "title": "Einstellungen verwalten",
+        "body": "Mit dem Knopf oben auf dieser Seite öffnen Sie Ihre Auswahl jederzeit. Ihre Antwort gilt sechs Monate. Sie können Cookies auch in den Browsereinstellungen löschen, doch ohne die notwendigen funktioniert die Anmeldung nicht."
       },
       "s6": {
-        "title": "Änderungen dieser Richtlinie"
+        "title": "Änderungen dieser Richtlinie",
+        "body": "Wenn sich diese Richtlinie ändert, ändert sich auch das Datum oben. Bevor wir ein neues, nicht notwendiges Cookie einschalten, fragen wir Sie erneut."
       },
       "s7": {
         "title": "Kontakt"
@@ -1194,20 +1178,31 @@
       "cat": {
         "essential": {
           "label": "Essenziell",
-          "body": "Erforderlich für die Funktion des Services (Anmeldung, Sicherheit, Sprache). Können nicht deaktiviert werden."
+          "body": "Erforderlich für die Funktion des Services (Anmeldung, Sicherheit, Sprache). Können nicht deaktiviert werden.",
+          "when": "Immer aktiv"
         },
         "functional": {
           "label": "Funktional",
-          "body": "Merken sich Ihre Oberflächeneinstellungen (Theme, Layout). Verbessern die Erfahrung, sind aber nicht zwingend."
+          "body": "Behalten auf Ihrem Gerät, was Sie gewählt haben: Design, eingeklapptes Menü, Aufbau des Dashboards.",
+          "when": "Wenn Sie wählen"
         },
         "analytics": {
           "label": "Analyse",
-          "body": "Helfen uns, die aggregierte Nutzung zu verstehen. Keine personenbezogenen Daten."
+          "body": "Zeigen, welche Seiten genutzt werden, damit wir wissen, was besser werden kann. Sie laufen nur mit Ihrem Ja.",
+          "when": "Nur mit Erlaubnis"
         },
         "marketing": {
           "label": "Marketing",
-          "body": "Derzeit nutzen wir keine. Wir aktualisieren diese Richtlinie und holen Ihre Einwilligung ein, bevor wir welche setzen."
+          "body": "Derzeit nutzen wir keine. Wir aktualisieren diese Richtlinie und holen Ihre Einwilligung ein, bevor wir welche setzen.",
+          "when": "Keine"
         }
+      },
+      "manage": "Meine Auswahl ändern",
+      "partners": {
+        "stripe": "Bezahlung der Pläne",
+        "cloudflare": "Schutz vor Bots bei der Anmeldung",
+        "posthog": "Nutzungsstatistik, nur mit Erlaubnis",
+        "sentry": "Meldung technischer Fehler"
       }
     }
   },
@@ -1293,7 +1288,6 @@
     "title": "Gespeicherte Ansichten",
     "save": "Ansicht speichern",
     "savePrompt": "Diese Ansicht benennen",
-    "empty": "Keine gespeichert.",
     "delete": "Löschen",
     "confirmDelete": "Ansicht \"{name}\" löschen?"
   },
@@ -1472,7 +1466,6 @@
   },
   "search": {
     "placeholder": "Leads, Kunden, Unternehmen suchen…",
-    "hint": "Mindestens 2 Zeichen eingeben.",
     "noResults": "Keine Ergebnisse",
     "newLead": "Neuer Lead",
     "newCustomer": "Neuer Kunde",
@@ -1661,5 +1654,20 @@
     "viewer": "Nur Ansicht",
     "member": "Mitglied",
     "owner": "Inhaber"
+  },
+  "cookieNotice": {
+    "title": "Cookies nur mit Ihrem Ja",
+    "body": "Notwendige schützen Ihr Konto. Statistiken zeigen uns, was besser werden kann, und laufen nur, wenn Sie es erlauben.",
+    "policy": "Zur Richtlinie",
+    "accept": "Annehmen",
+    "reject": "Ablehnen",
+    "choose": "Auswählen",
+    "save": "Auswahl speichern",
+    "close": "Schliessen ohne anzunehmen",
+    "essential": "Notwendig",
+    "essentialHint": "Anmeldung, Sicherheit und Sprache",
+    "always": "Immer aktiv",
+    "stats": "Statistik",
+    "statsHint": "Welche Seiten genutzt werden"
   }
 }

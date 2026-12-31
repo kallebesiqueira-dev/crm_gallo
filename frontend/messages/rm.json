@@ -9,21 +9,17 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Serrar il menu",
     "expandSidebar": "Avrir il menu",
-    "tagline": "CRM cun IA per interpresas modernas",
     "switchOrg": "Midar organisaziun",
     "newOrg": "Nova organisaziun",
     "orgName": "Num da l’organisaziun",
-    "create": "Crear",
-    "help": "Agid"
+    "create": "Crear"
   },
   "nav": {
     "dashboard": "Survista",
     "leads": "Leads",
     "customers": "Clients",
-    "deals": "Affars",
     "pipeline": "Pipeline",
     "tasks": "Incumbensas",
-    "calendar": "Chalender",
     "quotes": "Offertas",
     "contracts": "Contracts",
     "documents": "Documents",
@@ -32,17 +28,13 @@
     "reports": "Rapports",
     "billing": "Quint",
     "settings": "Parameters",
-    "team": "Team",
     "trash": "Cazetta",
     "audit": "Protocol d'audit",
     "companies": "Interpresas",
     "duplicates": "Dubladuras",
-    "forms": "Formulars",
     "inbox": "WhatsApp",
     "performance": "Performanza",
-    "automations": "Automatisaziuns",
     "products": "Products",
-    "notifications": "Avis",
     "groups": {
       "vendite": "Vendita",
       "clienti": "Clients",
@@ -223,12 +215,8 @@
   },
   "dashboard": {
     "totalLeads": "Leads totals",
-    "totalCustomers": "Clients totals",
-    "totalDeals": "Affars totals",
     "pipelineValue": "Valur dal pipeline",
     "conversionRate": "Taxa da conversiun",
-    "leadsByStage": "Leads per stadi",
-    "leadsCreated": "Leads creads",
     "noData": "Naginas datas",
     "pipeline": "Pipeline",
     "myTasks": "My tasks",
@@ -240,12 +228,10 @@
     "newActivity": "New task",
     "pipelineTasks": "Pipeline ed incumbensas",
     "viewCalendar": "Avrir il chalender",
-    "summary": "Summary",
     "recentDocuments": "Documents recents",
     "noDocuments": "Anc nagins documents.",
     "financialOverview": "Survista finanziala",
     "payments": "Payments",
-    "total": "Total",
     "openAmounts": "Imports averts",
     "openLabel": "Open",
     "overdue": "Overdue",
@@ -728,12 +714,10 @@
     "apply": "Applitgar",
     "noResults": "Nagina entrada d'audit correspunda a quests filters.",
     "system": "sistem",
-    "forbidden": "Il protocol d'audit è mo per admin/manager.",
     "colWhen": "Cura",
     "colActor": "Actur",
     "colAction": "Acziun",
     "colEntity": "Entitad",
-    "colMetadata": "Metadatas",
     "showingRange": "Mussar {from}–{to}",
     "prev": "Enavos",
     "next": "Vinavant",
@@ -783,7 +767,6 @@
     "leads": "Leads",
     "salesFunnel": "Funnel da venditas",
     "breakdownByCurrency": "Repartiziun per munaida",
-    "summary": "Resumaziun",
     "totalLeads": "Leads totals",
     "totalDeals": "Affars totals",
     "totalCustomers": "Clients totals",
@@ -842,7 +825,6 @@
     "supersededBy": "Ina versiun pli nova remplazza questa offerta.",
     "confirmDelete": "Stizzar questa offerta? Quai na po betg vegnir revocà.",
     "details": "Detagls",
-    "created": "Creà",
     "createContract": "Crear contract",
     "removeLine": "Allontanar la lingia"
   },
@@ -893,8 +875,7 @@
     "yes": "Gea",
     "no": "Na",
     "sourceQuote": "Offerta d'origin",
-    "viewQuote": "Vesair l'offerta",
-    "created": "Creà"
+    "viewQuote": "Vesair l'offerta"
   },
   "signatures": {
     "panelTitle": "Signatura electronica",
@@ -960,7 +941,6 @@
     "confirm": "Confermar",
     "confirmTitle": "Esas vus segir?",
     "confirmDelete": "Stizzar quest record? Quai na po betg vegnir revocà.",
-    "noPermission": "Vus n'avais betg ils dretgs per quai.",
     "back": "Enavos",
     "saved": "Memorisà",
     "loadMore": "Chargiar dapli",
@@ -1091,7 +1071,6 @@
     "noInvoicesYet": "Naginas fatgüras anc — ti es sin il plan Free.",
     "invoicesAtPortal": "Fatgüras, mediums da pajament e annullaziun vivan en il Portal da Clients da Stripe.",
     "comparePlans": "Cumparegliar plans",
-    "stripeNotConfigured": "Stripe n'è betg configurà en quest ambient. Ils plans pajads vegnan disponibels suenter la configuraziun.",
     "checkoutSuccess": "Tes abonnament è activ. Bainvegni!",
     "checkoutCanceled": "Checkout annullà. Tes plan n'è betg vegnì midà.",
     "freeBannerTitle": "Ti es sin il plan Free",
@@ -1171,22 +1150,27 @@
       "title": "Politica da cookies",
       "intro": "Questa politica declera co Gallo CRM utilisescha cookies e tecnologias similas cura ti visitas noss site u utiliseschas il servetsch.",
       "s1": {
-        "title": "Tge èn cookies?"
+        "title": "Tge èn cookies?",
+        "body": "Quai èn pitschnas datotecas che la pagina memorisescha en Voss navigatur per sa regurdar tranter duas visitas. Nus utilisain era la memoria locala dal navigatur, che funcziunescha sumegliantamain."
       },
       "s2": {
-        "title": "Co utilisain nus cookies"
+        "title": "Co utilisain nus cookies",
+        "body": "Per As tegnair annunzià, proteger Voss conto e tegnair endament Vossas preferenzas. Sche Vus lubis, era per savair tge paginas che vegnan duvradas. Nus na duvrain nagins cookies da reclama."
       },
       "s3": {
         "title": "Tips da cookies utilisads"
       },
       "s4": {
-        "title": "Cookies da terzs"
+        "title": "Cookies da terzs",
+        "body": "Quests servetschs pon memorisar datas en Voss navigatur, sche la funcziun respectiva vegn duvrada:"
       },
       "s5": {
-        "title": "Administrar las preferenzas"
+        "title": "Administrar las preferenzas",
+        "body": "Il buttun al cumenzament da questa pagina avra Vossas opziuns da tut temp. Vossa resposta vala sis mais. Vus pudais era stizzar ils cookies en las configuraziuns dal navigatur, ma senza ils essenzials na funcziunescha l’annunzia betg."
       },
       "s6": {
-        "title": "Midadas a questa politica"
+        "title": "Midadas a questa politica",
+        "body": "Sche questa directiva sa mida, sa mida era la data survart. Avant che activar in nov cookie betg essenzial As dumandain nus danovamain."
       },
       "s7": {
         "title": "Contact"
@@ -1194,20 +1178,31 @@
       "cat": {
         "essential": {
           "label": "Essenzials",
-          "body": "Necessaris per il funcziunament dal servetsch (login, segirezza, lingua). Na pon betg vegnir deactivads."
+          "body": "Necessaris per il funcziunament dal servetsch (login, segirezza, lingua). Na pon betg vegnir deactivads.",
+          "when": "Adina"
         },
         "functional": {
           "label": "Funcziunals",
-          "body": "Sa regordan tias tschernas d'interfatscha (tema, layout). Megliereschan l'experientscha ma na èn betg obligatoris."
+          "body": "Tegnan sin Voss apparat quai che Vus avais tschernì: design, menu reducì, structura dal dashboard.",
+          "when": "Cura che Vus tschernis"
         },
         "analytics": {
           "label": "Analitics",
-          "body": "Nus aidan da chapir co il servetsch vegn utilisà en moda aggregada. Naginas datas persunalas identifitgablas."
+          "body": "Mussan tge paginas che vegnan duvradas, uschia che nus savain tge meglierar. Els funcziunan mo cun Voss gea.",
+          "when": "Mo cun lubientscha"
         },
         "marketing": {
           "label": "Marketing",
-          "body": "Actualmain n'utilisain nagins. Nus actualisain questa politica e dumandain tes consentiment avant da'ls activar."
+          "body": "Actualmain n'utilisain nagins. Nus actualisain questa politica e dumandain tes consentiment avant da'ls activar.",
+          "when": "Nagins"
         }
+      },
+      "manage": "Midar mia tscherna",
+      "partners": {
+        "stripe": "pajament dals plans",
+        "cloudflare": "protecziun cunter robots tar l’annunzia",
+        "posthog": "statisticas d’utilisaziun, mo cun lubientscha",
+        "sentry": "annunzia da sbagls tecnics"
       }
     }
   },
@@ -1293,7 +1288,6 @@
     "title": "Vistas memorisadas",
     "save": "Memorisar la vista",
     "savePrompt": "Dà in num a questa vista",
-    "empty": "Naginas memorisadas.",
     "delete": "Stizzar",
     "confirmDelete": "Stizzar la vista \"{name}\"?"
   },
@@ -1472,7 +1466,6 @@
   },
   "search": {
     "placeholder": "Tschertgar leads, clients, interpresas…",
-    "hint": "Tippa almain 2 caracters per tschertgar.",
     "noResults": "Nagins resultats",
     "newLead": "Nov lead",
     "newCustomer": "Nov client",
@@ -1661,5 +1654,20 @@
     "viewer": "Mo leger",
     "member": "Commember",
     "owner": "Possessur"
+  },
+  "cookieNotice": {
+    "title": "Cookies, mo cun Voss gea",
+    "body": "Ils essenzials protegian Voss conto. Las statisticas mussan tge che nus pudain meglierar e funcziunan mo sche Vus lubis.",
+    "policy": "Leger la directiva",
+    "accept": "Acceptar",
+    "reject": "Refusar",
+    "choose": "Tscherner",
+    "save": "Memorisar la tscherna",
+    "close": "Serrar senza acceptar",
+    "essential": "Essenzials",
+    "essentialHint": "Annunzia, segirezza e lingua",
+    "always": "Adina",
+    "stats": "Statisticas",
+    "statsHint": "Tge paginas che vegnan duvradas"
   }
 }

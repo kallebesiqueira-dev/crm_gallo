@@ -39,7 +39,7 @@ export function NextUp({ className }: { className?: string }) {
         height={691}
         priority
         sizes="40rem"
-        className="pointer-events-none absolute -right-28 bottom-0 -z-10 hidden h-[62%] max-h-52 w-auto max-w-none @lg:block @xl:-right-24 @xl:h-[76%] @xl:max-h-64 @2xl:-right-3 @4xl:right-4"
+        className="pointer-events-none absolute bottom-0 right-2 -z-10 hidden h-28 w-auto max-w-none @lg:block @xl:h-40 @2xl:h-52 @4xl:right-4 @4xl:h-64"
       />
       <h1 className="max-w-md text-balance font-display text-3xl font-semibold leading-none tracking-tight sm:text-4xl">
         {user ? t(partOfDay(), { name: user.full_name.split(" ")[0] }) : " "}

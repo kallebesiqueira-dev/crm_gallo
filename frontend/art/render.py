@@ -3,7 +3,7 @@
     pip install bpy==5.* && python frontend/art/render.py <out-dir> [scene ...]
 
 Everything is modelled in code, so the set can be re-lit or resized without
-a .blend file. Scenes: egg, pearl, nest, row, chat, quote, clock.
+a .blend file. Scenes: egg, pearl, nest, row, chat, quote, clock, cookie.
 """
 
 import math
@@ -334,6 +334,40 @@ def scene_clock():
         egg((x, 0, 2.62 + size * 0.5), size, comb, (0, math.radians(lean), 0))
     dawn((0, 0, 1.4), 1.0)
     camera((1.7, -8.6, 2.3), (0, 0, 1.52), 70)
+
+
+def scene_cookie():
+    """A biscuit in the shape of an egg, with a bite out of it."""
+    reset(900, 900, True, 96)
+    dough = material("dough", (0.72, 0.33, 0.12), 0.62, 0, Coat_Weight=0.12, Coat_Roughness=0.4)
+    crumb = material("crumb", (0.86, 0.5, 0.22), 0.85)
+    biscuit = egg((0, 0, 0), 1.32, dough)
+    biscuit.data.materials.append(crumb)
+    biscuit.scale = (1.42, 0.42, 1.3)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    sub = biscuit.modifiers.new("s", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    for scale, strength in ((0.55, 0.1), (0.13, 0.035)):
+        noise = bpy.data.textures.new("n", "CLOUDS")
+        noise.noise_scale = scale
+        bumps = biscuit.modifiers.new("d", "DISPLACE")
+        bumps.texture, bumps.strength = noise, strength
+    for x, z, r in ((0.98, 1.0, 0.4), (0.62, 1.28, 0.36), (1.12, 0.52, 0.27)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=r, location=(x, 0, z))
+        tooth = give(bpy.context.object, crumb)
+        tooth.scale = (1, 3, 1)
+        tooth.hide_render = True
+        cut = biscuit.modifiers.new("b", "BOOLEAN")
+        cut.operation, cut.object, cut.solver = "DIFFERENCE", tooth, "EXACT"
+        cut.material_mode = "TRANSFER"
+    chips = ((-0.5, 0.42, 0.2, 20), (0.08, 0.62, 0.17, -35), (0.45, 0.08, 0.2, 50), (-0.12, -0.02, 0.22, -15),
+             (-0.66, -0.3, 0.17, 70), (0.2, -0.62, 0.2, 10), (0.7, -0.42, 0.16, -40), (-0.34, -0.8, 0.16, 35))
+    for i, (x, z, size, lean) in enumerate(chips):
+        depth = -0.46 * math.sqrt(max(0.05, 1 - (x / 1.0) ** 2 - (z / 1.3) ** 2))
+        egg((x, depth, z), size, gold() if i in (3, 6) else ink(), (0, math.radians(lean), 0))
+    dawn((0, 0, 0), 0.8)
+    area((-1.5, -5, 2.5), (0, 0, 0), 2.2, 210, (1, 0.9, 0.78), 1.4)
+    camera((-1.9, -8, 1.1), (0, 0, 0), 92)
 
 
 SCENES = {n[6:]: f for n, f in list(globals().items()) if n.startswith("scene_")}
