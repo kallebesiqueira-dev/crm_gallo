@@ -1050,7 +1050,6 @@
     "sending": "Pensando…",
     "error": "No he podido contactar con el asistente en este momento.",
     "retry": "Inténtalo de nuevo",
-    "fallbackNote": "Respuesta sin conexión",
     "disclaimer": "Asistente de IA — las respuestas pueden no ser perfectas. No se necesita cuenta.",
     "suggest1": "¿Qué incluye el plan Free?",
     "suggest2": "¿Están seguros mis datos?",

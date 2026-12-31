@@ -1050,7 +1050,6 @@
     "sending": "Thinking…",
     "error": "I couldn't reach the assistant just now.",
     "retry": "Try again",
-    "fallbackNote": "Offline answer",
     "disclaimer": "AI assistant — answers may be imperfect. No account needed.",
     "suggest1": "What's included in the Free plan?",
     "suggest2": "Is my data secure?",

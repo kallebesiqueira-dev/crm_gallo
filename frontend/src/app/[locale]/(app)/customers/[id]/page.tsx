@@ -1,5 +1,6 @@
 "use client";
 
+import { AiText } from "@/components/ai-text";
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -194,7 +195,9 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
           </CardHeader>
           <CardContent>
             {customer.ai_summary ? (
-              <p className="whitespace-pre-wrap text-sm">{customer.ai_summary}</p>
+              <div className="text-sm leading-relaxed">
+                <AiText>{customer.ai_summary}</AiText>
+              </div>
             ) : (
               <p className="text-sm text-muted-foreground">{t("noSummary")}</p>
             )}

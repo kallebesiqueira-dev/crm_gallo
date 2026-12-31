@@ -13,14 +13,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUp, ChevronDown, RefreshCw, X } from "lucide-react";
-import { publicChatbot, type ChatSource, type ChatTurn } from "@/lib/public-api";
+import { publicChatbot, type ChatTurn } from "@/lib/public-api";
 import { cn } from "@/lib/utils";
+import { AiText, ThinkingEggs } from "@/components/ai-text";
 import { Rooster } from "@/components/rooster/rooster";
 
 interface Msg {
   role: "user" | "assistant";
   content: string;
-  source?: ChatSource;
 }
 
 const MAX_INPUT = 2000;
@@ -80,9 +80,13 @@ export default function LandingChatbot() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Keep the latest message in view.
+  // Keep the latest message in view, a new answer from its first line.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    const log = scrollRef.current;
+    if (!log) return;
+    const last = log.children[messages.length - 1] as HTMLElement | undefined;
+    const reading = !loading && !error && messages.at(-1)?.role === "assistant" && last;
+    log.scrollTo({ top: reading ? last.offsetTop - 20 : log.scrollHeight, behavior: "smooth" });
   }, [messages, loading, error]);
 
   const send = useCallback(
@@ -103,10 +107,7 @@ export default function LandingChatbot() {
       setLoading(true);
       try {
         const reply = await publicChatbot(clean, history, locale);
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: reply.message, source: reply.source },
-        ]);
+        setMessages((prev) => [...prev, { role: "assistant", content: reply.message }]);
       } catch {
         // Backend/network down — show retry. The page stays fully usable.
         setError(true);
@@ -150,7 +151,7 @@ export default function LandingChatbot() {
 
           <div
             ref={scrollRef}
-            className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-5"
+            className="relative flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-5"
             role="log"
             aria-live="polite"
             aria-atomic="false"
@@ -159,29 +160,19 @@ export default function LandingChatbot() {
               <div
                 key={i}
                 className={cn(
-                  "gallo-pop max-w-[86%] whitespace-pre-wrap px-4 py-3 text-base leading-snug [overflow-wrap:anywhere]",
+                  "gallo-pop max-w-[86%] px-4 py-3 text-base leading-snug [overflow-wrap:anywhere]",
                   m.role === "user"
-                    ? "self-end rounded-[1.25rem_1.25rem_0.4rem_1.25rem] bg-ink text-cream"
+                    ? "self-end whitespace-pre-wrap rounded-[1.25rem_1.25rem_0.4rem_1.25rem] bg-ink text-cream"
                     : "self-start rounded-[0.4rem_1.25rem_1.25rem_1.25rem] bg-white",
                 )}
               >
-                {m.content}
-                {m.source === "fallback" && (
-                  <span className="mt-1 block text-xs text-ink/70">{t("fallbackNote")}</span>
-                )}
+                {m.role === "assistant" ? <AiText>{m.content}</AiText> : m.content}
               </div>
             ))}
 
             {loading && (
-              <div className="gallo-pop flex w-fit items-center gap-1.5 rounded-[0.4rem_1.25rem_1.25rem_1.25rem] bg-white px-4 py-4">
-                {["-0.2s", "-0.1s", "0s"].map((delay) => (
-                  <span
-                    key={delay}
-                    style={{ animationDelay: delay }}
-                    className="h-2.5 w-2 animate-bounce rounded-[50%_50%_50%_50%/60%_60%_40%_40%] bg-sun"
-                  />
-                ))}
-                <span className="sr-only">{t("sending")}</span>
+              <div className="gallo-pop w-fit rounded-[0.4rem_1.25rem_1.25rem_1.25rem] bg-white px-4 py-4">
+                <ThinkingEggs label={t("sending")} />
               </div>
             )}
 
