@@ -29,10 +29,6 @@
     --input: 33 30% 80%;
     --ring: 255 78% 57%;
     --radius: 0.9rem;
-
-    /* The sidebar is night in both themes. */
-    --sidebar: 275 41% 9%;
-    --sidebar-foreground: 36 65% 95%;
   }
 
   /* Before dawn: same shapes, amber takes over as the accent. */
@@ -89,84 +85,26 @@
   }
 }
 
-/* Landing mascot: idle float, a short wave on load, and a greeting bubble. */
-.gallo-robot-arm {
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
-  animation: gallo-wave 0.95s ease-in-out 2 both;
+/* Chat with the rooster. The box grows out of the button. */
+@keyframes gallo-open {
+  from { opacity: 0; transform: translateY(1.75rem) scale(0.86) rotate(2deg); }
 }
-.gallo-robot-body {
-  animation: gallo-float 3.4s ease-in-out infinite;
+@keyframes gallo-pop {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.88); }
 }
-.gallo-robot-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gallo-blink 4.8s ease-in-out infinite;
+@keyframes gallo-say {
+  0%, 100% { opacity: 0; transform: translateX(1rem) scale(0.85); }
+  8%, 90% { opacity: 1; transform: none; }
 }
-.gallo-robot:hover .gallo-robot-arm,
-.gallo-robot:focus-within .gallo-robot-arm {
-  animation: gallo-wave 0.7s ease-in-out infinite;
-}
-.gallo-robot-hello {
-  position: absolute;
-  bottom: calc(100% - 0.15rem);
-  left: 50%;
-  z-index: 1;
-  white-space: nowrap;
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #6d28d9;
-  box-shadow: 0 8px 22px rgba(76, 29, 149, 0.28);
-  animation: gallo-hello 4.4s ease-in-out 0.35s 1 both;
-}
-.gallo-robot-hello::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-left: -5px;
-  border: 5px solid transparent;
-  border-top-color: #fff;
-}
-.gallo-robot:hover .gallo-robot-hello,
-.gallo-robot:focus-within .gallo-robot-hello {
-  animation: none;
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-@keyframes gallo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes gallo-wave {
-  0%, 100% { transform: rotate(8deg); }
-  25% { transform: rotate(-28deg); }
-  50% { transform: rotate(6deg); }
-  75% { transform: rotate(-24deg); }
-}
-@keyframes gallo-blink {
-  0%, 42%, 48%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(0.12); }
-}
-@keyframes gallo-hello {
-  0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.92); }
-  12%, 78% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.96); }
-}
-
+.gallo-open { transform-origin: 100% 100%; animation: gallo-open 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.gallo-pop { animation: gallo-pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.gallo-say { transform-origin: 100% 100%; animation: gallo-say 6s ease-in-out 2.2s 1 both; }
 @media (prefers-reduced-motion: reduce) {
-  .gallo-robot-body,
-  .gallo-robot-arm,
-  .gallo-robot-eyes { animation: none; }
-  .gallo-robot-arm { transform: none; }
-  .gallo-robot-hello {
-    animation: none;
-    opacity: 1;
-    transform: translateX(-50%);
-  }
+  .gallo-open, .gallo-pop, .gallo-say { animation: none; }
+  .gallo-say { opacity: 0; }
 }
+
+/* The little snake that circles the account photo. */
+.gallo-snake { animation: gallo-snake 3.2s linear infinite; }
+@keyframes gallo-snake { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gallo-snake { animation: none; } }

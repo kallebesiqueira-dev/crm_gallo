@@ -1,7 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,6 +20,7 @@ import {
   SunriseEgg,
 } from "@/components/landing/scroll-scenes";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { RoosterWithEggs } from "@/components/rooster/rooster";
 import { SmoothScroll } from "@/components/marketing/smooth-scroll";
 
 const LandingChatbot = dynamic(() => import("@/components/marketing/chatbot/landing-chatbot"), {
@@ -45,6 +46,12 @@ function titleSize(...words: string[]) {
 function Hero() {
   const t = useTranslations("landing");
   const locale = useLocale();
+  // He crows once he is up, and again whenever someone reaches for the demo.
+  const [crow, setCrow] = useState(0);
+  useEffect(() => {
+    const id = setTimeout(() => setCrow(1), 1500);
+    return () => clearTimeout(id);
+  }, []);
   const word =
     "font-display font-bold leading-[0.86] tracking-[-0.055em] text-[length:var(--narrow)] lg:text-[length:var(--wide)]";
 
@@ -104,7 +111,7 @@ function Hero() {
             </motion.span>
           </span>
         </h1>
-        <motion.div {...rise(0.55)} className="mt-6 lg:absolute lg:right-10 lg:mt-0" style={{ top: "calc(7vh + var(--wide) + 1.5rem)" }}>
+        <motion.div {...rise(0.55)} onPointerEnter={() => setCrow((n) => n + 1)} className="mt-6 lg:absolute lg:right-10 lg:mt-0" style={{ top: "calc(7vh + var(--wide) + 1.5rem)" }}>
           <p className="mb-6 max-w-[20rem] text-lg font-medium leading-snug lg:hidden">{t("sub")}</p>
           <OpenDemo tone="cream" className="lg:items-end" />
         </motion.div>
@@ -116,15 +123,7 @@ function Hero() {
         transition={{ duration: 1.2, delay: 0.15, ease: EASE }}
         className="pointer-events-none relative z-0 -mx-2 mt-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mx-auto lg:mt-0 lg:w-[min(70cqw,118vh,68rem)]"
       >
-        <Image
-          src="/landing/rooster.webp"
-          alt={t("roosterAlt")}
-          width={1173}
-          height={691}
-          priority
-          sizes="(min-width: 1024px) 70vw, 100vw"
-          className="h-auto w-full"
-        />
+        <RoosterWithEggs alt={t("roosterAlt")} crow={crow} className="w-full" />
       </motion.div>
 
       <Notch at="bl" className="hidden pr-3 pt-3 lg:block">

@@ -48,7 +48,13 @@
     },
     "hoje": "Today",
     "exports": "Exports",
-    "teams": "Teams"
+    "teams": "Teams",
+    "plan": "{plan} plan",
+    "managePlan": "Manage plan",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "help": "Help",
+    "site": "Go to the website"
   },
   "hoje": {
     "title": "Today",
@@ -1034,10 +1040,10 @@
   },
   "chatbot": {
     "launcherLabel": "Open the GALLO assistant",
-    "waveHello": "Hi!",
-    "title": "GALLO assistant",
-    "subtitle": "Ask about features, plans & security",
-    "greeting": "Hi! 👋 I'm the GALLO CRM assistant. Ask me anything about features, plans, the free trial, security, or how to get started.",
+    "waveHello": "Cock-a-doodle! Need a hand?",
+    "title": "Hi, I am Gallo",
+    "subtitle": "Ask me anything about the CRM.",
+    "greeting": "Plans, security, getting started: where shall we begin?",
     "placeholder": "Type your question…",
     "send": "Send",
     "close": "Close chat",
@@ -1048,7 +1054,8 @@
     "disclaimer": "AI assistant — answers may be imperfect. No account needed.",
     "suggest1": "What's included in the Free plan?",
     "suggest2": "Is my data secure?",
-    "suggest3": "How do I get started?"
+    "suggest3": "How do I get started?",
+    "ready": "Ready-made questions"
   },
   "legal": {
     "eyebrow": "Legal",

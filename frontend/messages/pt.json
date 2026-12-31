@@ -48,7 +48,13 @@
     },
     "hoje": "Hoje",
     "exports": "Exportações",
-    "teams": "Equipes"
+    "teams": "Equipes",
+    "plan": "Plano {plan}",
+    "managePlan": "Gerenciar plano",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "help": "Ajuda",
+    "site": "Ir para o site"
   },
   "hoje": {
     "title": "Hoje",
@@ -1033,22 +1039,23 @@
     "canceledBanner": "Sua assinatura terminará no fim do período. Reative pelo portal de cobrança quando quiser."
   },
   "chatbot": {
-    "launcherLabel": "Abrir o assistente GALLO",
-    "waveHello": "Olá!",
-    "title": "Assistente GALLO",
-    "subtitle": "Pergunte sobre funcionalidades, planos e segurança",
-    "greeting": "Olá! 👋 Sou o assistente do GALLO CRM. Pergunte-me qualquer coisa sobre funcionalidades, planos, o período de teste gratuito, segurança ou como começar.",
-    "placeholder": "Escreva a sua pergunta…",
+    "launcherLabel": "Abrir o chat com o Gallo",
+    "waveHello": "Cocoricó! Posso ajudar?",
+    "title": "Oi, eu sou o Gallo",
+    "subtitle": "Pergunte o que quiser sobre o CRM.",
+    "greeting": "Planos, segurança, como começar: por onde vamos?",
+    "placeholder": "Escreva sua pergunta…",
     "send": "Enviar",
     "close": "Fechar o chat",
-    "sending": "A pensar…",
-    "error": "Não consegui contactar o assistente neste momento.",
+    "sending": "Pensando…",
+    "error": "Não consegui responder agora.",
     "retry": "Tentar novamente",
     "fallbackNote": "Resposta offline",
-    "disclaimer": "Assistente de IA — as respostas podem não ser perfeitas. Não é necessária conta.",
-    "suggest1": "O que está incluído no plano Free?",
-    "suggest2": "Os meus dados estão seguros?",
-    "suggest3": "Como começo?"
+    "disclaimer": "Assistente de IA. As respostas podem ter erros.",
+    "suggest1": "O que vem no plano Free?",
+    "suggest2": "Meus dados estão seguros?",
+    "suggest3": "Como começo?",
+    "ready": "Perguntas prontas"
   },
   "legal": {
     "eyebrow": "Legal",

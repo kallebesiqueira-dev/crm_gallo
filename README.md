@@ -262,7 +262,7 @@ backend/
   tests/            pytest, running as the fenced role
 frontend/
   src/app/[locale]/ landing, sign-in, and the app under (app)/
-  src/components/   landing/ · dashboard/ · ui/ · one file per panel
+  src/components/   landing/ · dashboard/ · rooster/ · ui/ · one file per panel
   messages/         seven languages, same keys (checked in CI)
   art/render.py     the 3D set, modelled in code
 docs/               UML, API reference, films, screenshots
@@ -278,6 +278,8 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run knip && npm test
 **Deploy.** The demo runs as two Vercel projects, `frontend/` and `backend/`, with Neon as the database; production deploys apply the migrations. For everything, including the worker, use the Docker images.
 
 **The pictures.** The eggs, the nest and the alarm clock are not stock images. [`frontend/art/render.py`](frontend/art/render.py) models and lights them with Blender's Python module, so anyone can render the set again in another size or another dawn.
+
+**The rooster moves.** He follows the pointer, blinks, crows and weighs the two eggs, and he runs the chat in the corner. It is one still picture bent by a small shader ([`frontend/src/components/rooster/rig.ts`](frontend/src/components/rooster/rig.ts)), with springs for the comb and the wattles. Without WebGL, or with reduced motion, the picture simply stays still.
 
 <img src="frontend/public/landing/clock.webp" alt="Alarm clock with a rooster comb" width="24%"> <img src="frontend/public/landing/nest.webp" alt="Nest with a golden egg" width="24%"> <img src="frontend/public/landing/chat.webp" alt="Two chat bubbles with golden eggs as dots" width="24%"> <img src="frontend/public/landing/quote.webp" alt="Stack of paper with a golden seal" width="24%">
 

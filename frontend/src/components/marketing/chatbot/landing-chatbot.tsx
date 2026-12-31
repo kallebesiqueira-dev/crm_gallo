@@ -12,10 +12,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bot, RefreshCw, Send, User, X } from "lucide-react";
+import { ArrowUp, ChevronDown, RefreshCw, X } from "lucide-react";
 import { publicChatbot, type ChatSource, type ChatTurn } from "@/lib/public-api";
 import { cn } from "@/lib/utils";
-import { WavingRobot } from "@/components/marketing/chatbot/waving-robot";
+import { Rooster } from "@/components/rooster/rooster";
 
 interface Msg {
   role: "user" | "assistant";
@@ -37,6 +37,12 @@ export default function LandingChatbot() {
   const [error, setError] = useState(false);
   const [lastUserMsg, setLastUserMsg] = useState<string | null>(null);
 
+  // Ready-made questions: open at first, folded once the talk begins.
+  const [ready, setReady] = useState(true);
+  const [crow, setCrow] = useState(0);
+  // He talks for a moment after each answer arrives.
+  const [talking, setTalking] = useState(false);
+
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -47,6 +53,14 @@ export default function LandingChatbot() {
       setMessages([{ role: "assistant", content: t("greeting") }]);
     }
   }, [open, messages.length, t]);
+
+  const answers = messages.filter((m) => m.role === "assistant").length;
+  useEffect(() => {
+    if (!answers) return;
+    setTalking(true);
+    const id = setTimeout(() => setTalking(false), 2200);
+    return () => clearTimeout(id);
+  }, [answers]);
 
   // Focus the input when the panel opens.
   useEffect(() => {
@@ -84,6 +98,7 @@ export default function LandingChatbot() {
       setError(false);
       setLastUserMsg(clean);
       setInput("");
+      setReady(false);
       setMessages((prev) => [...prev, { role: "user", content: clean }]);
       setLoading(true);
       try {
@@ -107,63 +122,35 @@ export default function LandingChatbot() {
     void send(input);
   };
 
-  const close = () => {
-    setOpen(false);
-    launcherRef.current?.focus();
-  };
-
   const suggestions = [t("suggest1"), t("suggest2"), t("suggest3")];
 
   return (
-    <>
-      {/* Robot launcher. The greeting bubble and wave are CSS; click opens chat. */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <button
-          ref={launcherRef}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? t("close") : t("launcherLabel")}
-          aria-expanded={open}
-          aria-controls="gallo-chatbot-panel"
-          className="block cursor-pointer rounded-2xl transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2"
-        >
-          <WavingRobot greeting={t("waveHello")} />
-        </button>
-      </div>
-
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {open && (
         <div
           id="gallo-chatbot-panel"
           role="dialog"
           aria-modal="false"
           aria-label={t("title")}
-          className={cn(
-            "fixed bottom-24 right-4 z-50 flex flex-col overflow-hidden rounded-2xl sm:bottom-40 sm:right-5",
-            "border border-border bg-background shadow-2xl",
-            "h-[68vh] max-h-[600px] w-[calc(100vw-2rem)] sm:w-[380px]",
-          )}
+          data-lenis-prevent
+          className="gallo-open flex h-[min(38rem,calc(100dvh-9.5rem))] w-[min(25rem,calc(100vw-2rem))] flex-col rounded-[2rem] bg-cream text-ink shadow-[0_2.5rem_5rem_-1.5rem_rgba(23,13,31,0.55)]"
         >
-          <header className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
-            <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white/15">
-              <WavingRobot compact />
+          <header className="relative shrink-0 rounded-t-[2rem] bg-[radial-gradient(85%_170%_at_82%_115%,#ffcc6b_0%,#ff993d_24%,#ff5b3a_46%,#6a3df0_82%)] py-6 pl-6 pr-[11.5rem] text-cream">
+            <p className="font-display text-2xl font-bold leading-none tracking-tight">{t("title")}</p>
+            <p className="mt-2 text-sm font-medium leading-snug">{t("subtitle")}</p>
+            {/* The comb goes over the top edge; the shirt ends with the header. */}
+            <span className="absolute bottom-0 right-1 h-44 w-44 overflow-hidden rounded-br-none">
+              <Rooster
+                mood={loading ? "think" : talking ? "talk" : "idle"}
+                crow={crow}
+                className="absolute bottom-0 left-1/2 w-[11.8rem] -translate-x-1/2"
+              />
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{t("title")}</p>
-              <p className="truncate text-xs text-white/80">{t("subtitle")}</p>
-            </div>
-            <button
-              type="button"
-              onClick={close}
-              aria-label={t("close")}
-              className="ml-auto rounded-md p-1 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-            >
-              <X className="h-5 w-5" />
-            </button>
           </header>
 
           <div
             ref={scrollRef}
-            className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+            className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-5"
             role="log"
             aria-live="polite"
             aria-atomic="false"
@@ -171,84 +158,86 @@ export default function LandingChatbot() {
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={cn("flex gap-2", m.role === "user" ? "justify-end" : "justify-start")}
-              >
-                {m.role === "assistant" && (
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sun text-ink">
-                    <Bot className="h-4 w-4" aria-hidden="true" />
-                  </span>
+                className={cn(
+                  "gallo-pop max-w-[86%] whitespace-pre-wrap px-4 py-3 text-base leading-snug [overflow-wrap:anywhere]",
+                  m.role === "user"
+                    ? "self-end rounded-[1.25rem_1.25rem_0.4rem_1.25rem] bg-ink text-cream"
+                    : "self-start rounded-[0.4rem_1.25rem_1.25rem_1.25rem] bg-white",
                 )}
-                <div
-                  className={cn(
-                    "max-w-[78%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
-                    m.role === "user"
-                      ? "rounded-br-sm bg-ink text-white"
-                      : "rounded-bl-sm bg-muted text-foreground",
-                  )}
-                >
-                  {m.content}
-                  {m.source === "fallback" && (
-                    <span className="mt-1 block text-[10px] uppercase tracking-wide opacity-60">
-                      {t("fallbackNote")}
-                    </span>
-                  )}
-                </div>
-                {m.role === "user" && (
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
-                    <User className="h-4 w-4" aria-hidden="true" />
-                  </span>
+              >
+                {m.content}
+                {m.source === "fallback" && (
+                  <span className="mt-1 block text-xs text-ink/70">{t("fallbackNote")}</span>
                 )}
               </div>
             ))}
 
             {loading && (
-              <div className="flex gap-2">
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sun text-ink">
-                  <Bot className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-muted px-3.5 py-3" aria-hidden="true">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
-                </div>
+              <div className="gallo-pop flex w-fit items-center gap-1.5 rounded-[0.4rem_1.25rem_1.25rem_1.25rem] bg-white px-4 py-4">
+                {["-0.2s", "-0.1s", "0s"].map((delay) => (
+                  <span
+                    key={delay}
+                    style={{ animationDelay: delay }}
+                    className="h-2.5 w-2 animate-bounce rounded-[50%_50%_50%_50%/60%_60%_40%_40%] bg-sun"
+                  />
+                ))}
                 <span className="sr-only">{t("sending")}</span>
               </div>
             )}
 
             {error && (
-              <div
-                role="alert"
-                className="flex flex-col items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-              >
+              <div role="alert" className="flex flex-col items-start gap-2 rounded-3xl bg-white px-4 py-3">
                 <span>{t("error")}</span>
                 <button
                   type="button"
                   onClick={() => lastUserMsg && void send(lastUserMsg)}
-                  className="inline-flex items-center gap-1 font-medium underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/40"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-coral px-4 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> {t("retry")}
+                  <RefreshCw className="h-4 w-4" aria-hidden /> {t("retry")}
                 </button>
-              </div>
-            )}
-
-            {messages.length <= 1 && !loading && !error && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {suggestions.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => void send(s)}
-                    className="rounded-full border border-ink/15 bg-cream px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-sun focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun"
-                  >
-                    {s}
-                  </button>
-                ))}
               </div>
             )}
           </div>
 
-          <form onSubmit={onSubmit} className="border-t border-border p-3">
-            <div className="flex items-end gap-2">
+          <div className="shrink-0 rounded-b-[2rem] bg-white p-3">
+            <button
+              type="button"
+              onClick={() => setReady((v) => !v)}
+              aria-expanded={ready}
+              aria-controls="gallo-chatbot-ready"
+              className="mx-auto flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold outline-none transition-colors hover:bg-cream focus-visible:ring-2 focus-visible:ring-ink"
+            >
+              {t("ready")}
+              <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", !ready && "rotate-180")} aria-hidden />
+            </button>
+            <div
+              id="gallo-chatbot-ready"
+              inert={!ready}
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+                ready ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+              )}
+            >
+              <div className="overflow-hidden">
+                <div className="flex flex-wrap justify-center gap-1.5 px-0.5 pb-2.5 pt-1.5">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => void send(s)}
+                      className="min-h-10 rounded-full bg-cream px-4 text-sm font-medium outline-none transition-colors hover:bg-sun focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink disabled:opacity-60"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <form
+              onSubmit={onSubmit}
+              className="flex items-end gap-2 rounded-[1.75rem] bg-cream p-1.5 pl-5 focus-within:ring-2 focus-within:ring-dusk"
+            >
               <label htmlFor="gallo-chatbot-input" className="sr-only">
                 {t("placeholder")}
               </label>
@@ -266,21 +255,55 @@ export default function LandingChatbot() {
                   }
                 }}
                 placeholder={t("placeholder")}
-                className="max-h-28 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun"
+                className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base outline-none placeholder:text-ink/60"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label={t("send")}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-white transition-colors hover:bg-dusk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2 disabled:opacity-40"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
+                <ArrowUp className="h-5 w-5" aria-hidden />
               </button>
-            </div>
-            <p className="mt-1.5 px-1 text-[10px] text-muted-foreground">{t("disclaimer")}</p>
-          </form>
+            </form>
+            <p className="mt-2 px-2 text-center text-xs text-ink/70">{t("disclaimer")}</p>
+          </div>
         </div>
       )}
-    </>
+
+      <button
+        ref={launcherRef}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        onPointerEnter={() => setCrow((n) => n + 1)}
+        aria-label={open ? t("close") : t("launcherLabel")}
+        aria-expanded={open}
+        aria-controls="gallo-chatbot-panel"
+        className={cn(
+          "group/launch relative grid place-items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-dusk focus-visible:ring-offset-4",
+          open ? "h-14 w-14 bg-ink text-cream" : "h-[4.6rem] w-[4.6rem] sm:h-[5.75rem] sm:w-[5.75rem]",
+        )}
+      >
+        {open ? (
+          <X className="h-6 w-6" aria-hidden />
+        ) : (
+          <>
+            <span className="absolute inset-0 rounded-full border-[3px] border-white bg-[radial-gradient(circle_at_50%_110%,#ffcc6b,#ff993d_30%,#ff5b3a_58%,#6a3df0)] shadow-[0_1rem_2.25rem_-0.6rem_rgba(23,13,31,0.6)]" />
+            {/* The disc is a circle of radius 200 around (700, 400) in the drawing. */}
+            <Rooster
+              scene="button"
+              crow={crow}
+              className="!absolute left-[-35%] top-[-57.5%] w-[170%] origin-[50%_66%] transition-transform duration-500 ease-[cubic-bezier(.3,1.6,.5,1)] group-hover/launch:scale-[1.07]"
+            />
+            <span
+              aria-hidden
+              className="gallo-say pointer-events-none absolute bottom-[55%] right-[108%] whitespace-nowrap rounded-[1.2rem_1.2rem_0.3rem_1.2rem] bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-xl group-hover/launch:!animate-none group-hover/launch:!opacity-100"
+            >
+              {t("waveHello")}
+            </span>
+          </>
+        )}
+      </button>
+    </div>
   );
 }

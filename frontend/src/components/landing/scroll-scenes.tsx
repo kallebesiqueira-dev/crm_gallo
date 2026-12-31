@@ -92,7 +92,7 @@ export function EggWalk() {
   );
 }
 
-const ROWS = ["clock", "nest", "chat", "quote", "robot"] as const;
+const ROWS = ["clock", "nest", "chat", "quote", "rooster-bust"] as const;
 
 /** Big names, tiny labels. A picture follows the pointer. */
 export function BigRows() {
@@ -146,13 +146,13 @@ export function BigRows() {
           {ROWS.map((image, i) => (
             <Image
               key={image}
-              src={image === "robot" ? "/landing/robot.webp" : `/landing/${image}.webp`}
+              src={`/landing/${image}.webp`}
               alt=""
               fill
               sizes="16rem"
               className={cn(
                 "transition-opacity duration-300",
-                image === "robot" ? "object-contain p-6" : "object-cover",
+                image === "rooster-bust" ? "scale-110 object-cover pt-8" : "object-cover",
                 i === active ? "opacity-100" : "opacity-0",
               )}
             />

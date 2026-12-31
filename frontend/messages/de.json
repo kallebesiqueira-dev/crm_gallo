@@ -48,7 +48,13 @@
     },
     "hoje": "Heute",
     "exports": "Exporte",
-    "teams": "Teams"
+    "teams": "Teams",
+    "plan": "{plan}-Abo",
+    "managePlan": "Abo verwalten",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schliessen",
+    "help": "Hilfe",
+    "site": "Zur Website"
   },
   "hoje": {
     "title": "Heute",
@@ -1034,10 +1040,10 @@
   },
   "chatbot": {
     "launcherLabel": "GALLO-Assistenten öffnen",
-    "waveHello": "Hallo!",
-    "title": "GALLO-Assistent",
-    "subtitle": "Fragen Sie zu Funktionen, Tarifen & Sicherheit",
-    "greeting": "Hallo! 👋 Ich bin der GALLO-CRM-Assistent. Fragen Sie mich alles zu Funktionen, Tarifen, der kostenlosen Testphase, Sicherheit oder zum Einstieg.",
+    "waveHello": "Kikeriki! Kann ich helfen?",
+    "title": "Hallo, ich bin Gallo",
+    "subtitle": "Fragen Sie mich alles zum CRM.",
+    "greeting": "Preise, Sicherheit, erste Schritte: Womit fangen wir an?",
     "placeholder": "Geben Sie Ihre Frage ein…",
     "send": "Senden",
     "close": "Chat schließen",
@@ -1048,7 +1054,8 @@
     "disclaimer": "KI-Assistent — Antworten können fehlerhaft sein. Kein Konto erforderlich.",
     "suggest1": "Was ist im Free-Plan enthalten?",
     "suggest2": "Sind meine Daten sicher?",
-    "suggest3": "Wie fange ich an?"
+    "suggest3": "Wie fange ich an?",
+    "ready": "Fertige Fragen"
   },
   "legal": {
     "eyebrow": "Rechtliches",

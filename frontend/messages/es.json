@@ -48,7 +48,13 @@
     },
     "hoje": "Hoy",
     "exports": "Exportaciones",
-    "teams": "Equipos"
+    "teams": "Equipos",
+    "plan": "Plan {plan}",
+    "managePlan": "Gestionar plan",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "help": "Ayuda",
+    "site": "Ir al sitio"
   },
   "hoje": {
     "title": "Hoy",
@@ -1034,10 +1040,10 @@
   },
   "chatbot": {
     "launcherLabel": "Abrir el asistente de GALLO",
-    "waveHello": "¡Hola!",
-    "title": "Asistente de GALLO",
-    "subtitle": "Pregunta sobre funciones, planes y seguridad",
-    "greeting": "¡Hola! 👋 Soy el asistente de GALLO CRM. Pregúntame lo que quieras sobre funciones, planes, la prueba gratuita, seguridad o cómo empezar.",
+    "waveHello": "¡Quiquiriquí! ¿Te ayudo?",
+    "title": "Hola, soy Gallo",
+    "subtitle": "Pregúntame lo que quieras del CRM.",
+    "greeting": "Planes, seguridad, primeros pasos: ¿por dónde empezamos?",
     "placeholder": "Escribe tu pregunta…",
     "send": "Enviar",
     "close": "Cerrar el chat",
@@ -1048,7 +1054,8 @@
     "disclaimer": "Asistente de IA — las respuestas pueden no ser perfectas. No se necesita cuenta.",
     "suggest1": "¿Qué incluye el plan Free?",
     "suggest2": "¿Están seguros mis datos?",
-    "suggest3": "¿Cómo empiezo?"
+    "suggest3": "¿Cómo empiezo?",
+    "ready": "Preguntas listas"
   },
   "legal": {
     "eyebrow": "Legal",

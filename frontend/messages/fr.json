@@ -48,7 +48,13 @@
     },
     "hoje": "Aujourd'hui",
     "exports": "Exports",
-    "teams": "Équipes"
+    "teams": "Équipes",
+    "plan": "Formule {plan}",
+    "managePlan": "Gérer la formule",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "help": "Aide",
+    "site": "Aller au site"
   },
   "hoje": {
     "title": "Aujourd'hui",
@@ -1034,10 +1040,10 @@
   },
   "chatbot": {
     "launcherLabel": "Ouvrir l'assistant GALLO",
-    "waveHello": "Salut!",
-    "title": "Assistant GALLO",
-    "subtitle": "Posez vos questions sur les fonctionnalités, les offres et la sécurité",
-    "greeting": "Bonjour ! 👋 Je suis l'assistant GALLO CRM. Posez-moi toutes vos questions sur les fonctionnalités, les offres, l'essai gratuit, la sécurité ou la prise en main.",
+    "waveHello": "Cocorico ! Je vous aide ?",
+    "title": "Bonjour, je suis Gallo",
+    "subtitle": "Posez-moi vos questions sur le CRM.",
+    "greeting": "Tarifs, sécurité, premiers pas : on commence par quoi ?",
     "placeholder": "Saisissez votre question…",
     "send": "Envoyer",
     "close": "Fermer le chat",
@@ -1048,7 +1054,8 @@
     "disclaimer": "Assistant IA — les réponses peuvent être imparfaites. Aucun compte requis.",
     "suggest1": "Que comprend l'offre Free ?",
     "suggest2": "Mes données sont-elles sécurisées ?",
-    "suggest3": "Comment démarrer ?"
+    "suggest3": "Comment démarrer ?",
+    "ready": "Questions prêtes"
   },
   "legal": {
     "eyebrow": "Mentions légales",
