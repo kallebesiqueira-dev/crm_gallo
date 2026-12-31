@@ -9,10 +9,15 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Serrar il menu",
     "expandSidebar": "Avrir il menu",
-    "tagline": "CRM cun IA per interpresas modernas"
+    "tagline": "CRM cun IA per interpresas modernas",
+    "switchOrg": "Midar organisaziun",
+    "newOrg": "Nova organisaziun",
+    "orgName": "Num da l’organisaziun",
+    "create": "Crear",
+    "help": "Agid"
   },
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Survista",
     "leads": "Leads",
     "customers": "Clients",
     "deals": "Affars",
@@ -37,17 +42,17 @@
     "performance": "Performanza",
     "automations": "Automatisaziuns",
     "products": "Products",
-    "notifications": "Notifications",
+    "notifications": "Avis",
     "groups": {
-      "vendite": "Sales",
+      "vendite": "Vendita",
       "clienti": "Clients",
-      "lavoro": "Work",
-      "crescita": "Growth",
-      "gestione": "Management",
-      "sistema": "System"
+      "lavoro": "Lavur",
+      "crescita": "Creschientscha",
+      "gestione": "Administraziun",
+      "sistema": "Sistem"
     },
     "hoje": "Oz",
-    "exports": "Exports",
+    "exports": "Exportaziuns",
     "teams": "Teams",
     "plan": "Plan {plan}",
     "managePlan": "Administrar il plan",
@@ -227,25 +232,25 @@
     "noData": "Naginas datas",
     "pipeline": "Pipeline",
     "myTasks": "My tasks",
-    "recentCompanies": "Recent clients",
-    "goToPipeline": "Go to pipeline",
+    "recentCompanies": "Clients recents",
+    "goToPipeline": "Ir a la pipeline",
     "viewAll": "View all",
-    "noTasks": "No tasks for now",
+    "noTasks": "Naginas incumbensas per il mument",
     "customize": "Customize",
     "newActivity": "New task",
     "pipelineTasks": "Pipeline ed incumbensas",
-    "viewCalendar": "View calendar",
+    "viewCalendar": "Avrir il chalender",
     "summary": "Summary",
-    "recentDocuments": "Recent documents",
-    "noDocuments": "No documents yet.",
-    "financialOverview": "Financial overview",
+    "recentDocuments": "Documents recents",
+    "noDocuments": "Anc nagins documents.",
+    "financialOverview": "Survista finanziala",
     "payments": "Payments",
     "total": "Total",
-    "openAmounts": "Open amounts",
+    "openAmounts": "Imports averts",
     "openLabel": "Open",
     "overdue": "Overdue",
     "quotesTitle": "Quotes",
-    "totalOffered": "Total offered",
+    "totalOffered": "Total offert",
     "outstanding": "Outstanding",
     "accepted": "Accepted",
     "rejected": "Rejected",
@@ -310,7 +315,9 @@
       "negotiation": "Negoziaziun",
       "won": "Gudagnà",
       "lost": "Persa"
-    }
+    },
+    "edit": "Modifitgar il lead",
+    "scored": "Lead valità"
   },
   "customers": {
     "title": "Clients",
@@ -325,7 +332,9 @@
     "summarize": "Resumar",
     "noSummary": "Nagina resumaziun anc. Cliccai sin Resumar per generar.",
     "deals": "Transacziuns",
-    "noDeals": "Naginas transacziuns liadas cun quest client."
+    "noDeals": "Naginas transacziuns liadas cun quest client.",
+    "edit": "Modifitgar il client",
+    "summaryReady": "Resumaziun pronta"
   },
   "imports": {
     "title": "Importaziuns",
@@ -390,7 +399,9 @@
       "contract": "Contract",
       "chase": "Suandar",
       "other": "Auter"
-    }
+    },
+    "edit": "Modifitgar il negozi",
+    "dropHere": "Tira in negozi qua"
   },
   "tasks": {
     "title": "Incumbensas",
@@ -405,7 +416,14 @@
       "low": "Bassa",
       "medium": "Mediana",
       "high": "Auta"
-    }
+    },
+    "statuses": {
+      "todo": "Da far",
+      "in_progress": "En lavur",
+      "done": "Fatg"
+    },
+    "changeStatus": "Midar il status",
+    "priority": "Prioritad"
   },
   "trash": {
     "title": "Cazetta",
@@ -559,10 +577,10 @@
     "removeMember": "Allontanar dal team",
     "confirmDelete": "Stizzar il team \"{name}\"? Commembers e raids vegnan deconnectads.",
     "confirmUnassign": "Allontanar quest commember dal team?",
-    "subtitle": "Group users into teams",
-    "newTeamName": "New team name",
-    "addMember": "Add member…",
-    "noTeams": "No teams yet."
+    "subtitle": "Gruppar utilisaders en teams",
+    "newTeamName": "Num dal nov team",
+    "addMember": "Agiuntar commember…",
+    "noTeams": "Anc nagins teams."
   },
   "team": {
     "title": "Team ed invits",
@@ -593,7 +611,9 @@
     "revokeOthers": "Deconnectar {count} auters apparats",
     "revokingOthers": "Deconnectar…",
     "confirmRevokeOthers": "Deconnectar tut ils auters apparats? Els duvran s'annunziar danovamain.",
-    "revokedOthers": "{count} auters apparats deconnectads."
+    "revokedOthers": "{count} auters apparats deconnectads.",
+    "device": "{browser} sin {os}",
+    "unknown": "Apparat nunenconuschent"
   },
   "mfa": {
     "title": "Autentificaziun a dus facturs",
@@ -646,7 +666,7 @@
   },
   "notes": {
     "title": "Notas",
-    "placeholder": "Scriva ina nota (markdown ok)…",
+    "placeholder": "Scriva ina nota…",
     "post": "Publitgar",
     "empty": "Nagina nota anc.",
     "unknownAuthor": "Nunenconuschent",
@@ -701,7 +721,7 @@
   "audit": {
     "title": "Protocol d'audit",
     "subtitle": "Register immutabel da las acziuns da l'organisaziun",
-    "filterAction": "L'acziun cuntegna",
+    "filterAction": "Acziun",
     "filterEntity": "Tip d'entitad",
     "filterSince": "Dapi",
     "filterUntil": "Fin tar",
@@ -716,7 +736,42 @@
     "colMetadata": "Metadatas",
     "showingRange": "Mussar {from}–{to}",
     "prev": "Enavos",
-    "next": "Vinavant"
+    "next": "Vinavant",
+    "verbs": {
+      "create": "Creaziun",
+      "update": "Midada",
+      "delete": "Stizzada",
+      "restore": "Restituziun",
+      "convert": "Conversiun",
+      "score": "Score IA",
+      "send": "Tramess",
+      "accept": "Acceptà",
+      "decline": "Refusà",
+      "sign": "Suttascrit",
+      "move": "Spustà",
+      "pdf": "PDF creà",
+      "login": "Annunzia",
+      "export": "Export",
+      "other": "Activitad"
+    },
+    "all": "Tuts",
+    "entities": {
+      "lead": "Lead",
+      "customer": "Client",
+      "company": "Interpresa",
+      "deal": "Negozi",
+      "task": "Incumbensa",
+      "quote": "Offerta",
+      "contract": "Contract",
+      "product": "Product",
+      "note": "Notizia",
+      "user": "Utilisader",
+      "team": "Team",
+      "pipeline": "Pipeline",
+      "automation": "Automatisaziun",
+      "web_form": "Formular",
+      "other": "Spazi da lavur"
+    }
   },
   "reports": {
     "title": "Rapports",
@@ -738,7 +793,9 @@
   },
   "calendar": {
     "today": "Oz",
-    "noTasksOnDay": "Naginas incumbensas en quest di."
+    "noTasksOnDay": "Naginas incumbensas en quest di.",
+    "previous": "Mais precedent",
+    "next": "Proxim mais"
   },
   "quotes": {
     "title": "Offertas",
@@ -842,7 +899,7 @@
   "signatures": {
     "panelTitle": "Signatura electronica",
     "request": "Dumandar ina signatura",
-    "requestOnlyWhenSent": "Tramettai l'emprim l'offerta per dumandar ina signatura.",
+    "requestOnlyWhenSent": "Trametta l’emprim il document, lura po ti dumandar ina suttascripziun.",
     "signerName": "Num dal suttascrivent",
     "signerNamePlaceholder": "Gion Casper",
     "signerEmail": "E-mail dal suttascrivent",
@@ -910,7 +967,12 @@
     "exportCsv": "Exportar CSV",
     "versionConflict": "Quest record è vegnì midà dapi che ti l'has avert. Chargia danovamain per vesair la versiun pli nova.",
     "selectAll": "Selecziunar tut",
-    "select": "Selecziunar"
+    "select": "Selecziunar",
+    "close": "Serrar",
+    "confirmTrash": "Spustar en la chanasta? Ti pos restituir pli tard.",
+    "chooseFile": "Tscherner ina datoteca",
+    "displayCurrency": "Valuta mussada",
+    "changePhoto": "Midar la foto"
   },
   "marketing": {
     "seePricing": "Vesair pretschs",
@@ -1036,7 +1098,8 @@
     "freeBannerBody": "Debloca scoring IA avanzà, assistent illimità, rapports e integraziuns cun in upgrade a Standard u Premium.",
     "trialEndingSoon": "Tes examen finescha en {days} dis. Agiunta in medium da pajament per mantegnair las funcziuns.",
     "seatLimitReachedBanner": "Ti has cuntanschì il limit da posts dal plan Free. Fa upgrade per cuntinuar.",
-    "canceledBanner": "Tes abonnament finescha a la fin dal period. Reactivescha cura ti vuls dal portal da quint."
+    "canceledBanner": "Tes abonnament finescha a la fin dal period. Reactivescha cura ti vuls dal portal da quint.",
+    "invoicesDemo": "Ils quints cumparan qua uschespert ch’ina carta è deponida."
   },
   "chatbot": {
     "launcherLabel": "Avrir l'assistent GALLO",
@@ -1297,7 +1360,7 @@
     "leadsLost": "Leads pers",
     "daysValue": "{days} d",
     "leaderboard": "Classificaziun dals vendiders",
-    "dealsWon": "{count} gudagnadas",
+    "dealsWon": "{count, plural, one {# gudagnà} other {# gudagnads}}",
     "funnel": "Embut da leads",
     "goals": "Finamiras da vendita",
     "metric": "Metrica",
@@ -1360,10 +1423,10 @@
   },
   "products": {
     "title": "Products",
-    "new": "New product",
-    "edit": "Edit product",
-    "search": "Search products…",
-    "empty": "No products yet.",
+    "new": "Nov product",
+    "edit": "Modifitgar il product",
+    "search": "Tschertgar products…",
+    "empty": "Anc nagins products.",
     "name": "Name",
     "sku": "SKU",
     "type": "Type",
@@ -1379,7 +1442,7 @@
   },
   "exports": {
     "title": "Exports",
-    "subtitle": "Download your data as CSV",
+    "subtitle": "Telechargia tias datas sco CSV",
     "csvFormat": "CSV file",
     "download": "Download",
     "entity": {
@@ -1417,7 +1480,8 @@
     "newDeal": "Nov affar",
     "newQuote": "Nova offerta",
     "newContract": "Nov contract",
-    "newProduct": "Nov product"
+    "newProduct": "Nov product",
+    "short": "Tschertgar"
   },
   "shortcuts": {
     "title": "Scursanidas da tastatura",
@@ -1492,6 +1556,29 @@
         "real-estate": "Bains immobigls",
         "whatsapp-sales": "Vendita via WhatsApp",
         "b2b-simple": "B2B simpel"
+      },
+      "stageNames": {
+        "briefing": "Briefing",
+        "proposal-sent": "Proposta tramessa",
+        "negotiation": "Negoziaziun",
+        "won": "Gudagnà",
+        "lost": "Pers",
+        "demo-scheduled": "Demo planisada",
+        "demo-done": "Demo fatga",
+        "trial": "Emprova",
+        "discovery": "Emprim discurs",
+        "site-visit": "Visita dal lieu",
+        "estimate-sent": "Offerta tramessa",
+        "contract": "Contract",
+        "visit-scheduled": "Visita planisada",
+        "visit-done": "Visita fatga",
+        "proposal": "Proposta",
+        "paperwork": "Documents",
+        "new-conversation": "Nova conversaziun",
+        "qualified": "Qualifitgà",
+        "offer-sent": "Offerta tramessa",
+        "payment-pending": "Pajament pendent",
+        "contact": "Contact"
       }
     }
   },
@@ -1565,5 +1652,14 @@
     "next": "Proxim",
     "scrollDown": "Engiu",
     "source": "Code sin GitHub"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Manader",
+    "sales_agent": "Vendita",
+    "support_agent": "Support",
+    "viewer": "Mo leger",
+    "member": "Commember",
+    "owner": "Possessur"
   }
 }

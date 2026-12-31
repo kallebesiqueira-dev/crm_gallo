@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, FileText, Loader2, Plus, ShieldAlert, Star, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -35,6 +37,7 @@ const EMPTY: Draft = { id: null, name: "", body: "", is_default: false };
 
 export function DocumentTemplatesCard({ canManage }: Props) {
   const t = useTranslations("documentTemplates");
+  const confirm = useConfirm();
   const [templates, setTemplates] = useState<DocumentTemplate[] | null>(null);
   const [fields, setFields] = useState<MergeField[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -119,7 +122,7 @@ export function DocumentTemplatesCard({ canManage }: Props) {
   }
 
   async function remove(tpl: DocumentTemplate) {
-    if (!confirm(t("confirmDelete", { name: tpl.name }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { name: tpl.name }), tone: "danger" }))) return;
     const token = getToken();
     if (!token) return;
     setError(null);
@@ -149,7 +152,7 @@ export function DocumentTemplatesCard({ canManage }: Props) {
       </CardHeader>
       <CardContent className="space-y-5">
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
@@ -157,10 +160,10 @@ export function DocumentTemplatesCard({ canManage }: Props) {
 
         <p className="text-xs text-muted-foreground">{t("intro")}</p>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         {draft && (
-          <div className="space-y-3 rounded-md border p-3">
+          <div className="space-y-3 rounded-3xl bg-muted/60 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="tpl-name">{t("nameLabel")}</Label>
               <Input
@@ -210,7 +213,7 @@ export function DocumentTemplatesCard({ canManage }: Props) {
                 {t("cancel")}
               </Button>
               <Button size="sm" onClick={save} disabled={busy || !draft.name.trim()}>
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {t("save")}
               </Button>
             </div>
@@ -226,7 +229,7 @@ export function DocumentTemplatesCard({ canManage }: Props) {
         ) : (
           <ul className="space-y-2">
             {templates.map((tpl) => (
-              <li key={tpl.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
+              <li key={tpl.id} className="flex items-center justify-between gap-3 rounded-3xl bg-muted/60 p-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 font-medium">
                     <span className="truncate">{tpl.name}</span>
@@ -251,11 +254,11 @@ export function DocumentTemplatesCard({ canManage }: Props) {
                       onClick={() => remove(tpl)}
                       aria-label={t("delete")}
                       className={cn(
-                        "rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors",
-                        "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+                        "inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+                        "hover:bg-destructive/10 hover:text-destructive",
                       )}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 )}

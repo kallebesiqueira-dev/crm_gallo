@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -91,7 +92,7 @@ export default function LoginPage() {
       // 403 with the exact `email_not_verified` detail → the account
       // exists but hasn't confirmed its email. Show the verify + resend
       // UI instead of the generic error.
-      if (e instanceof ApiError && e.status === 403 && e.message === "email_not_verified") {
+      if (e instanceof ApiError && e.status === 403 && e.detail === "email_not_verified") {
         setNeedsVerification(true);
       } else {
         setError(e instanceof Error ? e.message : "Login failed");
@@ -164,9 +165,7 @@ export default function LoginPage() {
                 </p>
               </div>
               {error && (
-                <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </div>
+                <Notice>{error}</Notice>
               )}
               <Button type="submit" className="w-full" disabled={busy} size="lg">
                 {busy ? tAuth("mfaVerifying") : tAuth("mfaVerify")}
@@ -193,7 +192,7 @@ export default function LoginPage() {
             </div>
 
             {oauthError && (
-              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
                 {oauthError === "account_disabled" ? tAuth("oauthDisabled") : tAuth("oauthNoEmail")}
               </div>
             )}
@@ -235,7 +234,7 @@ export default function LoginPage() {
               </div>
 
               {needsVerification && (
-                <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+                <div className="space-y-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
                   <div>{tAuth("loginNotVerified")}</div>
                   {resendDone ? (
                     <p className="text-emerald-600 dark:text-emerald-400">
@@ -256,9 +255,7 @@ export default function LoginPage() {
               )}
 
               {error && (
-                <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </div>
+                <Notice>{error}</Notice>
               )}
 
               <Turnstile

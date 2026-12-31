@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { api, type Task, type TaskPriority } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { cn, dayDate } from "@/lib/utils";
 
 /**
  * Month view of tasks — the old standalone /calendar page, now a mode of the
@@ -103,26 +104,26 @@ export function TasksMonthView() {
   });
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="capitalize">{monthLabel}</CardTitle>
+            <CardTitle className="text-xl first-letter:uppercase">{monthLabel}</CardTitle>
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" onClick={prevMonth} aria-label="previous">
+              <Button variant="ghost" size="icon" onClick={prevMonth} aria-label={t("previous")}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <Button variant="outline" size="sm" onClick={goToday}>
                 {t("today")}
               </Button>
-              <Button variant="ghost" size="icon" onClick={nextMonth} aria-label="next">
+              <Button variant="ghost" size="icon" onClick={nextMonth} aria-label={t("next")}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs uppercase tracking-wider text-muted-foreground">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
             {weekdays.map((w) => (
               <div key={w} className="py-2">
                 {w}
@@ -142,14 +143,14 @@ export function TasksMonthView() {
                   key={key}
                   onClick={() => setSelected(key)}
                   className={cn(
-                    "min-h-[72px] rounded-md border p-1 text-left transition-colors",
-                    inMonth ? "bg-card" : "bg-muted/30 text-muted-foreground",
-                    isSelected && "border-primary ring-2 ring-primary/30",
+                    "flex min-h-14 flex-col justify-between rounded-2xl p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:min-h-20 sm:p-2.5",
+                    inMonth ? "bg-muted/50" : "text-muted-foreground",
+                    isSelected && "bg-accent ring-2 ring-primary",
                     !isSelected && "hover:bg-accent",
                   )}
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className={cn(isToday && "rounded-full bg-primary px-1.5 text-primary-foreground")}>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className={cn(isToday && "grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1 font-semibold text-primary-foreground")}>
                       {day.getDate()}
                     </span>
                     {dayTasks.length > 0 && (
@@ -160,7 +161,7 @@ export function TasksMonthView() {
                     {dayTasks.slice(0, 4).map((tk) => (
                       <span
                         key={tk.id}
-                        className={cn("h-1.5 w-1.5 rounded-full", PRIORITY_DOT[tk.priority])}
+                        className={cn("h-2 w-2 rounded-full", PRIORITY_DOT[tk.priority])}
                       />
                     ))}
                   </div>
@@ -173,8 +174,8 @@ export function TasksMonthView() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">
-            {new Date(selected).toLocaleDateString(locale, {
+          <CardTitle>
+            {dayDate(selected).toLocaleDateString(locale, {
               day: "numeric",
               month: "long",
               year: "numeric",
@@ -183,13 +184,13 @@ export function TasksMonthView() {
         </CardHeader>
         <CardContent>
           {selectedTasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("noTasksOnDay")}</p>
+            <EmptyState compact title={t("noTasksOnDay")} />
           ) : (
             <ul className="space-y-2">
               {selectedTasks.map((tk) => (
                 <li
                   key={tk.id}
-                  className="flex items-center justify-between gap-2 rounded-md border bg-card p-3"
+                  className="flex items-center justify-between gap-2 rounded-2xl bg-muted/50 p-3"
                 >
                   <div className="min-w-0">
                     <div
@@ -200,8 +201,8 @@ export function TasksMonthView() {
                     >
                       {tk.title}
                     </div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {tk.status}
+                    <div className="text-[10px] text-muted-foreground">
+                      {tTasks(`statuses.${tk.status}`)}
                     </div>
                   </div>
                   <Badge variant={PRIORITY_VARIANT[tk.priority]}>

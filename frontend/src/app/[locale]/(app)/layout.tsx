@@ -223,8 +223,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-card px-4 text-left text-sm text-muted-foreground outline-none transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:max-w-md"
             >
               <Search className="h-4 w-4 shrink-0" />
-              <span className="flex-1 truncate">{tSearch("placeholder")}</span>
-              <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] font-medium lg:inline">
+              <span className="flex-1 truncate sm:hidden">{tSearch("short")}</span>
+              <span className="hidden flex-1 truncate sm:block">{tSearch("placeholder")}</span>
+              <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-xs font-medium lg:inline">
                 ⌘K
               </kbd>
             </button>
@@ -247,14 +248,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     setAssistantOpen(true);
                   }}
                   aria-label={tNav("assistant")}
-                  className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                  className="grid h-10 w-10 place-items-center rounded-full sm:h-9 sm:w-9 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                 >
                   <Sparkles className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setSupportOpen(true)}
-                  aria-label="Help"
+                  aria-label={tNav("help")}
                   className="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground sm:grid"
                 >
                   <HelpCircle className="h-4 w-4" />
@@ -275,7 +276,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} />
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
-      <TourGuide />
+      <TourGuide autoStart={!!user && !user.email.endsWith("@demo.gallo-crm.dev")} />
       <AssistantPanel
         open={assistantOpen}
         initialPrompt={assistantPrompt}

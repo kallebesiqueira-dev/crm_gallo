@@ -7,8 +7,8 @@ import { ArrowUp, X } from "lucide-react";
 import { AiText, ThinkingEggs } from "@/components/ai-text";
 import { Rooster } from "@/components/rooster/rooster";
 import { cn } from "@/lib/utils";
-import { getToken, readCookie } from "@/lib/auth";
-import { API_URL } from "@/lib/api-base";
+import { authedFetch } from "@/lib/api";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 interface Msg {
   role: "user" | "assistant";
@@ -53,10 +53,11 @@ export function AssistantPanel({
   const [busy, setBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => setMounted(true), []);
 
-  // Esc closes + background scroll lock while open; focus the composer.
+  // Esc closes + background scroll lock while open.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -64,12 +65,13 @@ export function AssistantPanel({
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    setTimeout(() => inputRef.current?.focus(), 50);
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
   }, [open, onClose]);
+
+  useFocusTrap(panelRef, open && mounted, { initialFocus: inputRef });
 
   // Auto-grow the composer up to a few lines.
   useEffect(() => {
@@ -100,27 +102,23 @@ export function AssistantPanel({
   }
 
   async function sendText(text: string) {
-    const token = getToken();
     const content = text.trim();
-    if (!token || !content || busy) return;
+    if (!content || busy) return;
 
-    const history = messages.map((m) => ({ role: m.role, content: m.content }));
+    // The API reads the last turns only, and none of them longer than this.
+    const history = messages
+      .filter((m) => m.content.trim())
+      .slice(-12)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
     setMessages((prev) => [...prev, { role: "user", content }, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
 
     try {
-      // Auth is the httpOnly cookie (+ double-submit CSRF), same as lib/api.ts —
-      // NOT a Bearer token (getToken() is a sentinel since the cookie migration).
-      const csrf = readCookie("csrf_token");
-      const res = await fetch(`${API_URL}/api/assistant/chat/stream`, {
+      const res = await authedFetch("/api/assistant/chat/stream", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-        },
-        credentials: "include",
-        body: JSON.stringify({ message: content, locale, history }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: content.slice(0, 4000), locale, history }),
       });
 
       if (!res.ok || !res.body) {
@@ -131,6 +129,7 @@ export function AssistantPanel({
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let answered = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -145,6 +144,7 @@ export function AssistantPanel({
           try {
             const parsed = JSON.parse(raw) as { token?: string; error?: string };
             if (parsed.token) {
+              answered = true;
               setMessages((prev) => {
                 const updated = [...prev];
                 updated[updated.length - 1] = {
@@ -155,12 +155,16 @@ export function AssistantPanel({
               });
               bottomRef.current?.scrollIntoView({ behavior: "smooth" });
             }
-            if (parsed.error) fail();
+            if (parsed.error) {
+              answered = true;
+              fail();
+            }
           } catch {
             // ignore malformed SSE line
           }
         }
       }
+      if (!answered) fail();
     } catch {
       fail();
     } finally {
@@ -192,6 +196,7 @@ export function AssistantPanel({
         aria-hidden="true"
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={tNav("assistant")}
@@ -241,7 +246,7 @@ export function AssistantPanel({
               </div>
             </div>
           ) : (
-            <div className="space-y-3 py-3">
+            <div role="log" aria-live="polite" aria-busy={busy} className="space-y-3 py-3">
               {messages.map((m, i) => (
                 <div
                   key={i}

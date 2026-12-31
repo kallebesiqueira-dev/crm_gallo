@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Trash2, Users2, X } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -65,7 +67,7 @@ export default function TeamsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -75,7 +77,7 @@ export default function TeamsPage() {
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleCreate()}
           placeholder={t("newTeamName")}
-          className="max-w-xs"
+          className="min-w-0 flex-1 basis-56 sm:max-w-xs"
         />
         <Button
           type="button"
@@ -89,15 +91,13 @@ export default function TeamsPage() {
       </Card>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       {loading ? (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="space-y-3 p-4">
+            <Card key={i} className="space-y-4 p-5">
               <div className="flex items-center justify-between gap-2">
                 <Skeleton className="h-4 w-32" />
                 <Skeleton className="h-4 w-4 rounded" />
@@ -110,15 +110,17 @@ export default function TeamsPage() {
           ))}
         </div>
       ) : teams.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">{t("noTeams")}</Card>
+        <Card>
+          <EmptyState icon={Users2} title={t("noTeams")} />
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {teams.map((team) => {
             const available = members.filter((m) => !team.members.some((tm) => tm.user_id === m.user_id));
             return (
-              <Card key={team.id} className="space-y-3 p-4">
+              <Card key={team.id} className="space-y-4 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold">
+                  <div className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
                     <Users2 className="h-4 w-4 text-primary" />
                     {team.name}
                     <span className="text-xs font-normal text-muted-foreground">
@@ -144,16 +146,16 @@ export default function TeamsPage() {
                     team.members.map((m) => (
                       <span
                         key={m.user_id}
-                        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                        className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-sm font-medium text-primary"
                       >
                         {m.full_name}
                         <button
                           type="button"
                           aria-label={tCommon("delete")}
                           onClick={() => removeMemberM.mutate({ teamId: team.id, userId: m.user_id })}
-                          className="rounded-full p-0.5 hover:bg-primary/20"
+                          className="grid h-8 w-8 place-items-center rounded-full hover:bg-primary/20"
                         >
-                          <X className="h-3 w-3" />
+                          <X className="h-4 w-4" />
                         </button>
                       </span>
                     ))

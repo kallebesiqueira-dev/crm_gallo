@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Save } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,11 +53,11 @@ export function ContractForm({ initial, submitLabel, busy, error, onSubmit }: Pr
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <Notice>{error}</Notice>}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("details")}</CardTitle>
+          <CardTitle>{t("details")}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -116,7 +117,7 @@ export function ContractForm({ initial, submitLabel, busy, error, onSubmit }: Pr
             <input
               id="c-autorenew"
               type="checkbox"
-              className="h-4 w-4 rounded border-input"
+              
               checked={autoRenew}
               onChange={(e) => setAutoRenew(e.target.checked)}
             />
@@ -145,7 +146,7 @@ export function ContractForm({ initial, submitLabel, busy, error, onSubmit }: Pr
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("termsSection")}</CardTitle>
+          <CardTitle>{t("termsSection")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>

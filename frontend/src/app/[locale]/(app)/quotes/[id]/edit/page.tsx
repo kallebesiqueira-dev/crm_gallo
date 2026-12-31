@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { QuoteForm } from "@/components/quote-form";
 import { PageSpinner } from "@/components/page-spinner";
 import { api, type Quote, type QuoteCreate } from "@/lib/api";
@@ -37,12 +38,12 @@ export default function EditQuotePage({ params }: { params: Promise<{ id: string
     }
   }
 
-  if (error && !quote) return <p className="text-sm text-destructive">{error}</p>;
+  if (error && !quote) return <Notice>{error}</Notice>;
   if (!quote) return <PageSpinner />;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
         {t("edit")} · {quote.number} {t("version", { n: quote.version })}
       </h1>
       <QuoteForm initial={quote} submitLabel={t("save")} busy={busy} error={error} onSubmit={save} />

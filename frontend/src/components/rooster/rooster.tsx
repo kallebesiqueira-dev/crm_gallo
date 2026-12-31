@@ -131,6 +131,12 @@ export function Rooster({
       document.removeEventListener("visibilitychange", play);
       surface.removeEventListener("webglcontextlost", lost);
       delete box.dataset.live;
+      // Browsers keep only a few live contexts. Under StrictMode the canvas is
+      // still on the page here and the next run draws on it again.
+      const drawn = rig;
+      setTimeout(() => {
+        if (drawn && !surface.isConnected) surface.getContext("webgl")?.getExtension("WEBGL_lose_context")?.loseContext();
+      });
     };
   }, [setup]);
 

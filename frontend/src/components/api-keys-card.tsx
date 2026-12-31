@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, Copy, KeyRound, Loader2, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -34,6 +36,7 @@ const EMPTY: Draft = { name: "", write: false, expires_at: "" };
 
 export function ApiKeysCard({ canManage }: Props) {
   const t = useTranslations("apiKeys");
+  const confirm = useConfirm();
   const format = useFormatter();
   const [keys, setKeys] = useState<ApiKey[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -99,7 +102,7 @@ export function ApiKeysCard({ canManage }: Props) {
   }
 
   async function revoke(key: ApiKey) {
-    if (!confirm(t("confirmRevoke", { name: key.name }))) return;
+    if (!(await confirm({ title: t("confirmRevoke", { name: key.name }), tone: "danger" }))) return;
     const token = getToken();
     if (!token) return;
     setError(null);
@@ -134,7 +137,7 @@ export function ApiKeysCard({ canManage }: Props) {
       </CardHeader>
       <CardContent className="space-y-5">
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
@@ -142,11 +145,11 @@ export function ApiKeysCard({ canManage }: Props) {
 
         <p className="text-xs text-muted-foreground">{t("intro")}</p>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         {/* The minted token — shown once. Stays until dismissed. */}
         {created && (
-          <div className="space-y-2 rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3">
+          <div className="space-y-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-3">
             <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
               {t("secretOnce")}
             </p>
@@ -158,7 +161,7 @@ export function ApiKeysCard({ canManage }: Props) {
                 className="font-mono text-xs"
               />
               <Button size="sm" variant="outline" onClick={copyToken}>
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? t("copied") : t("copy")}
               </Button>
             </div>
@@ -171,7 +174,7 @@ export function ApiKeysCard({ canManage }: Props) {
         )}
 
         {draft && (
-          <div className="space-y-3 rounded-md border p-3">
+          <div className="space-y-3 rounded-3xl bg-muted/60 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="key-name">{t("nameLabel")}</Label>
               <Input
@@ -204,7 +207,7 @@ export function ApiKeysCard({ canManage }: Props) {
                 {t("cancel")}
               </Button>
               <Button size="sm" onClick={save} disabled={busy || !draft.name.trim()}>
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {t("create")}
               </Button>
             </div>
@@ -226,7 +229,7 @@ export function ApiKeysCard({ canManage }: Props) {
                 <li
                   key={key.id}
                   className={cn(
-                    "flex items-center justify-between gap-3 rounded-md border p-3",
+                    "flex items-center justify-between gap-3 rounded-3xl bg-muted/60 p-4",
                     revoked && "opacity-50",
                   )}
                 >
@@ -270,11 +273,11 @@ export function ApiKeysCard({ canManage }: Props) {
                       onClick={() => revoke(key)}
                       aria-label={t("revoke")}
                       className={cn(
-                        "shrink-0 rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors",
-                        "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+                        "inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+                        "hover:bg-destructive/10 hover:text-destructive",
                       )}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   )}
                 </li>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CopyCheck, Download, FileUp, Loader2, Upload } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ import {
   type ImportMode,
   type ImportStatus,
 } from "@/lib/api";
+import { dateTime } from "@/lib/utils";
 
 const STATUS_VARIANT: Record<ImportStatus, "secondary" | "warning" | "success" | "danger"> = {
   pending: "secondary",
@@ -32,6 +34,7 @@ export default function ImportsPage() {
   const t = useTranslations("imports");
   const tNav = useTranslations("nav");
   const locale = useLocale();
+  const tCommon = useTranslations("common");
 
   const [entityType, setEntityType] = useState<ImportEntityType>("lead");
   const [mode, setMode] = useState<ImportMode>("create");
@@ -105,7 +108,7 @@ export default function ImportsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {/* Dedup lives here since it left the nav: import is where duplicates enter. */}
@@ -118,7 +121,7 @@ export default function ImportsPage() {
       </div>
 
       <Card className="p-6">
-        <h2 className="text-lg font-medium">{t("startTitle")}</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">{t("startTitle")}</h2>
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="space-y-1.5">
@@ -148,23 +151,25 @@ export default function ImportsPage() {
             {mode === "create" ? t("modeCreateHint") : t("modeUpsertHint")}
           </p>
 
-          <label className="block space-y-1.5">
+          <div className="space-y-1.5">
             <span className="text-sm font-medium">{t("file")}</span>
-            <input
-              ref={fileInputRef}
-              type="file"
-              aria-label={t("file")}
-              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-2 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/90"
-            />
-            <span className="text-xs text-muted-foreground">{t("fileHint")}</span>
-          </label>
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-input px-4 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-accent/50">
+              <FileUp className="h-7 w-7 text-primary" aria-hidden />
+              <span className="max-w-full truncate font-medium">{file ? file.name : tCommon("chooseFile")}</span>
+              <span className="text-sm text-muted-foreground">{t("fileHint")}</span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                aria-label={t("file")}
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                className="sr-only"
+              />
+            </label>
+          </div>
 
           {error && (
-            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </div>
+            <Notice>{error}</Notice>
           )}
 
           <div className="flex flex-wrap items-center gap-3">
@@ -187,14 +192,14 @@ export default function ImportsPage() {
       <Card className="overflow-hidden">
         <div className="flex items-center gap-2 border-b px-6 py-4">
           <FileUp className="h-4 w-4 text-muted-foreground" />
-          <h2 className="text-lg font-medium">{t("recentTitle")}</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{t("recentTitle")}</h2>
         </div>
         {jobs.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">{t("empty")}</div>
         ) : (
           <div className="overflow-x-auto">
           <table className="w-full min-w-[44rem] text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+            <thead className="text-sm text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left font-medium">{t("colFile")}</th>
                 <th className="px-4 py-3 text-left font-medium">{t("colEntity")}</th>
@@ -233,7 +238,7 @@ export default function ImportsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {new Date(job.created_at).toLocaleString(locale)}
+                    {dateTime(job.created_at, locale)}
                   </td>
                 </tr>
               ))}

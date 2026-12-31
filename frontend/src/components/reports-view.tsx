@@ -17,6 +17,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Stat } from "@/components/ui/stat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartTooltip } from "@/components/charts/tooltip";
 import {
@@ -28,6 +29,7 @@ import {
 import { FinancialOverview } from "@/components/financial-overview";
 import { api, type DashboardStats, type Deal, type Lead } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import { money, numberLocale } from "@/lib/utils";
 
 /**
  * Reports — the old standalone /reports page, now the "Report" tab of the
@@ -136,14 +138,14 @@ export function ReportsView() {
     <div className="space-y-6">
       {/* Summary tiles */}
       {stats && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric label={t("totalLeads")} value={intFmt.format(stats.total_leads)} />
-          <Metric
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label={t("totalLeads")} value={intFmt.format(stats.total_leads)} />
+          <Stat
             label={t("conversionRate")}
-            value={`${(stats.conversion_rate * 100).toFixed(1)}%`}
+            value={stats.conversion_rate.toLocaleString(numberLocale(locale), { style: "percent", maximumFractionDigits: 1 })}
           />
-          <Metric label={t("totalDeals")} value={intFmt.format(stats.total_deals)} />
-          <Metric label={t("totalCustomers")} value={intFmt.format(stats.total_customers)} />
+          <Stat label={t("totalDeals")} value={intFmt.format(stats.total_deals)} />
+          <Stat label={t("totalCustomers")} value={intFmt.format(stats.total_customers)} />
         </div>
       )}
 
@@ -153,7 +155,7 @@ export function ReportsView() {
       {/* Trend area chart */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("leadsLast30Days")}</CardTitle>
+          <CardTitle>{t("leadsLast30Days")}</CardTitle>
         </CardHeader>
         <CardContent>
           {leads.length === 0 ? (
@@ -168,7 +170,7 @@ export function ReportsView() {
                       <stop offset="100%" stopColor={CHART_COLORS.dusk} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} className="opacity-30" />
                   <XAxis
                     dataKey="label"
                     tick={{ fontSize: 11 }}
@@ -186,7 +188,7 @@ export function ReportsView() {
                     dataKey="count"
                     name={t("leadsCreated")}
                     stroke={CHART_COLORS.dusk}
-                    strokeWidth={2}
+                    strokeWidth={3}
                     fill="url(#leadsGradient)"
                   />
                 </AreaChart>
@@ -200,7 +202,7 @@ export function ReportsView() {
         {/* Leads by stage — vertical bars */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("leadsByStage")}</CardTitle>
+            <CardTitle>{t("leadsByStage")}</CardTitle>
           </CardHeader>
           <CardContent>
             {stageData.every((d) => d.count === 0) ? (
@@ -209,11 +211,11 @@ export function ReportsView() {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={stageData}>
-                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} className="opacity-30" />
                     <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
                     <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
                     <Tooltip content={<ChartTooltip valueFormatter={(n) => intFmt.format(n)} />} />
-                    <Bar dataKey="count" name={t("leads")} radius={[8, 8, 0, 0]}>
+                    <Bar dataKey="count" name={t("leads")} radius={[12, 12, 0, 0]} maxBarSize={56}>
                       {stageData.map((d, i) => (
                         <Cell key={i} fill={d.color} />
                       ))}
@@ -228,7 +230,7 @@ export function ReportsView() {
         {/* Pipeline value by currency — donut */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("pipelineValue")}</CardTitle>
+            <CardTitle>{t("pipelineValue")}</CardTitle>
           </CardHeader>
           <CardContent>
             {currencyData.length === 0 ? (
@@ -275,7 +277,7 @@ export function ReportsView() {
       {funnelData.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("salesFunnel")}</CardTitle>
+            <CardTitle>{t("salesFunnel")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-72">
@@ -291,7 +293,7 @@ export function ReportsView() {
                     width={120}
                   />
                   <Tooltip content={<ChartTooltip valueFormatter={(n) => intFmt.format(n)} />} />
-                  <Bar dataKey="count" name={t("leads")} radius={[0, 8, 8, 0]}>
+                  <Bar dataKey="count" name={t("leads")} radius={12} maxBarSize={28}>
                     {funnelData.map((d, i) => (
                       <Cell key={i} fill={d.color} />
                     ))}
@@ -307,30 +309,30 @@ export function ReportsView() {
       {currencyData.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("breakdownByCurrency")}</CardTitle>
+            <CardTitle>{t("breakdownByCurrency")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {currencyData.map((c) => (
                 <div
                   key={c.name}
-                  className="flex items-center justify-between rounded-lg border bg-card p-3"
+                  className="flex items-center justify-between rounded-2xl border bg-card p-3"
                 >
                   <div className="flex items-center gap-2">
                     <span
                       className="inline-block h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: c.color }}
                     />
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {c.name}
                     </span>
                   </div>
                   <div className="text-right">
                     <div className="text-base font-semibold">
-                      {moneyFmt.format(c.value).replace("€", c.name + " ")}
+                      {money(c.value, c.name, locale, 0)}
                     </div>
                     <div className="text-xs text-emerald-800 dark:text-emerald-300">
-                      {t("won")}: {c.won.toLocaleString(locale)}
+                      {t("won")}: {money(c.won, c.name, locale, 0)}
                     </div>
                   </div>
                 </div>
@@ -339,23 +341,6 @@ export function ReportsView() {
           </CardContent>
         </Card>
       )}
-    </div>
-  );
-}
-
-function Metric({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number;
-}) {
-  return (
-    <div className="relative overflow-hidden rounded-lg border bg-card p-4">
-      <div className="relative">
-        <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
-        <div className="mt-1 text-2xl font-semibold">{value}</div>
-      </div>
     </div>
   );
 }

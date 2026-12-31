@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Code2, Copy, Inbox, Loader2, Plus, Trash2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -99,14 +100,12 @@ export default function FormsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       <Card className="p-4">
@@ -238,7 +237,7 @@ export default function FormsPage() {
                         {copiedId === form.id ? t("copied") : t("copy")}
                       </Button>
                     </div>
-                    <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 text-xs">
+                    <pre className="overflow-x-auto rounded-2xl border bg-muted/40 p-3 text-xs">
                       <code>{embedSnippet(form.token)}</code>
                     </pre>
                   </div>

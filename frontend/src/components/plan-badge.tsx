@@ -37,7 +37,7 @@ export function PlanBadge({ plan }: { plan: PlanId }) {
       href={`/${locale}/billing`}
       title={t("currentPlan")}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider transition-all hover:scale-105",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all hover:scale-105",
         className,
       )}
     >

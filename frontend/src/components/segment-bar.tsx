@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Bookmark, BookmarkPlus, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useConfirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { api, type SavedSegment, type TaggableEntity } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -23,6 +25,9 @@ interface Props {
 
 export function SegmentBar({ entityType, currentFilters, onApply }: Props) {
   const t = useTranslations("segments");
+  const confirm = useConfirm();
+  // null: closed. A string: the name being typed.
+  const [name, setName] = useState<string | null>(null);
   const [segments, setSegments] = useState<SavedSegment[]>([]);
 
   async function refresh() {
@@ -40,17 +45,18 @@ export function SegmentBar({ entityType, currentFilters, onApply }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entityType]);
 
-  async function save() {
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
     const token = getToken();
     if (!token) return;
-    const name = window.prompt(t("savePrompt"));
-    if (!name || !name.trim()) return;
+    if (!name?.trim()) return;
     try {
       await api.createSegment(token, {
         entity_type: entityType,
         name: name.trim(),
         filters: currentFilters,
       });
+      setName(null);
       await refresh();
     } catch {
       /* ignore — non-critical */
@@ -60,7 +66,7 @@ export function SegmentBar({ entityType, currentFilters, onApply }: Props) {
   async function remove(seg: SavedSegment) {
     const token = getToken();
     if (!token) return;
-    if (!window.confirm(t("confirmDelete", { name: seg.name }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { name: seg.name }), tone: "danger" }))) return;
     try {
       await api.deleteSegment(token, seg.id);
       await refresh();
@@ -71,17 +77,17 @@ export function SegmentBar({ entityType, currentFilters, onApply }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Bookmark className="h-3.5 w-3.5" />
+      <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <Bookmark className="h-4 w-4" />
         {t("title")}
       </span>
       {segments.length === 0 ? (
-        <span className="text-xs text-muted-foreground">{t("empty")}</span>
+        null
       ) : (
         segments.map((seg) => (
           <span
             key={seg.id}
-            className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
+            className="inline-flex h-10 items-center rounded-full bg-card pl-4 pr-1 text-sm sm:h-9"
           >
             <button
               type="button"
@@ -94,17 +100,34 @@ export function SegmentBar({ entityType, currentFilters, onApply }: Props) {
               type="button"
               onClick={() => remove(seg)}
               aria-label={t("delete")}
-              className="text-muted-foreground hover:text-destructive"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:text-destructive"
             >
               <X className="h-3 w-3" />
             </button>
           </span>
         ))
       )}
-      <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={save}>
-        <BookmarkPlus className="h-3.5 w-3.5" />
-        {t("save")}
-      </Button>
+      {name === null ? (
+        <Button type="button" size="sm" variant="ghost" onClick={() => setName("")}>
+          <BookmarkPlus className="h-4 w-4" />
+          {t("save")}
+        </Button>
+      ) : (
+        <form onSubmit={save} className="flex items-center gap-1.5">
+          <Input
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setName(null)}
+            placeholder={t("savePrompt")}
+            aria-label={t("savePrompt")}
+            className="h-10 w-56 rounded-full"
+          />
+          <Button type="submit" size="sm" disabled={!name.trim()}>
+            {t("save")}
+          </Button>
+        </form>
+      )}
     </div>
   );
 }

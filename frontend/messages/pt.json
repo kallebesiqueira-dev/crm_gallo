@@ -9,7 +9,12 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Recolher menu",
     "expandSidebar": "Abrir menu",
-    "tagline": "CRM com IA para empresas modernas"
+    "tagline": "CRM com IA para empresas modernas",
+    "switchOrg": "Trocar de organização",
+    "newOrg": "Nova organização",
+    "orgName": "Nome da organização",
+    "create": "Criar",
+    "help": "Ajuda"
   },
   "nav": {
     "dashboard": "Painel",
@@ -286,7 +291,7 @@
     "scoreNow": "Avaliar com IA",
     "convert": "Converter em Negócio",
     "convertConfirmTitle": "Converter lead em negócio?",
-    "convertConfirmBody": "Isso criará um Cliente e um Negócio a partir deste lead. Clientes existentes com o mesmo email serão reutilizados.",
+    "convertConfirmBody": "Isso criará um Cliente e um Negócio a partir deste lead. Clientes existentes com o mesmo e-mail serão reutilizados.",
     "convertSuccess": "Convertido! Cliente e negócio criados.",
     "convertAlready": "Este lead já foi convertido.",
     "scoreEmpty": "Sem pontuação. Avalie este lead com a IA.",
@@ -310,7 +315,9 @@
       "negotiation": "Negociação",
       "won": "Ganho",
       "lost": "Perdido"
-    }
+    },
+    "edit": "Editar lead",
+    "scored": "Lead avaliado"
   },
   "customers": {
     "title": "Clientes",
@@ -325,7 +332,9 @@
     "summarize": "Resumir",
     "noSummary": "Nenhum resumo ainda. Clique em Resumir para gerar.",
     "deals": "Negócios",
-    "noDeals": "Nenhum negócio vinculado a este cliente."
+    "noDeals": "Nenhum negócio vinculado a este cliente.",
+    "edit": "Editar cliente",
+    "summaryReady": "Resumo pronto"
   },
   "imports": {
     "title": "Importações",
@@ -390,7 +399,9 @@
       "contract": "Contrato",
       "chase": "Cobrar resposta",
       "other": "Outro"
-    }
+    },
+    "edit": "Editar negócio",
+    "dropHere": "Solte um negócio aqui"
   },
   "tasks": {
     "title": "Tarefas",
@@ -405,14 +416,21 @@
       "low": "Baixa",
       "medium": "Média",
       "high": "Alta"
-    }
+    },
+    "statuses": {
+      "todo": "A fazer",
+      "in_progress": "Em andamento",
+      "done": "Concluída"
+    },
+    "changeStatus": "Mudar status",
+    "priority": "Prioridade"
   },
   "trash": {
     "title": "Lixeira",
     "subtitle": "Restaure ou apague definitivamente os registros removidos.",
     "empty": "A lixeira está vazia.",
     "restore": "Restaurar",
-    "hardDelete": "Apagar definitivo",
+    "hardDelete": "Apagar de vez",
     "emptyAll": "Esvaziar lixeira",
     "deletedAt": "Apagado em",
     "confirmHardDelete": "Apagar este registro definitivamente? Esta ação não pode ser desfeita.",
@@ -464,7 +482,7 @@
   "documentTemplates": {
     "title": "Modelos de documento",
     "new": "Novo modelo",
-    "adminOnly": "Apenas administradores e gestores podem criar modelos.",
+    "adminOnly": "Apenas administradores e gerentes podem criar modelos.",
     "intro": "Corpos de contrato reutilizáveis com campos de mesclagem preenchidos ao aplicar um modelo a um contrato.",
     "nameLabel": "Nome",
     "namePlaceholder": "Contrato de serviço padrão",
@@ -473,7 +491,7 @@
     "fieldsLabel": "Inserir um campo",
     "setDefault": "Definir como padrão",
     "cancel": "Cancelar",
-    "save": "Guardar",
+    "save": "Salvar",
     "empty": "Ainda não há modelos.",
     "emptyBody": "(vazio)",
     "default": "Padrão",
@@ -489,7 +507,7 @@
     "title": "Chaves de API",
     "new": "Nova chave",
     "adminOnly": "Apenas administradores podem criar ou revogar chaves de API.",
-    "intro": "Credenciais bearer para a API pública (/api/v1). Use-as para integrações servidor a servidor.",
+    "intro": "Chaves para a API pública (/api/v1). Use em integrações entre servidores.",
     "secretOnce": "Copie esta chave agora — ela não será exibida novamente.",
     "copy": "Copiar",
     "copied": "Copiada",
@@ -593,7 +611,9 @@
     "revokeOthers": "Encerrar {count} outros dispositivos",
     "revokingOthers": "Encerrando…",
     "confirmRevokeOthers": "Encerrar todos os outros dispositivos? Eles precisarão fazer login de novo.",
-    "revokedOthers": "{count} outros dispositivos foram desconectados."
+    "revokedOthers": "{count} outros dispositivos foram desconectados.",
+    "device": "{browser} no {os}",
+    "unknown": "Dispositivo desconhecido"
   },
   "mfa": {
     "title": "Autenticação em dois fatores",
@@ -646,7 +666,7 @@
   },
   "notes": {
     "title": "Notas",
-    "placeholder": "Escreva uma nota (markdown ok)…",
+    "placeholder": "Escreva uma nota…",
     "post": "Publicar",
     "empty": "Nenhuma nota ainda.",
     "unknownAuthor": "Desconhecido",
@@ -701,7 +721,7 @@
   "audit": {
     "title": "Registro de auditoria",
     "subtitle": "Registro imutável das ações da organização",
-    "filterAction": "Ação contém",
+    "filterAction": "Ação",
     "filterEntity": "Tipo de entidade",
     "filterSince": "De",
     "filterUntil": "Até",
@@ -716,7 +736,42 @@
     "colMetadata": "Metadados",
     "showingRange": "Mostrando {from}–{to}",
     "prev": "Anterior",
-    "next": "Próximo"
+    "next": "Próximo",
+    "verbs": {
+      "create": "Criação",
+      "update": "Alteração",
+      "delete": "Exclusão",
+      "restore": "Restauração",
+      "convert": "Conversão",
+      "score": "Score de IA",
+      "send": "Envio",
+      "accept": "Aceite",
+      "decline": "Recusa",
+      "sign": "Assinatura",
+      "move": "Movimentação",
+      "pdf": "PDF gerado",
+      "login": "Acesso",
+      "export": "Exportação",
+      "other": "Atividade"
+    },
+    "all": "Todos",
+    "entities": {
+      "lead": "Lead",
+      "customer": "Cliente",
+      "company": "Empresa",
+      "deal": "Negócio",
+      "task": "Tarefa",
+      "quote": "Orçamento",
+      "contract": "Contrato",
+      "product": "Produto",
+      "note": "Nota",
+      "user": "Usuário",
+      "team": "Equipe",
+      "pipeline": "Pipeline",
+      "automation": "Automação",
+      "web_form": "Formulário",
+      "other": "Espaço de trabalho"
+    }
   },
   "reports": {
     "title": "Relatórios",
@@ -738,7 +793,9 @@
   },
   "calendar": {
     "today": "Hoje",
-    "noTasksOnDay": "Sem tarefas neste dia."
+    "noTasksOnDay": "Sem tarefas neste dia.",
+    "previous": "Mês anterior",
+    "next": "Próximo mês"
   },
   "quotes": {
     "title": "Orçamentos",
@@ -840,9 +897,9 @@
     "created": "Criado"
   },
   "signatures": {
-    "panelTitle": "Assinatura eletrónica",
+    "panelTitle": "Assinatura eletrônica",
     "request": "Solicitar assinatura",
-    "requestOnlyWhenSent": "Envie o orçamento primeiro para solicitar uma assinatura.",
+    "requestOnlyWhenSent": "Envie o documento primeiro e depois peça a assinatura.",
     "signerName": "Nome do signatário",
     "signerNamePlaceholder": "João Silva",
     "signerEmail": "E-mail do signatário",
@@ -889,7 +946,7 @@
       "unavailableTitle": "Este link já não está disponível",
       "alreadyDone": "Este documento já foi assinado, recusado ou cancelado.",
       "notFound": "Este link de assinatura é inválido ou expirou.",
-      "legal": "Assinatura na aplicação — adequada para consentimento de baixo risco, não é uma assinatura eletrónica qualificada."
+      "legal": "Assinatura na aplicação — adequada para consentimento de baixo risco, não é uma assinatura eletrônica qualificada."
     }
   },
   "common": {
@@ -910,7 +967,12 @@
     "exportCsv": "Exportar CSV",
     "versionConflict": "Este registro foi alterado desde que você o abriu. Recarregue para ver a versão mais recente.",
     "selectAll": "Selecionar tudo",
-    "select": "Selecionar"
+    "select": "Selecionar",
+    "close": "Fechar",
+    "confirmTrash": "Mover para a lixeira? Você pode restaurar depois.",
+    "chooseFile": "Escolher arquivo",
+    "displayCurrency": "Moeda exibida",
+    "changePhoto": "Trocar foto"
   },
   "marketing": {
     "seePricing": "Ver preços",
@@ -956,7 +1018,7 @@
       "free": {
         "name": "Free",
         "shortPrice": "€0",
-        "tagline": "Comece e valide com a sua equipa.",
+        "tagline": "Comece e valide com a sua equipe.",
         "features": [
           "Até 2 usuários",
           "CRM básico",
@@ -994,7 +1056,7 @@
       "premium": {
         "name": "Premium",
         "shortPrice": "€59/mês",
-        "tagline": "Para equipas que escalam com automação.",
+        "tagline": "Para equipes que escalam com automação.",
         "features": [
           "Tudo do Business",
           "WhatsApp",
@@ -1036,7 +1098,8 @@
     "freeBannerBody": "Libere AI scoring avançado, assistente ilimitado, relatórios e integrações fazendo upgrade para Standard ou Premium.",
     "trialEndingSoon": "Seu teste termina em {days} dias. Adicione um método de pagamento para manter os recursos.",
     "seatLimitReachedBanner": "Você atingiu o limite de usuários do plano Free. Faça upgrade para continuar.",
-    "canceledBanner": "Sua assinatura terminará no fim do período. Reative pelo portal de cobrança quando quiser."
+    "canceledBanner": "Sua assinatura terminará no fim do período. Reative pelo portal de cobrança quando quiser.",
+    "invoicesDemo": "As faturas aparecem aqui quando houver um cartão cadastrado."
   },
   "chatbot": {
     "launcherLabel": "Abrir o chat com o Gallo",
@@ -1166,13 +1229,13 @@
     "customers": "Clientes",
     "leads": "Leads",
     "deals": "Negócios",
-    "noContacts": "Ainda não há contactos associados.",
+    "noContacts": "Ainda não há contatos associados.",
     "noDeals": "Ainda não há negócios associados."
   },
   "customFields": {
     "sectionTitle": "Campos personalizados",
     "title": "Campos personalizados",
-    "adminOnly": "Apenas administradores e gestores podem editar campos personalizados.",
+    "adminOnly": "Apenas administradores e gerentes podem editar campos personalizados.",
     "intro": "Defina campos adicionais por entidade. Eles aparecem em cada formulário de criação e edição e nas páginas de detalhe.",
     "entity": {
       "lead": "Leads",
@@ -1214,12 +1277,12 @@
     "namePlaceholder": "ex. VIP",
     "add": "Adicionar etiqueta",
     "empty": "Ainda não há etiquetas.",
-    "confirmDelete": "Eliminar a etiqueta \"{name}\"? Será removida de tudo a que está associada.",
-    "delete": "Eliminar",
-    "memberNote": "Qualquer pessoa pode criar etiquetas. Renomear, mudar a cor e eliminar é exclusivo de administradores e gestores.",
+    "confirmDelete": "Excluir a etiqueta \"{name}\"? Ela sai de todos os registros.",
+    "delete": "Excluir",
+    "memberNote": "Qualquer pessoa pode criar etiquetas. Renomear, mudar a cor e excluir é só para administradores e gerentes.",
     "addTag": "Adicionar etiqueta",
     "remove": "Remover",
-    "noneYet": "Ainda não há etiquetas — crie algumas nas Definições.",
+    "noneYet": "Ainda não há etiquetas. Crie algumas nas Configurações.",
     "selected": "{count} selecionados",
     "pickTag": "Selecione uma etiqueta",
     "addToSelected": "Adicionar",
@@ -1227,12 +1290,12 @@
     "clearSelection": "Limpar"
   },
   "segments": {
-    "title": "Vistas guardadas",
-    "save": "Guardar vista",
-    "savePrompt": "Dê um nome a esta vista",
-    "empty": "Nenhuma guardada.",
-    "delete": "Eliminar",
-    "confirmDelete": "Eliminar a vista \"{name}\"?"
+    "title": "Visões salvas",
+    "save": "Salvar visão",
+    "savePrompt": "Dê um nome a esta visão",
+    "empty": "Nenhuma salva.",
+    "delete": "Excluir",
+    "confirmDelete": "Excluir a visão \"{name}\"?"
   },
   "duplicates": {
     "title": "Duplicados",
@@ -1297,7 +1360,7 @@
     "leadsLost": "Leads perdidos",
     "daysValue": "{days} d",
     "leaderboard": "Ranking de vendedores",
-    "dealsWon": "{count} ganhos",
+    "dealsWon": "{count, plural, one {# ganho} other {# ganhos}}",
     "funnel": "Funil de leads",
     "goals": "Metas de vendas",
     "metric": "Métrica",
@@ -1362,7 +1425,7 @@
     "title": "Produtos",
     "new": "Novo produto",
     "edit": "Editar produto",
-    "search": "Procurar produtos…",
+    "search": "Buscar produtos…",
     "empty": "Ainda não há produtos.",
     "name": "Nome",
     "sku": "SKU",
@@ -1374,7 +1437,7 @@
     "unit": "Unidade",
     "active": "Ativo",
     "inactive": "Inativo",
-    "status": "Estado",
+    "status": "Status",
     "description": "Descrição"
   },
   "exports": {
@@ -1417,7 +1480,8 @@
     "newDeal": "Novo negócio",
     "newQuote": "Novo orçamento",
     "newContract": "Novo contrato",
-    "newProduct": "Novo produto"
+    "newProduct": "Novo produto",
+    "short": "Buscar"
   },
   "shortcuts": {
     "title": "Atalhos de teclado",
@@ -1429,7 +1493,7 @@
   },
   "documents": {
     "title": "Documentos",
-    "subtitle": "Todos os seus orçamentos e contratos num só lugar",
+    "subtitle": "Todos os seus orçamentos e contratos em um só lugar",
     "searchPlaceholder": "Buscar por número ou título…",
     "group": {
       "draft": "Rascunhos",
@@ -1492,6 +1556,29 @@
         "real-estate": "Imobiliário",
         "whatsapp-sales": "Vendas WhatsApp",
         "b2b-simple": "B2B simples"
+      },
+      "stageNames": {
+        "briefing": "Briefing",
+        "proposal-sent": "Proposta enviada",
+        "negotiation": "Negociação",
+        "won": "Ganho",
+        "lost": "Perdido",
+        "demo-scheduled": "Demo agendada",
+        "demo-done": "Demo feita",
+        "trial": "Teste",
+        "discovery": "Diagnóstico",
+        "site-visit": "Visita à obra",
+        "estimate-sent": "Orçamento enviado",
+        "contract": "Contrato",
+        "visit-scheduled": "Visita agendada",
+        "visit-done": "Visita feita",
+        "proposal": "Proposta",
+        "paperwork": "Documentação",
+        "new-conversation": "Nova conversa",
+        "qualified": "Qualificado",
+        "offer-sent": "Oferta enviada",
+        "payment-pending": "Pagamento pendente",
+        "contact": "Contato"
       }
     }
   },
@@ -1565,5 +1652,14 @@
     "next": "Próximo",
     "scrollDown": "Descer",
     "source": "Código no GitHub"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Gerente",
+    "sales_agent": "Vendas",
+    "support_agent": "Suporte",
+    "viewer": "Só leitura",
+    "member": "Membro",
+    "owner": "Proprietário"
   }
 }

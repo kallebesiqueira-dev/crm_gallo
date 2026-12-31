@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FileText, TrendingUp } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import type { DashboardStats } from "@/lib/api";
 
 /**
@@ -27,18 +27,18 @@ export function FinancialOverview({ stats }: { stats: DashboardStats | null }) {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <Panel className="p-5 lg:col-span-2">
+      <Panel className="p-6 lg:col-span-2">
         <SectionTitle icon={TrendingUp}>{t("financialOverview")}</SectionTitle>
         <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-[1.5fr_1fr]">
           <div>
-            <div className="text-xs text-muted-foreground">{t("payments")}</div>
-            <div className="text-sm font-semibold">
-              {t("total")} {eur2.format(stats?.revenue_total_eur ?? 0)}
+            <div className="text-sm text-muted-foreground">{t("payments")}</div>
+            <div className="font-display text-2xl font-semibold tabular-nums tracking-tight">
+              {eur2.format(stats?.revenue_total_eur ?? 0)}
             </div>
             <PaymentsBars data={stats?.monthly_revenue ?? []} locale={locale} empty={t("noData")} />
           </div>
           <div className="md:border-l md:border-border md:pl-5">
-            <div className="text-xs text-muted-foreground">{t("openAmounts")}</div>
+            <div className="text-sm text-muted-foreground">{t("openAmounts")}</div>
             {openTotal > 0 ? (
               <DonutOpen pct={openPct} />
             ) : (
@@ -46,24 +46,24 @@ export function FinancialOverview({ stats }: { stats: DashboardStats | null }) {
                 {t("noData")}
               </div>
             )}
-            <div className="mt-3 space-y-1.5 text-xs">
+            <div className="mt-3 space-y-1.5 text-sm">
               <LegendRow color="bg-dusk" label={t("openLabel")} value={eur2.format(q?.open_eur ?? 0)} />
-              <LegendRow color="bg-rose-500" label={t("overdue")} value={eur2.format(q?.overdue_eur ?? 0)} />
+              <LegendRow color="bg-coral" label={t("overdue")} value={eur2.format(q?.overdue_eur ?? 0)} />
             </div>
           </div>
         </div>
       </Panel>
 
-      <Panel className="p-5">
+      <Panel className="p-6">
         <SectionTitle icon={FileText}>{t("quotesTitle")}</SectionTitle>
-        <div className="mt-2 text-xs text-muted-foreground">{t("totalOffered")}</div>
-        <div className="text-lg font-bold">{eur2.format(q?.total_eur ?? 0)}</div>
-        <div className="mt-2 flex items-center gap-4">
+        <div className="mt-4 text-sm text-muted-foreground">{t("totalOffered")}</div>
+        <div className="font-display text-2xl font-semibold tabular-nums tracking-tight">{eur2.format(q?.total_eur ?? 0)}</div>
+        <div className="mt-5 flex flex-wrap items-center gap-5">
           <CitazioniRings q={q} />
-          <div className="min-w-0 flex-1 space-y-2 text-xs">
+          <div className="min-w-[12rem] flex-1 space-y-2 text-sm">
             <LegendRow color="bg-dusk" label={t("outstanding")} value={eur2.format(q?.outstanding_eur ?? 0)} />
             <LegendRow color="bg-sun" label={t("accepted")} value={eur2.format(q?.accepted_eur ?? 0)} />
-            <LegendRow color="bg-rose-400" label={t("rejected")} value={eur2.format(q?.rejected_eur ?? 0)} />
+            <LegendRow color="bg-coral" label={t("rejected")} value={eur2.format(q?.rejected_eur ?? 0)} />
           </div>
         </div>
       </Panel>
@@ -75,10 +75,7 @@ function Panel({ className, children }: { className?: string; children: React.Re
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-card shadow-sm",
-        "border-border",
-        "dark:border-white/10 dark:bg-card",
-        className,
+        "rounded-[1.75rem] bg-card", className
       )}
     >
       {children}
@@ -88,7 +85,7 @@ function Panel({ className, children }: { className?: string; children: React.Re
 
 function SectionTitle({ icon: Icon, children }: { icon: typeof TrendingUp; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2 text-sm font-semibold">
+    <div className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
       <Icon className="h-4 w-4 text-primary" />
       {children}
     </div>
@@ -126,7 +123,7 @@ function PaymentsBars({
   }
   const fmt = (m: string) => {
     const d = new Date(`${m}-01T00:00:00`);
-    return Number.isNaN(d.getTime()) ? m.slice(5) : d.toLocaleDateString(locale, { month: "short" });
+    return Number.isNaN(d.getTime()) ? m.slice(5) : d.toLocaleDateString(locale, { month: "narrow" });
   };
   return (
     <div className="mt-3 flex h-36 items-end gap-1.5">
@@ -140,10 +137,10 @@ function PaymentsBars({
             <div
               className="w-full rounded-t-md bg-dusk transition-all hover:opacity-80"
               style={{ height: `${Math.max(2, (d.value_eur / max) * 100)}%` }}
-              title={`${d.month}: ${d.value_eur}`}
+              title={money(d.value_eur, "EUR", locale, 0)}
             />
           </div>
-          <span className="text-[9px] text-muted-foreground">{fmt(d.month)}</span>
+          <span className="text-xs text-muted-foreground">{fmt(d.month)}</span>
         </div>
       ))}
     </div>
@@ -174,7 +171,7 @@ function DonutOpen({ pct }: { pct: number }) {
           </linearGradient>
         </defs>
       </svg>
-      <div className="text-2xl font-bold text-primary">{pct}%</div>
+      <div className="font-display text-2xl font-semibold">{pct}%</div>
     </div>
   );
 }

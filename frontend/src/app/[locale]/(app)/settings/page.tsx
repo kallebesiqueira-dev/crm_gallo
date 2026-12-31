@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -25,6 +26,8 @@ import { locales, localeLabels, type Locale } from "@/i18n/config";
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
+  const tRoles = useTranslations("roles");
+  const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
   const tAuth = useTranslations("auth");
   const tLeads = useTranslations("leads");
@@ -126,6 +129,9 @@ export default function SettingsPage() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:col-span-2">
+        {tNav("settings")}
+      </h1>
       <Card>
         <CardHeader>
           <CardTitle>{t("profile")}</CardTitle>
@@ -167,10 +173,10 @@ export default function SettingsPage() {
               </Select>
             </div>
             <div className="text-xs text-muted-foreground">
-              {t("role")}: <span className="font-medium text-foreground">{user.role}</span>
+              {t("role")}: <span className="font-medium text-foreground">{tRoles(user.role)}</span>
             </div>
-            {profileMsg && <p className="text-sm text-emerald-600">{profileMsg}</p>}
-            {profileError && <p className="text-sm text-destructive">{profileError}</p>}
+            {profileMsg && <Notice tone="success">{profileMsg}</Notice>}
+            {profileError && <Notice>{profileError}</Notice>}
             <Button type="submit" disabled={profileBusy}>
               {tLeads("save")}
             </Button>
@@ -216,8 +222,8 @@ export default function SettingsPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
-            {pwdMsg && <p className="text-sm text-emerald-600">{pwdMsg}</p>}
-            {pwdError && <p className="text-sm text-destructive">{pwdError}</p>}
+            {pwdMsg && <Notice tone="success">{pwdMsg}</Notice>}
+            {pwdError && <Notice>{pwdError}</Notice>}
             <Button type="submit" disabled={pwdBusy}>
               {t("changePassword")}
             </Button>

@@ -12,6 +12,9 @@ import {
   PhoneCall,
   Timer,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/empty-state";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -33,7 +36,7 @@ function DealRow({ deal }: { deal: DealTodayItem }) {
   return (
     <Link
       href={`/${locale}/pipeline/${deal.id}`}
-      className="flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
+      className="flex items-center justify-between rounded-3xl bg-card px-5 py-3 transition-colors hover:bg-muted/50"
     >
       <div className="min-w-0">
         <p className="truncate font-medium">{deal.title}</p>
@@ -76,11 +79,11 @@ function TaskRow({ task, locale, onDone }: { task: TaskTodayItem; locale: string
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-2xl bg-card px-4 py-3 text-sm">
+    <div className="flex items-center gap-2 rounded-3xl bg-card px-5 py-3">
       <Button
         size="sm"
         variant="ghost"
-        className="h-6 w-6 shrink-0 rounded-full p-0 text-muted-foreground hover:text-green-600"
+        className="-ml-2 h-10 w-10 shrink-0 p-0 text-muted-foreground hover:text-emerald-600 sm:h-10"
         onClick={markDone}
         disabled={busy}
         title={tHoje("markDone")}
@@ -99,18 +102,7 @@ function TaskRow({ task, locale, onDone }: { task: TaskTodayItem; locale: string
           )}
         </div>
         <div className="ml-3 shrink-0">
-          <span
-            className={cn(
-              "rounded px-1.5 py-0.5 text-[10px] font-medium",
-              task.priority === "high"
-                ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                : task.priority === "medium"
-                ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
-            )}
-          >
-            {tPriorities(task.priority)}
-          </span>
+          <Badge variant={{ high: "danger", medium: "warning", low: "secondary" }[task.priority] as "danger"}>{tPriorities(task.priority)}</Badge>
         </div>
       </Link>
     </div>
@@ -133,10 +125,10 @@ function Section({
   if (items.length === 0) return null;
   return (
     <div>
-      <div className={cn("mb-2 flex items-center gap-2 text-sm font-semibold", color)}>
+      <div className={cn("mb-3 flex items-center gap-2 font-display text-lg font-semibold tracking-tight", color)}>
         <Icon className="h-4 w-4" />
         <span>{title}</span>
-        <span className="ml-auto rounded-full bg-current/10 px-2 py-0.5 text-xs font-normal opacity-70">
+        <span className="ml-auto rounded-full bg-card px-2.5 py-0.5 text-sm tabular-nums">
           {items.length}
         </span>
       </div>
@@ -195,14 +187,11 @@ export default function HojePage() {
     data.stale_deals.length === 0;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <div className="mx-auto max-w-4xl">
       {/* Header */}
-      <div className="mb-8 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-          <CalendarClock className="h-5 w-5 text-primary" />
-        </div>
+      <div className="mb-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
           {!loading && !error && (
             <p className="text-sm text-muted-foreground">
               {allClear
@@ -214,9 +203,7 @@ export default function HojePage() {
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       {loading && (
@@ -228,9 +215,8 @@ export default function HojePage() {
       )}
 
       {allClear && (
-        <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-          <CheckCircle2 className="h-12 w-12 text-green-500" />
-          <p className="text-lg font-medium text-foreground">{t("empty")}</p>
+        <div className="rounded-[1.75rem] bg-card">
+          <EmptyState icon={CheckCircle2} title={t("empty")} />
         </div>
       )}
 

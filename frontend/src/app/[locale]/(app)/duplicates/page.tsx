@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { GitMerge, Loader2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Segmented } from "@/components/ui/segmented";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -88,36 +91,22 @@ export default function DuplicatesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="flex gap-1 rounded-lg border bg-muted/30 p-1">
-        {ENTITY_TYPES.map((et) => (
-          <button
-            key={et}
-            type="button"
-            onClick={() => setEntityType(et)}
-            className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              entityType === et
-                ? "bg-background shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t(`entity.${et}`)}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label={t("title")}
+        value={entityType}
+        onChange={setEntityType}
+        options={ENTITY_TYPES.map((et) => ({ value: et, label: t(`entity.${et}`) }))}
+      />
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
       {notice && (
-        <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
-          {notice}
-        </div>
+        <Notice tone="success">{notice}</Notice>
       )}
 
       {loading ? (
@@ -125,7 +114,9 @@ export default function DuplicatesPage() {
           <Loader2 className="h-5 w-5 animate-spin" />
         </div>
       ) : groups.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">{t("empty")}</Card>
+        <Card>
+          <EmptyState icon={GitMerge} title={t("empty")} />
+        </Card>
       ) : (
         <div className="space-y-3">
           {groups.map((group) => {
@@ -133,8 +124,8 @@ export default function DuplicatesPage() {
             const survivorId = survivors[key];
             const merging = mergeM.isPending && mergeM.variables?.survivor_id === survivorId;
             return (
-              <Card key={key} className="p-4">
-                <div className="mb-3 flex items-center justify-between gap-2">
+              <Card key={key} className="p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge variant={MATCH_VARIANT[group.match_type]}>
                       {t(`match.${group.match_type}`)}
@@ -160,14 +151,13 @@ export default function DuplicatesPage() {
                 </div>
 
                 <p className="mb-2 text-xs text-muted-foreground">{t("pickSurvivor")}</p>
-                <ul className="divide-y rounded-md border">
+                <ul className="divide-y overflow-hidden rounded-2xl border">
                   {group.records.map((r) => (
-                    <li key={r.id} className="flex items-center gap-3 px-3 py-2">
+                    <li key={r.id} className="flex items-center gap-3 px-4 py-3">
                       <input
                         type="radio"
                         name={key}
                         aria-label={t("keep")}
-                        className="h-4 w-4"
                         checked={survivorId === r.id}
                         onChange={() => setSurvivors((p) => ({ ...p, [key]: r.id }))}
                       />
@@ -177,14 +167,10 @@ export default function DuplicatesPage() {
                           {recordLine(r)}
                         </div>
                       </div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="hidden text-xs text-muted-foreground sm:block">
                         {new Date(r.created_at).toLocaleDateString(locale)}
                       </div>
-                      {survivorId === r.id ? (
-                        <Badge variant="success">{t("survivor")}</Badge>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">{tCommon("delete")}</span>
-                      )}
+                      {survivorId === r.id && <Badge variant="success">{t("survivor")}</Badge>}
                     </li>
                   ))}
                 </ul>

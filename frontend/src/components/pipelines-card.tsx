@@ -12,12 +12,14 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { api, type Pipeline, type PipelineStageDraft } from "@/lib/api";
+import { api, ApiError, type Pipeline, type PipelineStageDraft } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -53,6 +55,7 @@ const EMPTY_DRAFT: PipelineStageDraft = {
 
 export function PipelinesCard({ canManage }: Props) {
   const t = useTranslations("pipelines");
+  const confirm = useConfirm();
   const [pipelines, setPipelines] = useState<Pipeline[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +76,7 @@ export function PipelinesCard({ canManage }: Props) {
     } catch (e) {
       // 403 for non-privileged — render the friendly notice but
       // surface as empty rather than scary error text.
-      if (e instanceof Error && e.message.toLowerCase().includes("insufficient role")) {
+      if (e instanceof ApiError && e.detail === "Insufficient role") {
         setPipelines([]);
       } else {
         setError(e instanceof Error ? e.message : "Load failed");
@@ -146,7 +149,7 @@ export function PipelinesCard({ canManage }: Props) {
   }
 
   async function remove(p: Pipeline) {
-    if (!confirm(t("confirmDelete", { name: p.name }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { name: p.name }), tone: "danger" }))) return;
     setError(null);
     try {
       await api.deletePipeline(p.id);
@@ -182,13 +185,13 @@ export function PipelinesCard({ canManage }: Props) {
       </CardHeader>
       <CardContent className="space-y-5">
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
         )}
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         <p className="text-xs text-muted-foreground">{t("phase1Notice")}</p>
 
@@ -235,7 +238,7 @@ export function PipelinesCard({ canManage }: Props) {
             {pipelines.map((p) => {
               const isEditing = editing === p.id;
               return (
-                <li key={p.id} className="rounded-md border p-3">
+                <li key={p.id} className="rounded-3xl bg-muted/60 p-4">
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 font-medium">
@@ -258,9 +261,9 @@ export function PipelinesCard({ canManage }: Props) {
                             type="button"
                             onClick={() => setDefault(p)}
                             aria-label={t("setDefault")}
-                            className="rounded-md border border-transparent p-1.5 text-muted-foreground hover:border-foreground/30 hover:bg-muted hover:text-foreground"
+                            className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                           >
-                            <Star className="h-3.5 w-3.5" />
+                            <Star className="h-4 w-4" />
                           </button>
                         )}
                         <Button size="sm" variant="outline" onClick={() => startEdit(p)}>
@@ -272,11 +275,11 @@ export function PipelinesCard({ canManage }: Props) {
                             onClick={() => remove(p)}
                             aria-label={t("delete")}
                             className={cn(
-                              "rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors",
-                              "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+                              "inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+                              "hover:bg-destructive/10 hover:text-destructive",
                             )}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         )}
                       </div>
@@ -289,7 +292,7 @@ export function PipelinesCard({ canManage }: Props) {
                         {drafts.map((row, i) => (
                           <li
                             key={i}
-                            className="grid grid-cols-12 items-center gap-2 rounded border bg-background p-2"
+                            className="grid grid-cols-12 items-center gap-2 rounded-2xl bg-card p-2"
                           >
                             <span className="col-span-1 text-center text-xs text-muted-foreground">
                               #{i + 1}
@@ -342,16 +345,16 @@ export function PipelinesCard({ canManage }: Props) {
                               type="button"
                               onClick={() => removeRow(i)}
                               aria-label={t("removeStage")}
-                              className="col-span-1 grid place-items-center rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              className="col-span-1 grid place-items-center inline-grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                             >
-                              <X className="h-3.5 w-3.5" />
+                              <X className="h-4 w-4" />
                             </button>
                           </li>
                         ))}
                       </ol>
                       <div className="flex justify-between">
                         <Button type="button" variant="outline" size="sm" onClick={addRow}>
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus className="h-4 w-4" />
                           {t("addStage")}
                         </Button>
                         <div className="flex gap-2">
@@ -365,9 +368,9 @@ export function PipelinesCard({ canManage }: Props) {
                             disabled={saving || drafts.length === 0}
                           >
                             {saving ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                              <Check className="h-3.5 w-3.5" />
+                              <Check className="h-4 w-4" />
                             )}
                             {t("save")}
                           </Button>

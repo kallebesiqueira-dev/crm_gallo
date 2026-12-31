@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { FileSignature, FileText, Search } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Segmented } from "@/components/ui/segmented";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, dayDate } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
@@ -46,7 +48,7 @@ const GROUP_OF: Record<string, StatusGroup> = {
 
 const GROUP_STYLE: Record<StatusGroup, { dot: string; ring: string }> = {
   draft: { dot: "bg-muted-foreground", ring: "ring-muted-foreground/40" },
-  waiting: { dot: "bg-blue-500", ring: "ring-blue-500/40" },
+  waiting: { dot: "bg-dusk", ring: "ring-dusk/40" },
   closed: { dot: "bg-emerald-500", ring: "ring-emerald-500/40" },
   attention: { dot: "bg-red-500", ring: "ring-red-500/40" },
 };
@@ -143,7 +145,7 @@ export default function DocumentsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -159,45 +161,34 @@ export default function DocumentsPage() {
               onClick={() => setGroup(active ? null : g)}
               aria-pressed={active}
               className={cn(
-                "rounded-xl border bg-card p-3 text-left transition hover:border-primary/40",
+                "rounded-3xl bg-card p-5 text-left outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
                 active && `ring-2 ${style.ring}`,
               )}
             >
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className={cn("h-2 w-2 shrink-0 rounded-full", style.dot)} />
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", style.dot)} />
                 <span className="truncate">{t(`group.${g}`)}</span>
               </div>
-              <div className="mt-1 text-2xl font-bold tabular-nums">{counts[g]}</div>
+              <div className="mt-2 font-display text-3xl font-semibold tabular-nums">{counts[g]}</div>
             </button>
           );
         })}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {(["all", "quote", "contract"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setKind(f)}
-              className={cn(
-                "rounded-full px-3 py-1 text-sm font-medium transition",
-                kind === f
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-accent",
-              )}
-            >
-              {t(`filter.${f}`)}
-            </button>
-          ))}
-        </div>
-        <div className="relative ml-auto w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Segmented
+          label={t("title")}
+          value={kind}
+          onChange={setKind}
+          options={(["all", "quote", "contract"] as const).map((f) => ({ value: f, label: t(`filter.${f}`) }))}
+        />
+        <div className="relative ml-auto w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("searchPlaceholder")}
-            className="h-9 pl-8"
+            className="rounded-full pl-10"
           />
         </div>
       </div>
@@ -205,7 +196,9 @@ export default function DocumentsPage() {
       {loading ? (
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
       ) : shown.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">{t("empty")}</Card>
+        <Card>
+          <EmptyState icon={FileText} title={t("empty")} />
+        </Card>
       ) : (
         <div className="space-y-1.5">
           {shown.map((d) => {
@@ -216,7 +209,7 @@ export default function DocumentsPage() {
               <Link
                 key={`${d.kind}-${d.id}`}
                 href={href}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card px-4 py-3 transition hover:border-primary/40 hover:shadow-sm"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-card px-5 py-4 outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Icon className="h-5 w-5 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1 basis-48">
@@ -227,7 +220,7 @@ export default function DocumentsPage() {
                     <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", GROUP_STYLE[g].dot)} />
                     <span className="truncate">
                       {t(`kind.${d.kind}`)} · {statusLabel(d)}
-                      {d.date ? ` · ${new Date(d.date).toLocaleDateString(locale)}` : ""}
+                      {d.date ? ` · ${dayDate(d.date).toLocaleDateString(locale)}` : ""}
                     </span>
                   </div>
                 </div>

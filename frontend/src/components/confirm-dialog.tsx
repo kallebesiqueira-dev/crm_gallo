@@ -75,25 +75,24 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 grid place-items-center bg-background/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[70] grid place-items-center bg-ink/50 p-4 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) close(false);
           }}
         >
-          <div ref={dialogRef} className="w-full max-w-md rounded-xl border bg-card p-6 shadow-lg">
-            <h2 className="text-lg font-semibold">{opts.title ?? tCommon("confirmTitle")}</h2>
+          <div ref={dialogRef} className="gallo-pop w-full max-w-md rounded-[2rem] bg-card p-7 shadow-2xl">
+            <h2 className="font-display text-2xl font-semibold leading-tight tracking-tight">{opts.title ?? tCommon("confirmTitle")}</h2>
             {opts.description && (
               <p className="mt-2 text-sm text-muted-foreground">{opts.description}</p>
             )}
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={() => close(false)}>
+              <Button variant="ghost" onClick={() => close(false)}>
                 {opts.cancelLabel ?? tCommon("cancel")}
               </Button>
               <Button
                 ref={confirmBtnRef}
                 variant={opts.tone === "danger" ? "destructive" : "default"}
-                size="sm"
-                onClick={() => close(true)}
+                  onClick={() => close(true)}
                 className={cn(opts.tone === "danger" && "min-w-24")}
               >
                 {opts.confirmLabel ?? tCommon("confirm")}

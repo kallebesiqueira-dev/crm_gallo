@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Building2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { useConfirm } from "@/components/confirm-dialog";
 import { TagChipList } from "@/components/entity-tags";
 import { BulkTagBar } from "@/components/bulk-tag-bar";
 import { SegmentBar } from "@/components/segment-bar";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/empty-state";
 import { type Company } from "@/lib/api";
 import {
@@ -87,12 +88,63 @@ export default function CompaniesPage() {
     }
   }
 
-  const loading = companiesQuery.isLoading;
+  const columns: Column<Company>[] = [
+    {
+      id: "name",
+      header: t("name"),
+      sortValue: (c) => c.name.toLowerCase(),
+      cell: (c) => (
+        <>
+          <Link href={`/${locale}/companies/${c.id}`} className="font-medium text-primary hover:underline">
+            {c.name}
+          </Link>
+          {c.website && (
+            <div className="text-xs text-muted-foreground">{c.website.replace(/^https?:\/\//, "")}</div>
+          )}
+        </>
+      ),
+    },
+    { id: "industry", phone: true, header: t("industry"), sortValue: (c) => c.industry, cell: (c) => c.industry ?? "—" },
+    { id: "country", phone: true, header: t("country"), sortValue: (c) => c.country, cell: (c) => c.country ?? "—" },
+    { id: "tags", header: tTags("title"), cell: (c) => <TagChipList tags={tagMap[c.id] ?? []} /> },
+    {
+      id: "created",
+      header: t("created"),
+      sortValue: (c) => c.created_at,
+      cell: (c) => (
+        <span className="text-muted-foreground">{new Date(c.created_at).toLocaleDateString(locale)}</span>
+      ),
+    },
+    {
+      id: "actions",
+      header: tCommon("actions"),
+      align: "right",
+      cell: (c) => (
+        <div className="flex items-center justify-end gap-1">
+          <Button asChild variant="ghost" size="icon" aria-label={tCommon("edit")}>
+            <Link href={`/${locale}/companies/${c.id}/edit`}>
+              <Pencil className="h-4 w-4" />
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon("delete")}
+            onClick={() => handleDelete(c)}
+            className="text-muted-foreground hover:text-destructive"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <Button asChild>
           <Link href={`/${locale}/companies/new`}>
             <Plus className="h-4 w-4" />
@@ -102,12 +154,12 @@ export default function CompaniesPage() {
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("search")}
-          className="pl-9"
+          className="rounded-full border-transparent pl-11"
         />
       </div>
 
@@ -127,108 +179,29 @@ export default function CompaniesPage() {
       )}
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       <Card className="overflow-hidden">
-        {loading ? (
-          <div className="space-y-0 divide-y">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-4 px-4 py-3">
-                <Skeleton className="h-4 w-4 shrink-0 rounded" />
-                <Skeleton className="h-4 w-36" />
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-5 w-20 rounded-full" />
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="ml-auto h-4 w-24" />
-              </div>
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <EmptyState
-            icon={Building2}
-            title={t("empty")}
-            actionLabel={t("new")}
-            actionHref={`/${locale}/companies/new`}
-          />
-        ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="w-10 px-4 py-3 text-left font-medium">
-                  <input
-                    type="checkbox"
-                    aria-label={tCommon("selectAll")}
-                    className="h-4 w-4 rounded border-input"
-                    checked={items.length > 0 && selected.size === items.length}
-                    onChange={toggleAll}
-                  />
-                </th>
-                <th className="px-4 py-3 text-left font-medium">{t("name")}</th>
-                <th className="px-4 py-3 text-left font-medium">{t("industry")}</th>
-                <th className="px-4 py-3 text-left font-medium">{t("country")}</th>
-                <th className="px-4 py-3 text-left font-medium">{tTags("title")}</th>
-                <th className="px-4 py-3 text-left font-medium">{t("created")}</th>
-                <th className="px-4 py-3 text-right font-medium">{tCommon("actions")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((c) => (
-                <tr key={c.id} className="border-t hover:bg-muted/30">
-                  <td className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      aria-label={tCommon("select")}
-                      className="h-4 w-4 rounded border-input"
-                      checked={selected.has(c.id)}
-                      onChange={() => toggleRow(c.id)}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/${locale}/companies/${c.id}`}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      {c.name}
-                    </Link>
-                    {c.website && <div className="text-xs text-muted-foreground">{c.website}</div>}
-                  </td>
-                  <td className="px-4 py-3">{c.industry ?? "—"}</td>
-                  <td className="px-4 py-3">{c.country ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    <TagChipList tags={tagMap[c.id] ?? []} />
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {new Date(c.created_at).toLocaleDateString(locale)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button asChild variant="ghost" size="icon" aria-label={tCommon("edit")}>
-                        <Link href={`/${locale}/companies/${c.id}/edit`}>
-                          <Pencil className="h-4 w-4" />
-                        </Link>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={tCommon("delete")}
-                        onClick={() => handleDelete(c)}
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        )}
+        <DataTable<Company>
+          columns={columns}
+          rows={items}
+          getRowId={(c) => c.id}
+          loading={companiesQuery.isLoading}
+          empty={
+            <EmptyState
+              icon={Building2}
+              title={t("empty")}
+              actionLabel={t("new")}
+              actionHref={`/${locale}/companies/new`}
+            />
+          }
+          selectedIds={selected}
+          onToggleRow={toggleRow}
+          onToggleAll={toggleAll}
+          selectAllLabel={tCommon("selectAll")}
+          selectRowLabel={tCommon("select")}
+        />
       </Card>
 
       {companiesQuery.hasNextPage && (

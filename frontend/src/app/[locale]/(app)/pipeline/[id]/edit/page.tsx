@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,7 @@ const CURRENCIES: Currency[] = ["EUR", "CHF", "USD", "GBP"];
 export default function EditDealPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations("pipeline");
+  const tRoles = useTranslations("roles");
   const tLeads = useTranslations("leads");
   const tStages = useTranslations("leads.stages");
   const tCommon = useTranslations("common");
@@ -133,7 +135,7 @@ export default function EditDealPage({ params }: { params: Promise<{ id: string 
   return (
     <Card className="mx-auto max-w-2xl">
       <CardHeader>
-        <CardTitle>{t("dealTitle")}</CardTitle>
+        <CardTitle className="text-2xl sm:text-3xl">{t("edit")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
@@ -224,7 +226,7 @@ export default function EditDealPage({ params }: { params: Promise<{ id: string 
                 <option value="">— {tLeads("unassigned")} —</option>
                 {members.map((m) => (
                   <option key={String(m.user_id)} value={String(m.user_id)}>
-                    {m.full_name} ({m.role})
+                    {m.full_name} ({tRoles(m.role)})
                   </option>
                 ))}
               </Select>
@@ -240,7 +242,7 @@ export default function EditDealPage({ params }: { params: Promise<{ id: string 
             />
           </div>
           <CustomFieldsInput entityType="deal" value={customFields} onChange={setCustomFields} />
-          {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          {error && <Notice className="sm:col-span-2">{error}</Notice>}
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>{tLeads("save")}</Button>
             <Button

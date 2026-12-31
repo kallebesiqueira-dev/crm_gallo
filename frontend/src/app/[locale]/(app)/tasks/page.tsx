@@ -13,6 +13,8 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { Segmented } from "@/components/ui/segmented";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -127,39 +129,23 @@ export default function TasksPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <div className="inline-flex rounded-md border p-0.5" role="tablist" aria-label={t("title")}>
-          {(
-            [
-              { key: "list" as const, label: t("viewList"), icon: List },
-              { key: "month" as const, label: t("viewMonth"), icon: CalendarDays },
-            ]
-          ).map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={view === key}
-              onClick={() => switchView(key)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition-colors",
-                view === key
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          ))}
-        </div>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
+        <Segmented
+          label={t("title")}
+          value={view}
+          onChange={switchView}
+          options={[
+            { value: "list", label: t("viewList"), icon: List },
+            { value: "month", label: t("viewMonth"), icon: CalendarDays },
+          ]}
+        />
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <Notice>{error}</Notice>}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("new")}</CardTitle>
+          <CardTitle>{t("new")}</CardTitle>
         </CardHeader>
         <CardContent>
           {/* Mobile: stacked. Tablet: title on its own row, controls share one.
@@ -173,7 +159,7 @@ export default function TasksPage() {
               className="sm:col-span-3 lg:col-span-1"
             />
             <Select
-              aria-label="priority"
+              aria-label={t("priority")}
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
             >
@@ -187,7 +173,7 @@ export default function TasksPage() {
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-44 sm:w-full lg:w-44"
+              className="lg:w-44"
             />
             <Button type="submit" disabled={createTask.isPending}>
               <Plus className="h-4 w-4" />
@@ -223,19 +209,20 @@ export default function TasksPage() {
               {tasks.map((task) => (
                 <li
                   key={task.id}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30"
+                  className="flex items-center gap-3 px-4 py-3 sm:px-6"
                 >
                   <button
                     type="button"
                     onClick={() => cycleStatus(task)}
-                    className="shrink-0"
-                    aria-label="toggle status"
+                    className="-m-2 grid h-10 w-10 shrink-0 place-items-center rounded-full outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={`${t("changeStatus")}: ${t(`statuses.${task.status}`)}`}
+                    title={t(`statuses.${task.status}`)}
                   >
                     {STATUS_ICON[task.status]}
                   </button>
                   <div className="min-w-0 flex-1">
                     <div
-                      className={`truncate text-sm ${
+                      className={`truncate ${
                         task.status === "done" ? "text-muted-foreground line-through" : ""
                       }`}
                     >
@@ -259,8 +246,8 @@ export default function TasksPage() {
                   <button
                     type="button"
                     onClick={() => remove(task)}
-                    className="shrink-0 text-muted-foreground hover:text-destructive"
-                    aria-label="delete"
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={tCommon("delete")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

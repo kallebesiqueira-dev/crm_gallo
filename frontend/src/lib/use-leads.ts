@@ -103,8 +103,10 @@ function useLeadDetailMutation<TArgs>(fn: (id: string, args: TArgs) => Promise<L
 
 /** Change a lead's stage (or any patch); keeps detail + lists in sync. */
 export function useUpdateLead(id: string) {
+  const qc = useQueryClient();
   return useLeadDetailMutation<Partial<Lead>>(
-    (lid, payload) => api.updateLead(getToken() as string, lid, payload),
+    (lid, payload) =>
+      api.updateLead(getToken() as string, lid, payload, qc.getQueryData<Lead>(leadsKeys.detail(lid))?.version),
     id,
   );
 }

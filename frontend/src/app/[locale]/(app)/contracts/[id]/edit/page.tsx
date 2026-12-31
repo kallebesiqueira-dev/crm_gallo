@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { ContractForm } from "@/components/contract-form";
 import { PageSpinner } from "@/components/page-spinner";
 import { api, type Contract, type ContractCreate } from "@/lib/api";
@@ -37,12 +38,12 @@ export default function EditContractPage({ params }: { params: Promise<{ id: str
     }
   }
 
-  if (error && !contract) return <p className="text-sm text-destructive">{error}</p>;
+  if (error && !contract) return <Notice>{error}</Notice>;
   if (!contract) return <PageSpinner />;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
         {t("edit")} · {contract.number} {t("version", { n: contract.version })}
       </h1>
       <ContractForm

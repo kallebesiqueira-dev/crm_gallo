@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link2, MessageCircle, Send, Target, Users } from "lucide-react";
+import { ChevronLeft, Inbox, Link2, MessageCircle, Send, Target, Users } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Segmented } from "@/components/ui/segmented";
+import { Notice } from "@/components/notice";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { FormsQueue } from "@/components/forms-queue";
 import { Button } from "@/components/ui/button";
@@ -62,28 +65,15 @@ export default function InboxPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5">
-        {(
-          [
-            { key: "whatsapp" as const, label: "WhatsApp" },
-            { key: "forms" as const, label: t("channelForms") },
-          ]
-        ).map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => switchChannel(key)}
-            className={cn(
-              "rounded-full px-3 py-1 text-sm font-medium transition",
-              channel === key
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-accent",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label={t("title")}
+        value={channel}
+        onChange={switchChannel}
+        options={[
+          { value: "whatsapp", label: "WhatsApp", icon: WhatsAppIcon },
+          { value: "forms", label: t("channelForms"), icon: Inbox },
+        ]}
+      />
       {channel === "forms" ? <FormsQueue /> : <WhatsAppInbox />}
     </div>
   );
@@ -91,6 +81,7 @@ export default function InboxPage() {
 
 function WhatsAppInbox() {
   const t = useTranslations("inbox");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const [user, setUser] = useState<User | null>(null);
@@ -182,6 +173,12 @@ function WhatsAppInbox() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
+  // With room for both columns, the newest conversation is already open.
+  const newest = conversations[0]?.id;
+  useEffect(() => {
+    if (newest && window.matchMedia("(min-width: 768px)").matches) setActiveId((id) => id ?? newest);
+  }, [newest]);
+
   const activeConv = conversations.find((c) => c.id === activeId) ?? null;
 
   async function handleSend(e: React.FormEvent) {
@@ -234,21 +231,19 @@ function WhatsAppInbox() {
   return (
     <div className="flex h-[calc(100dvh-7rem)] flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-[20rem_1fr]">
         {/* Conversation list */}
-        <Card className="flex min-h-0 flex-col overflow-hidden">
-          <CardHeader className="border-b py-3">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+        <Card className={cn("flex min-h-0 flex-col overflow-hidden", activeConv && "max-md:hidden")}>
+          <CardHeader className="border-b py-4">
+            <CardTitle>
               {t("conversations")}
             </CardTitle>
           </CardHeader>
@@ -267,30 +262,30 @@ function WhatsAppInbox() {
                         type="button"
                         onClick={() => setActiveId(c.id)}
                         className={cn(
-                          "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors",
-                          active ? "bg-primary/10" : "hover:bg-accent",
+                          "flex w-full items-start gap-3 px-5 py-4 text-left outline-none transition-colors focus-visible:bg-accent",
+                          active ? "bg-accent" : "hover:bg-accent/50",
                         )}
                       >
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                           <MessageCircle className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-medium">
+                            <span className="truncate font-medium">
                               {c.contact_name ?? c.contact_wa_id}
                             </span>
                             {c.last_message_at && (
-                              <span className="shrink-0 text-[10px] text-muted-foreground">
+                              <span className="shrink-0 text-xs text-muted-foreground">
                                 {dayFmt.format(new Date(c.last_message_at))}
                               </span>
                             )}
                           </span>
                           <span className="mt-0.5 flex items-center justify-between gap-2">
-                            <span className="truncate text-xs text-muted-foreground">
+                            <span className="truncate text-sm text-muted-foreground">
                               {previewFor(c)}
                             </span>
                             {c.unread_count > 0 && !active && (
-                              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-emerald-500 px-1 text-[10px] font-semibold text-white">
+                              <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-emerald-700 px-1 text-xs font-semibold text-white">
                                 {c.unread_count}
                               </span>
                             )}
@@ -306,21 +301,27 @@ function WhatsAppInbox() {
         </Card>
 
         {/* Thread */}
-        <Card className="flex min-h-0 flex-col overflow-hidden">
+        <Card className={cn("flex min-h-0 flex-col overflow-hidden", !activeConv && "max-md:hidden")}>
           {!activeConv ? (
             <div className="grid flex-1 place-items-center p-8 text-center">
-              <div className="space-y-2">
-                <MessageCircle className="mx-auto h-10 w-10 text-muted-foreground/40" />
-                <p className="text-sm font-medium">{t("selectConversation")}</p>
-                <p className="text-xs text-muted-foreground">{t("selectConversationBody")}</p>
-              </div>
+              <EmptyState icon={MessageCircle} title={t("selectConversation")} description={t("selectConversationBody")} />
             </div>
           ) : (
             <>
-              <CardHeader className="border-b py-3">
-                <CardTitle className="text-sm font-medium">
+              <CardHeader className="flex-row items-center gap-1 space-y-0 border-b py-3">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="-ml-3 md:hidden"
+                  onClick={() => setActiveId(null)}
+                  aria-label={tCommon("back")}
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <CardTitle>
                   {activeConv.contact_name ?? activeConv.contact_wa_id}
-                  <span className="ml-2 font-normal text-muted-foreground">
+                  <span className="ml-2 font-sans text-sm font-normal tracking-normal text-muted-foreground">
                     {activeConv.contact_wa_id}
                   </span>
                 </CardTitle>
@@ -350,17 +351,17 @@ function WhatsAppInbox() {
                       >
                         <div
                           className={cn(
-                            "max-w-[75%] rounded-2xl px-3 py-2 text-sm shadow-sm",
+                            "max-w-[75%] rounded-3xl px-4 py-2.5 text-sm",
                             out
-                              ? "rounded-br-sm bg-emerald-500 text-white"
-                              : "rounded-bl-sm bg-card",
+                              ? "rounded-br-md bg-emerald-700 text-white"
+                              : "rounded-bl-md bg-card",
                           )}
                         >
                           <p className="whitespace-pre-wrap break-words">{bodyFor(m)}</p>
                           <p
                             className={cn(
-                              "mt-1 flex items-center justify-end gap-1 text-[10px]",
-                              out ? "text-white/70" : "text-muted-foreground",
+                              "mt-1 flex items-center justify-end gap-1 text-xs",
+                              out ? "text-white/85" : "text-muted-foreground",
                             )}
                           >
                             <span>{timeFmt.format(new Date(m.timestamp))}</span>
@@ -371,7 +372,7 @@ function WhatsAppInbox() {
                             )}
                           </p>
                           {out && m.status === "failed" && m.error && (
-                            <p className="mt-0.5 text-[10px] text-rose-100">{m.error}</p>
+                            <p className="mt-0.5 text-xs text-rose-100">{m.error}</p>
                           )}
                         </div>
                       </div>
@@ -439,7 +440,7 @@ function ConnectEmptyState({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -453,15 +454,13 @@ function ConnectEmptyState({
         </CardHeader>
         <CardContent>
           {!isAdmin ? (
-            <p className="rounded-md border bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
+            <p className="rounded-2xl border bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
               {t("adminOnly")}
             </p>
           ) : (
             <form onSubmit={handleConnect} className="space-y-4">
               {error && (
-                <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </div>
+                <Notice>{error}</Notice>
               )}
               <div className="space-y-1">
                 <Label htmlFor="wa-pnid">{t("phoneNumberId")}</Label>
@@ -639,7 +638,7 @@ function ConversationLinkBar({
                 type="button"
                 onClick={() => setTab(k)}
                 className={cn(
-                  "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                  "h-10 rounded-full px-4 text-sm font-medium transition-colors",
                   tab === k
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-accent",
@@ -653,9 +652,9 @@ function ConversationLinkBar({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("linkSearch")}
-            className="h-8"
+            
           />
-          <ul className="max-h-48 divide-y overflow-y-auto rounded-md border bg-card">
+          <ul className="max-h-48 divide-y overflow-y-auto rounded-2xl border bg-card">
             {results.length === 0 ? (
               <li className="px-3 py-4 text-center text-xs text-muted-foreground">
                 {t("linkNoResults")}

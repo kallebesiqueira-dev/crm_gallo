@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -102,7 +103,7 @@ export default function EditCustomerPage({ params }: { params: Promise<{ id: str
   }
 
   if (loading) return <p className="text-sm text-muted-foreground">{tCommon("loading")}</p>;
-  if (error) return <p className="text-sm text-destructive">{error}</p>;
+  if (error) return <Notice>{error}</Notice>;
 
   return (
     <Card className="mx-auto max-w-3xl">
@@ -114,9 +115,7 @@ export default function EditCustomerPage({ params }: { params: Promise<{ id: str
             fallback={((form.first_name[0] ?? "") + (form.last_name[0] ?? "")).toUpperCase() || "?"}
             size={64}
           />
-          <CardTitle>
-            {tCommon("edit")} — {form.first_name} {form.last_name}
-          </CardTitle>
+          <CardTitle className="text-2xl sm:text-3xl">{t("edit")}</CardTitle>
         </div>
       </CardHeader>
       <CardContent>
@@ -147,7 +146,7 @@ export default function EditCustomerPage({ params }: { params: Promise<{ id: str
             value={customFields}
             onChange={setCustomFields}
           />
-          {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          {error && <Notice className="sm:col-span-2">{error}</Notice>}
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>{tLeads("save")}</Button>
             <Button type="button" variant="ghost" onClick={() => router.push(`/${locale}/customers/${id}`)}>

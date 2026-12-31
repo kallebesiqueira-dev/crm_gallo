@@ -24,26 +24,26 @@ export function ShortcutsHelp({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4"
+      className="fixed inset-0 z-[100] grid place-items-center bg-ink/50 backdrop-blur-sm p-4"
       onClick={onClose}
       role="presentation"
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-sm rounded-xl border bg-background p-5 shadow-2xl"
+        className="w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-[2rem] bg-card p-6 shadow-2xl gallo-pop"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold">{t("title")}</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight">{t("title")}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="text-muted-foreground transition hover:text-foreground"
+            className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
         <ul className="space-y-2.5">
@@ -54,7 +54,7 @@ export function ShortcutsHelp({ open, onClose }: { open: boolean; onClose: () =>
                 {s.keys.map((k) => (
                   <kbd
                     key={k}
-                    className="rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium"
+                    className="rounded-xl border border-border bg-muted px-1.5 py-0.5 text-xs font-medium"
                   >
                     {k}
                   </kbd>

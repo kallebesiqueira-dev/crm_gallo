@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Camera, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/toast-provider";
@@ -54,6 +55,7 @@ export function AvatarUpload({
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("common");
   const toast = useToast();
 
   useEffect(() => {
@@ -90,8 +92,8 @@ export function AvatarUpload({
       type="button"
       onClick={() => inputRef.current?.click()}
       disabled={busy}
-      aria-label="Change photo"
-      title="Change photo"
+      aria-label={t("changePhoto")}
+      title={t("changePhoto")}
       className="group relative shrink-0"
       style={{ width: size, height: size }}
     >

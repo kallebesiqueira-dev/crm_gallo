@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import Image from "next/image";
@@ -145,6 +145,11 @@ export function NavSections({ collapsed = false, onNavigate }: { collapsed?: boo
       day.today_tasks.length
     : 0;
 
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    nav.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
+
   function item({ href, label, icon: Icon }: NavItem) {
     const full = `/${locale}/${href}`;
     const active = pathname === full || pathname?.startsWith(`${full}/`);
@@ -186,7 +191,7 @@ export function NavSections({ collapsed = false, onNavigate }: { collapsed?: boo
   }
 
   return (
-    <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin]">
+    <nav ref={nav} className="min-h-0 scroll-py-12 flex-1 overflow-y-auto px-3 pb-4 [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin]">
       <ul>{item(DASHBOARD_ITEM)}</ul>
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>

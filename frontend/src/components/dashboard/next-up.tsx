@@ -38,13 +38,13 @@ export function NextUp() {
         height={691}
         priority
         sizes="40rem"
-        className="pointer-events-none absolute -right-24 bottom-0 -z-10 hidden h-[76%] w-auto max-w-none @xl:block 2xl:-right-6"
+        className="pointer-events-none absolute -right-28 bottom-0 -z-10 hidden h-[62%] max-h-52 w-auto max-w-none @lg:block @xl:-right-24 @xl:h-[76%] @xl:max-h-64 2xl:-right-6"
       />
       <h1 className="max-w-md text-balance font-display text-3xl font-semibold leading-none tracking-tight sm:text-4xl">
         {user ? t(partOfDay(), { name: user.full_name.split(" ")[0] }) : " "}
       </h1>
 
-      <div className="max-w-sm pt-10">
+      <div className="max-w-sm pt-10 @lg:max-w-72 @4xl:max-w-sm">
         {deal ? (
           <>
             <p className="flex flex-wrap items-center gap-2 text-sm">

@@ -3,6 +3,10 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/empty-state";
+import { Segmented } from "@/components/ui/segmented";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +19,7 @@ import {
   useTrashCounts,
   useTrashInfinite,
 } from "@/lib/use-trash";
-import { cn } from "@/lib/utils";
+import { cn, dateTime } from "@/lib/utils";
 
 type Tab = "all" | TrashItem["entity_type"];
 
@@ -83,14 +87,14 @@ export default function TrashPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Button
-          variant="destructive"
+          variant="outline"
           onClick={emptyAll}
           disabled={totalCount === 0 || emptyTrash.isPending}
-          className="shrink-0"
+          className="shrink-0 text-destructive"
         >
           <Trash2 className="h-4 w-4" />
           {t("emptyAll")}
@@ -98,29 +102,15 @@ export default function TrashPage() {
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b">
-        {TABS.map((kt) => (
-          <button
-            key={kt}
-            type="button"
-            onClick={() => setTab(kt)}
-            className={cn(
-              "border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-              tab === kt
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t(`tabs.${kt}`)}{" "}
-            <span className="ml-1 text-xs text-muted-foreground">({tabCount(kt)})</span>
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label={t("title")}
+        value={tab}
+        onChange={setTab}
+        options={TABS.map((kt) => ({ value: kt, label: t(`tabs.${kt}`), count: tabCount(kt) }))}
+      />
 
       <Card className="overflow-hidden">
         {loading ? (
@@ -140,7 +130,7 @@ export default function TrashPage() {
             ))}
           </ul>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">{t("empty")}</div>
+          <EmptyState icon={Trash2} title={t("empty")} />
         ) : (
           <ul className="divide-y">
             {filtered.map((item) => (
@@ -148,13 +138,11 @@ export default function TrashPage() {
                 key={`${item.entity_type}-${item.id}`}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 hover:bg-muted/30"
               >
-                <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-xs uppercase tracking-wider text-muted-foreground">
-                  {t(`tabs.${item.entity_type}`)}
-                </span>
+                <Badge variant="secondary">{t(`tabs.${item.entity_type}`)}</Badge>
                 <div className="min-w-0 flex-1 basis-40">
                   <div className="truncate text-sm font-medium">{item.title}</div>
                   <div className="text-xs text-muted-foreground">
-                    {t("deletedAt")}: {new Date(item.deleted_at).toLocaleString(locale)}
+                    {t("deletedAt")}: {dateTime(item.deleted_at, locale)}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -169,8 +157,9 @@ export default function TrashPage() {
                   </Button>
                   <Button
                     type="button"
-                    variant="destructive"
+                    variant="ghost"
                     size="sm"
+                    className="text-destructive"
                     onClick={() => onHardDelete(item)}
                   >
                     <Trash2 className="h-4 w-4" />

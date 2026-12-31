@@ -12,7 +12,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { SearchParamWatcher } from "@/components/search-param-watcher";
 import { Turnstile } from "@/components/turnstile";
-import { api, type PlanId } from "@/lib/api";
+import { api, ApiError, type PlanId } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -97,7 +97,7 @@ export default function RegisterPage() {
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Registration failed";
-      if (msg.includes("402") || msg.toLowerCase().includes("seat")) {
+      if (e instanceof ApiError && e.status === 402) {
         setError(tAuth("seatLimitReached"));
       } else {
         setError(msg);
@@ -175,13 +175,13 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setSelectedPlan(p)}
                 className={cn(
-                  "rounded-lg border px-3 py-2 text-left transition-all",
+                  "rounded-2xl border px-3 py-2 text-left transition-all",
                   selectedPlan === p
                     ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                     : "border-input hover:border-primary/40",
                 )}
               >
-                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs font-medium text-muted-foreground">
                   {tPricing(`plans.${p}.name`)}
                 </div>
                 <div className="mt-0.5 text-sm font-semibold">
@@ -250,7 +250,7 @@ export default function RegisterPage() {
           </label>
 
           {error && (
-            <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div className="space-y-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               <div>{error}</div>
               {error.toLowerCase().includes(tAuth("seatLimitReached").toLowerCase().slice(0, 10)) && (
                 <Link

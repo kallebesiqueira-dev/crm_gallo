@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Activity as ActivityIcon,
   ArrowRight,
@@ -17,8 +17,10 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, type ActivityEntry } from "@/lib/api";
+import { dateTime } from "@/lib/utils";
 
 /**
  * User-facing timeline rendered on lead / customer / deal detail
@@ -91,8 +93,8 @@ export function ActivityTimeline({ entityType, entityId }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        {items === null ? (
+        {error && <Notice>{error}</Notice>}
+        {error ? null : items === null ? (
           <p className="text-sm text-muted-foreground">{t("loading")}</p>
         ) : items.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("empty")}</p>
@@ -116,17 +118,19 @@ function TimelineRow({
   t: ReturnType<typeof useTranslations>;
 }) {
   const Icon = ICONS[entry.type] ?? ActivityIcon;
-  const label = labelFor(entry, t);
+  const locale = useLocale();
+  const tAll = useTranslations();
+  const label = labelFor(entry, t, tAll, locale);
   const actor = entry.actor_name || entry.actor_email || t("systemActor");
   return (
     <li className="flex gap-3">
-      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border bg-muted/50">
-        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted">
+        <Icon className="h-4 w-4 text-primary" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-sm">{label}</div>
         <div className="text-xs text-muted-foreground">
-          {actor} · {formatWhen(entry.created_at)}
+          {actor} · {dateTime(entry.created_at, locale)}
         </div>
       </div>
     </li>
@@ -143,7 +147,12 @@ function TimelineRow({
 function labelFor(
   entry: ActivityEntry,
   t: ReturnType<typeof useTranslations>,
+  tAll: ReturnType<typeof useTranslations>,
+  locale: string,
 ): string {
+  // Slugs from the server, in words. One nobody translated stays as it is.
+  const word = (group: string, slug: unknown) =>
+    tAll.has(`${group}.${slug}`) ? tAll(`${group}.${slug}`) : String(slug ?? "?");
   const meta = parseMeta(entry.metadata_json);
   switch (entry.type) {
     case "created":
@@ -156,18 +165,18 @@ function labelFor(
       return t("typeRestored");
     case "stage_change":
       return t("typeStageChange", {
-        from: String(meta?.from ?? "?"),
-        to: String(meta?.to ?? "?"),
+        from: word("leads.stages", meta?.from),
+        to: word("leads.stages", meta?.to),
       });
     case "ai_scored":
       return t("typeAiScored", {
         score: String(meta?.score ?? "?"),
-        priority: String(meta?.priority ?? ""),
+        priority: word("tasks.priorities", meta?.priority),
       });
     case "next_action_set": {
-      const type = String(meta?.next_action_type ?? "");
+      const type = word("pipeline.actions", meta?.next_action_type);
       const at = meta?.next_action_at
-        ? new Date(String(meta.next_action_at)).toLocaleString()
+        ? dateTime(String(meta.next_action_at), locale)
         : null;
       return at ? t("typeNextActionSet", { type, at }) : t("typeNextActionCleared");
     }
@@ -202,13 +211,5 @@ function parseMeta(raw: string | null): Record<string, unknown> | null {
     return JSON.parse(raw);
   } catch {
     return null;
-  }
-}
-
-function formatWhen(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
   }
 }

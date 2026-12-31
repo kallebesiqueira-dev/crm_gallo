@@ -149,7 +149,7 @@ describe("request() responses", () => {
     fetchMock.mockResolvedValueOnce(resp);
     await expect(api.getLead("tok", "l1")).rejects.toMatchObject({
       status: 500,
-      message: "boom",
+      detail: "boom",
     });
   });
 });

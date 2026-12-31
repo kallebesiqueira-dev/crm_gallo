@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Plus, ShieldAlert, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/confirm-dialog";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,6 +51,7 @@ const NEEDS_OPTIONS = (k: CustomFieldKind) => k === "select" || k === "multisele
 
 export function CustomFieldsCard({ canManage }: Props) {
   const t = useTranslations("customFields");
+  const confirm = useConfirm();
   const [entity, setEntity] = useState<CustomFieldEntity>("lead");
   const [defs, setDefs] = useState<CustomFieldDefinition[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +123,7 @@ export function CustomFieldsCard({ canManage }: Props) {
   async function remove(d: CustomFieldDefinition) {
     const token = getToken();
     if (!token) return;
-    if (!confirm(t("confirmDelete", { label: d.label }))) return;
+    if (!(await confirm({ title: t("confirmDelete", { label: d.label }), tone: "danger" }))) return;
     setError(null);
     try {
       await api.deleteCustomField(token, d.id);
@@ -140,13 +143,13 @@ export function CustomFieldsCard({ canManage }: Props) {
       </CardHeader>
       <CardContent className="space-y-5">
         {!canManage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 rounded-2xl border border-transparent bg-sun/20 p-3 text-sm text-amber-900 dark:text-amber-200">
             <ShieldAlert className="h-4 w-4" />
             {t("adminOnly")}
           </div>
         )}
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <Notice>{error}</Notice>}
 
         <p className="text-xs text-muted-foreground">{t("intro")}</p>
 
@@ -165,7 +168,7 @@ export function CustomFieldsCard({ canManage }: Props) {
         </div>
 
         {canManage && (
-          <form onSubmit={create} className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
+          <form onSubmit={create} className="grid gap-3 rounded-3xl bg-muted/60 p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="cf_key">{t("key")}</Label>
               <Input
@@ -207,7 +210,7 @@ export function CustomFieldsCard({ canManage }: Props) {
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-input"
+                  
                   checked={required}
                   onChange={(e) => setRequired(e.target.checked)}
                 />
@@ -253,13 +256,13 @@ export function CustomFieldsCard({ canManage }: Props) {
             {defs.map((d) => (
               <li
                 key={d.id}
-                className="flex items-center justify-between gap-3 rounded-md border p-3"
+                className="flex items-center justify-between gap-3 rounded-3xl bg-muted/60 p-4"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 font-medium">
                     {d.label}
                     {d.required && (
-                      <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-medium text-destructive">
+                      <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-medium text-destructive">
                         {t("required")}
                       </span>
                     )}
@@ -274,9 +277,9 @@ export function CustomFieldsCard({ canManage }: Props) {
                     type="button"
                     onClick={() => remove(d)}
                     aria-label={t("delete")}
-                    className="shrink-0 rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                    className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 )}
               </li>

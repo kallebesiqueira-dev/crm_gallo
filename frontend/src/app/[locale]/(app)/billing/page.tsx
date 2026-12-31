@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SearchParamWatcher } from "@/components/search-param-watcher";
-import { api, type BillingMe, type PlanOut, type PlanId, type BillingCycle } from "@/lib/api";
+import { api,
+  ApiError, type BillingMe, type PlanOut, type PlanId, type BillingCycle } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -91,12 +92,9 @@ export default function BillingPage() {
       const { url } = await api.checkout(token, planId, cycle);
       window.location.assign(url);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Checkout failed";
       setBanner({
         kind: "warn",
-        text: msg.includes("503") || msg.toLowerCase().includes("not configured")
-          ? t("stripeNotConfigured")
-          : msg,
+        text: e instanceof ApiError && e.status === 503 ? t("invoicesDemo") : (e as Error).message,
       });
       setBusy(null);
     }
@@ -110,10 +108,9 @@ export default function BillingPage() {
       const { url } = await api.portal(token);
       window.location.assign(url);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Portal failed";
       setBanner({
         kind: "warn",
-        text: msg.includes("503") ? t("stripeNotConfigured") : msg,
+        text: e instanceof ApiError && e.status === 503 ? t("invoicesDemo") : (e as Error).message,
       });
       setBusy(null);
     }
@@ -150,13 +147,13 @@ export default function BillingPage() {
     : "—";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <Suspense fallback={null}>
         <SearchParamWatcher name="stripe" onValue={setStripeFlag} />
       </Suspense>
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Button asChild variant="ghost" size="sm">
@@ -169,7 +166,7 @@ export default function BillingPage() {
       {banner && (
         <div
           className={cn(
-            "flex items-center gap-2 rounded-lg border px-4 py-3 text-sm",
+            "flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm",
             banner.kind === "ok"
               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200"
               : "border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200",
@@ -192,30 +189,30 @@ export default function BillingPage() {
         <CardHeader className="relative">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="text-xs font-medium text-muted-foreground">
                 {t("currentPlan")}
               </div>
               <div className="mt-1 flex items-center gap-3">
-                <span className="text-3xl font-semibold tracking-tight">
+                <span className="font-display text-4xl font-semibold tracking-tight">
                   {currentPlanDescriptor?.name ?? me.plan}
                 </span>
                 <span
                   className={cn(
-                    "rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+                    "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
                     PLAN_BADGE[me.plan],
                   )}
                 >
                   {tPricing(me.billing_cycle)}
                 </span>
                 {trialActive && (
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     {t("trial")}
                   </span>
                 )}
               </div>
               {currentPlanDescriptor && (
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {currentPlanDescriptor.tagline}
+                  {tPricing(`plans.${me.plan}.tagline`)}
                 </p>
               )}
             </div>
@@ -261,7 +258,7 @@ export default function BillingPage() {
           </div>
 
           {onFree && (
-            <div className="mt-6 rounded-lg border border-dashed bg-background/60 p-4">
+            <div className="mt-6 rounded-2xl border border-dashed bg-background/60 p-4">
               <div className="flex items-start gap-3">
                 <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                   <Sparkles className="h-4 w-4" />
@@ -312,7 +309,7 @@ export default function BillingPage() {
           {onFree ? (
             <p className="text-sm text-muted-foreground">{t("noInvoicesYet")}</p>
           ) : me.stripe_configured ? (
-            <div className="rounded-lg border border-dashed p-6 text-center">
+            <div className="rounded-2xl border border-dashed p-6 text-center">
               <Receipt className="mx-auto h-6 w-6 text-muted-foreground" />
               <p className="mt-2 text-sm text-muted-foreground">{t("invoicesAtPortal")}</p>
               <Button onClick={openPortal} variant="outline" size="sm" className="mt-4">
@@ -321,7 +318,7 @@ export default function BillingPage() {
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("stripeNotConfigured")}</p>
+            <p className="text-sm text-muted-foreground">{t("invoicesDemo")}</p>
           )}
         </CardContent>
       </Card>
@@ -341,12 +338,12 @@ function MetricTile({
   progressPct?: number;
 }) {
   return (
-    <div className="rounded-lg border bg-background/70 p-4">
-      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+    <div className="rounded-3xl bg-card/80 p-5">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
         {icon}
         {label}
       </div>
-      <div className="mt-2 text-lg font-semibold">{value}</div>
+      <div className="mt-2 font-display text-xl font-semibold tracking-tight">{value}</div>
       {typeof progressPct === "number" && (
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
           <div
@@ -419,18 +416,18 @@ function UpgradeCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col rounded-xl border p-5 transition-colors",
+        "relative flex flex-col rounded-2xl border p-5 transition-colors",
         plan.highlighted && !current && "border-primary/40 ring-1 ring-primary/20",
         current && "border-emerald-500/40 bg-emerald-500/5",
       )}
     >
       {current && (
-        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">
+        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
           <CheckCircle2 className="h-3 w-3" /> {t("currentPlan")}
         </span>
       )}
       <div className="text-sm font-semibold">{plan.name}</div>
-      <p className="mt-1 text-xs text-muted-foreground">{plan.tagline}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{t(`plans.${plan.id}.tagline`)}</p>
       <div className="mt-4 flex items-baseline gap-1">
         <span className="text-2xl font-semibold">
           {isFree ? t("free") : money(price)}
@@ -438,7 +435,7 @@ function UpgradeCard({
         {!isFree && <span className="text-xs text-muted-foreground">{t("perUserPerMonth")}</span>}
       </div>
       {!isFree && cycle === "yearly" && (
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           {t("billedYearly", { total: money(plan.yearly_total_eur) })}
         </p>
       )}

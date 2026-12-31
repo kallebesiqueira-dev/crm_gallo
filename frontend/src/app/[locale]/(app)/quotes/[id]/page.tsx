@@ -16,6 +16,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
@@ -25,6 +26,7 @@ import { SignaturePanel } from "@/components/signature-panel";
 import { PageSpinner } from "@/components/page-spinner";
 import { api, type DocumentTemplate, type FileAttachment, type Quote } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import { money } from "@/lib/utils";
 import { STATUS_VARIANT } from "../status";
 
 export default function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -45,7 +47,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
   const [error, setError] = useState<string | null>(null);
   const pollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const money = (n: number) => (quote ? `${quote.currency} ${n.toFixed(2)}` : n.toFixed(2));
+  const amount = (n: number) => money(n, quote?.currency ?? "EUR", locale);
 
   const loadDocs = useCallback(async () => {
     try {
@@ -134,7 +136,12 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
     setError(null);
     const before = docs.length;
     try {
-      await api.generateQuotePdf(token, id);
+      const { download_url } = await api.generateQuotePdf(token, id);
+      if (download_url) {
+        await api.downloadPdf(download_url, `${quote?.number ?? id}.pdf`, locale);
+        setGenerating(false);
+        return;
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
       setGenerating(false);
@@ -173,7 +180,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
     }
   }
 
-  if (error && !quote) return <p className="text-sm text-destructive">{error}</p>;
+  if (error && !quote) return <Notice>{error}</Notice>;
   if (!quote) return <PageSpinner />;
 
   const isDraft = quote.status === "draft";
@@ -186,7 +193,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">{quote.title}</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{quote.title}</h1>
             <Badge variant={STATUS_VARIANT[quote.status]}>{t(`statuses.${quote.status}`)}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -210,7 +217,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
                 <Send className="h-4 w-4" />
                 {t("send")}
               </Button>
-              <Button size="sm" variant="destructive" disabled={busy} onClick={handleDelete}>
+              <Button size="sm" variant="danger" disabled={busy} onClick={handleDelete}>
                 <Trash2 className="h-4 w-4" />
                 {tCommon("delete")}
               </Button>
@@ -228,7 +235,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
               </Button>
               <Button
                 size="sm"
-                variant="destructive"
+                variant="danger"
                 disabled={busy}
                 onClick={() => act(() => api.declineQuote(getToken()!, id))}
               >
@@ -269,7 +276,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <Notice>{error}</Notice>}
 
       {quote.superseded_by && (
         <Card>
@@ -289,11 +296,11 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
         <CardContent className="p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-xs uppercase tracking-wider text-muted-foreground">
-                <th className="px-4 py-2 text-left font-medium">{t("lineDescription")}</th>
-                <th className="px-4 py-2 text-right font-medium">{t("quantity")}</th>
-                <th className="px-4 py-2 text-right font-medium">{t("unitPrice")}</th>
-                <th className="px-4 py-2 text-right font-medium">{t("lineTotal")}</th>
+              <tr className="border-b text-xs text-muted-foreground">
+                <th className="px-4 py-3 sm:px-6 text-left font-medium">{t("lineDescription")}</th>
+                <th className="px-4 py-3 sm:px-6 text-right font-medium">{t("quantity")}</th>
+                <th className="px-4 py-3 sm:px-6 text-right font-medium">{t("unitPrice")}</th>
+                <th className="px-4 py-3 sm:px-6 text-right font-medium">{t("lineTotal")}</th>
               </tr>
             </thead>
             <tbody>
@@ -306,29 +313,29 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
               ) : (
                 quote.line_items.map((li) => (
                   <tr key={li.id} className="border-b last:border-0">
-                    <td className="px-4 py-2">{li.description}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{li.quantity}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(li.unit_price)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(li.line_total)}</td>
+                    <td className="px-4 py-3 sm:px-6">{li.description}</td>
+                    <td className="px-4 py-3 sm:px-6 text-right tabular-nums">{li.quantity}</td>
+                    <td className="px-4 py-3 sm:px-6 text-right tabular-nums">{amount(li.unit_price)}</td>
+                    <td className="px-4 py-3 sm:px-6 text-right tabular-nums">{amount(li.line_total)}</td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
-          <div className="ml-auto max-w-xs space-y-1 p-4 text-sm">
+          <div className="ml-auto max-w-xs space-y-1.5 px-4 py-5 text-sm sm:px-6">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t("subtotal")}</span>
-              <span className="tabular-nums">{money(quote.subtotal)}</span>
+              <span className="tabular-nums">{amount(quote.subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">
                 {t("tax")} ({quote.tax_rate}%)
               </span>
-              <span className="tabular-nums">{money(quote.tax_amount)}</span>
+              <span className="tabular-nums">{amount(quote.tax_amount)}</span>
             </div>
-            <div className="flex justify-between border-t pt-1 font-semibold">
+            <div className="flex justify-between border-t pt-2 text-base font-semibold">
               <span>{t("total")}</span>
-              <span className="tabular-nums">{money(quote.total)}</span>
+              <span className="tabular-nums">{amount(quote.total)}</span>
             </div>
           </div>
         </CardContent>
@@ -337,7 +344,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
       {quote.notes && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("notes")}</CardTitle>
+            <CardTitle>{t("notes")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="whitespace-pre-wrap text-sm">{quote.notes}</p>
@@ -348,7 +355,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">{t("documents")}</CardTitle>
+            <CardTitle>{t("documents")}</CardTitle>
             <Button size="sm" variant="outline" disabled={generating} onClick={generatePdf}>
               {generating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -363,7 +370,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
           {docs.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noDocuments")}</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border">
               {docs.map((doc) => (
                 <li key={doc.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                   <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -372,9 +379,9 @@ export default function QuoteDetailPage({ params }: { params: Promise<{ id: stri
                     type="button"
                     onClick={() => download(doc)}
                     aria-label={t("generatePdf")}
-                    className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="inline-grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                   </button>
                 </li>
               ))}

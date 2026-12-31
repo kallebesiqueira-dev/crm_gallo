@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { History, Loader2, Workflow } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Notice } from "@/components/notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +25,7 @@ import {
   useDeleteAutomation,
   useUpdateAutomation,
 } from "@/lib/use-automations";
+import { dateTime } from "@/lib/utils";
 
 const TRIGGERS: AutomationTrigger[] = [
   "lead_created",
@@ -47,6 +50,7 @@ const DEAL_TRIGGERS = new Set<AutomationTrigger>([
 export default function AutomationsPage() {
   const t = useTranslations("automations");
   const tCommon = useTranslations("common");
+  const locale = useLocale();
   const tStages = useTranslations("leads.stages");
   const confirm = useConfirm();
 
@@ -144,20 +148,18 @@ export default function AutomationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </div>
+        <Notice>{error}</Notice>
       )}
 
       {/* Create rule */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("newRule")}</CardTitle>
+          <CardTitle>{t("newRule")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleCreate} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -266,7 +268,7 @@ export default function AutomationsPage() {
       {/* Rules list */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("rules")}</CardTitle>
+          <CardTitle>{t("rules")}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -274,11 +276,11 @@ export default function AutomationsPage() {
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : rules.length === 0 ? (
-            <p className="py-8 text-center text-xs text-muted-foreground">{t("noRules")}</p>
+            <EmptyState compact icon={Workflow} title={t("noRules")} />
           ) : (
             <ul className="space-y-3">
               {rules.map((rule) => (
-                <li key={rule.id} className="rounded-md border p-3">
+                <li key={rule.id} className="rounded-3xl bg-muted/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="truncate font-medium">{rule.name}</span>
@@ -324,11 +326,11 @@ export default function AutomationsPage() {
       {/* Run log */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("runLog")}</CardTitle>
+          <CardTitle>{t("runLog")}</CardTitle>
         </CardHeader>
         <CardContent>
           {runs.length === 0 ? (
-            <p className="py-6 text-center text-xs text-muted-foreground">{t("noRuns")}</p>
+            <EmptyState compact icon={History} title={t("noRuns")} />
           ) : (
             <ul className="divide-y text-sm">
               {runs.map((run) => (
@@ -348,7 +350,7 @@ export default function AutomationsPage() {
                     <span className="truncate text-muted-foreground">{run.detail ?? "—"}</span>
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {new Date(run.created_at).toLocaleString()}
+                    {dateTime(run.created_at, locale)}
                   </span>
                 </li>
               ))}

@@ -39,14 +39,14 @@ export function LanguageSwitcher() {
       <DropdownMenuContent
         align="end"
         sideOffset={6}
-        className="z-50 min-w-[10rem] overflow-hidden rounded-md border bg-popover bg-background p-1 shadow-md"
+        className="z-50 min-w-[10rem] overflow-hidden rounded-3xl bg-popover p-2 text-popover-foreground shadow-2xl ring-1 ring-border"
       >
-        <div className="px-2 py-1.5 text-xs text-muted-foreground">{t("language")}</div>
+        <div className="px-3 py-1.5 text-sm text-muted-foreground">{t("language")}</div>
         {locales.map((loc) => (
           <DropdownMenuItem
             key={loc}
             onSelect={() => switchTo(loc)}
-            className="cursor-pointer rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent data-[highlighted]:bg-accent"
+            className="cursor-pointer rounded-2xl px-3 py-2.5 text-sm outline-none hover:bg-accent data-[highlighted]:bg-accent"
           >
             {localeLabels[loc]}
             {loc === current && <span className="ml-2 text-xs text-muted-foreground">●</span>}

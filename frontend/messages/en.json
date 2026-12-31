@@ -9,7 +9,12 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Collapse",
     "expandSidebar": "Expand sidebar",
-    "tagline": "AI-powered CRM for modern businesses"
+    "tagline": "AI-powered CRM for modern businesses",
+    "switchOrg": "Switch organization",
+    "newOrg": "New organization",
+    "orgName": "Organization name",
+    "create": "Create",
+    "help": "Help"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -310,7 +315,9 @@
       "negotiation": "Negotiation",
       "won": "Won",
       "lost": "Lost"
-    }
+    },
+    "edit": "Edit lead",
+    "scored": "Lead scored"
   },
   "customers": {
     "title": "Customers",
@@ -325,7 +332,9 @@
     "summarize": "Summarize",
     "noSummary": "No summary yet. Click Summarize to generate one.",
     "deals": "Deals",
-    "noDeals": "No deals linked to this customer."
+    "noDeals": "No deals linked to this customer.",
+    "edit": "Edit customer",
+    "summaryReady": "Summary ready"
   },
   "imports": {
     "title": "Imports",
@@ -390,7 +399,9 @@
       "contract": "Contract",
       "chase": "Chase response",
       "other": "Other"
-    }
+    },
+    "edit": "Edit deal",
+    "dropHere": "Drop a deal here"
   },
   "tasks": {
     "title": "Tasks",
@@ -405,7 +416,14 @@
       "low": "Low",
       "medium": "Medium",
       "high": "High"
-    }
+    },
+    "statuses": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "changeStatus": "Change status",
+    "priority": "Priority"
   },
   "trash": {
     "title": "Trash",
@@ -593,7 +611,9 @@
     "revokeOthers": "Sign out {count} other devices",
     "revokingOthers": "Signing out…",
     "confirmRevokeOthers": "Sign out all other devices? They will need to log in again.",
-    "revokedOthers": "Signed out {count} other devices."
+    "revokedOthers": "Signed out {count} other devices.",
+    "device": "{browser} on {os}",
+    "unknown": "Unknown device"
   },
   "mfa": {
     "title": "Two-factor authentication",
@@ -646,7 +666,7 @@
   },
   "notes": {
     "title": "Notes",
-    "placeholder": "Write a note (markdown ok)…",
+    "placeholder": "Write a note…",
     "post": "Post",
     "empty": "No notes yet.",
     "unknownAuthor": "Unknown",
@@ -701,7 +721,7 @@
   "audit": {
     "title": "Audit log",
     "subtitle": "Immutable record of organization actions",
-    "filterAction": "Action contains",
+    "filterAction": "Action",
     "filterEntity": "Entity type",
     "filterSince": "From",
     "filterUntil": "Until",
@@ -716,7 +736,42 @@
     "colMetadata": "Metadata",
     "showingRange": "Showing {from}–{to}",
     "prev": "Prev",
-    "next": "Next"
+    "next": "Next",
+    "verbs": {
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Deleted",
+      "restore": "Restored",
+      "convert": "Converted",
+      "score": "AI score",
+      "send": "Sent",
+      "accept": "Accepted",
+      "decline": "Declined",
+      "sign": "Signed",
+      "move": "Moved",
+      "pdf": "PDF created",
+      "login": "Sign-in",
+      "export": "Export",
+      "other": "Activity"
+    },
+    "all": "All",
+    "entities": {
+      "lead": "Lead",
+      "customer": "Customer",
+      "company": "Company",
+      "deal": "Deal",
+      "task": "Task",
+      "quote": "Quote",
+      "contract": "Contract",
+      "product": "Product",
+      "note": "Note",
+      "user": "User",
+      "team": "Team",
+      "pipeline": "Pipeline",
+      "automation": "Automation",
+      "web_form": "Form",
+      "other": "Workspace"
+    }
   },
   "reports": {
     "title": "Reports",
@@ -738,7 +793,9 @@
   },
   "calendar": {
     "today": "Today",
-    "noTasksOnDay": "No tasks on this day."
+    "noTasksOnDay": "No tasks on this day.",
+    "previous": "Previous month",
+    "next": "Next month"
   },
   "quotes": {
     "title": "Quotes",
@@ -842,7 +899,7 @@
   "signatures": {
     "panelTitle": "E-signature",
     "request": "Request signature",
-    "requestOnlyWhenSent": "Send the quote first to request a signature.",
+    "requestOnlyWhenSent": "Send the document first, then ask for a signature.",
     "signerName": "Signer name",
     "signerNamePlaceholder": "Jane Doe",
     "signerEmail": "Signer email",
@@ -910,7 +967,12 @@
     "exportCsv": "Export CSV",
     "versionConflict": "This record was changed since you opened it. Reload to see the latest.",
     "selectAll": "Select all",
-    "select": "Select"
+    "select": "Select",
+    "close": "Close",
+    "confirmTrash": "Move this to the trash? You can restore it later.",
+    "chooseFile": "Choose file",
+    "displayCurrency": "Display currency",
+    "changePhoto": "Change photo"
   },
   "marketing": {
     "seePricing": "See pricing",
@@ -1036,7 +1098,8 @@
     "freeBannerBody": "Unlock advanced AI scoring, unlimited assistant, reports and integrations by upgrading to Standard or Premium.",
     "trialEndingSoon": "Your trial ends in {days} days. Add a payment method to keep your features.",
     "seatLimitReachedBanner": "You've reached the Free plan seat limit. Upgrade to keep adding users.",
-    "canceledBanner": "Your subscription will end at the period end. Reactivate from the billing portal anytime."
+    "canceledBanner": "Your subscription will end at the period end. Reactivate from the billing portal anytime.",
+    "invoicesDemo": "Invoices appear here once a card is on file."
   },
   "chatbot": {
     "launcherLabel": "Open the GALLO assistant",
@@ -1417,7 +1480,8 @@
     "newDeal": "New deal",
     "newQuote": "New quote",
     "newContract": "New contract",
-    "newProduct": "New product"
+    "newProduct": "New product",
+    "short": "Search"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1492,6 +1556,29 @@
         "real-estate": "Real estate",
         "whatsapp-sales": "WhatsApp sales",
         "b2b-simple": "Simple B2B"
+      },
+      "stageNames": {
+        "briefing": "Briefing",
+        "proposal-sent": "Proposal sent",
+        "negotiation": "Negotiation",
+        "won": "Won",
+        "lost": "Lost",
+        "demo-scheduled": "Demo scheduled",
+        "demo-done": "Demo done",
+        "trial": "Trial",
+        "discovery": "Discovery",
+        "site-visit": "Site visit",
+        "estimate-sent": "Estimate sent",
+        "contract": "Contract",
+        "visit-scheduled": "Visit scheduled",
+        "visit-done": "Visit done",
+        "proposal": "Proposal",
+        "paperwork": "Paperwork",
+        "new-conversation": "New conversation",
+        "qualified": "Qualified",
+        "offer-sent": "Offer sent",
+        "payment-pending": "Payment pending",
+        "contact": "Contact"
       }
     }
   },
@@ -1565,5 +1652,14 @@
     "next": "Next",
     "scrollDown": "Scroll down",
     "source": "Code on GitHub"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Manager",
+    "sales_agent": "Sales",
+    "support_agent": "Support",
+    "viewer": "Viewer",
+    "member": "Member",
+    "owner": "Owner"
   }
 }

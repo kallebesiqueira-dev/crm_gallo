@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { AiText } from "@/components/ai-text";
 import { use } from "react";
 import Link from "next/link";
@@ -24,14 +25,13 @@ import {
   useDeleteCustomer,
   useSummarizeCustomer,
 } from "@/lib/use-customers";
+import { dateTime, money } from "@/lib/utils";
 
-function formatMoney(value: number, currency: string) {
-  return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
-}
 
 export default function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations("customers");
+  const tLeads = useTranslations("leads");
   const tCommon = useTranslations("common");
   const tTags = useTranslations("tags");
   const locale = useLocale();
@@ -48,7 +48,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   async function handleSummarize() {
     try {
       await summarize.mutateAsync();
-      toast("Summary updated", "success");
+      toast(t("summaryReady"), "success");
     } catch (e) {
       toast(e instanceof Error ? e.message : "Failed", "error");
     }
@@ -57,7 +57,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   async function handleDelete() {
     if (!customer) return;
     const ok = await confirm({
-      title: tCommon("confirmDelete"),
+      title: tCommon("confirmTrash"),
       tone: "danger",
       confirmLabel: tCommon("delete"),
     });
@@ -71,7 +71,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   }
 
   if (customerQuery.isError && !customer) {
-    return <p className="text-sm text-destructive">{(customerQuery.error as Error).message}</p>;
+    return <Notice>{(customerQuery.error as Error).message}</Notice>;
   }
   if (!customer) return <PageSpinner />;
 
@@ -95,14 +95,14 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                   <p className="mt-1 text-sm text-muted-foreground">{customer.company ?? "—"}</p>
                 </div>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                 <Button asChild size="sm">
                   <Link href={`/${locale}/customers/${customer.id}/edit`}>
                     <Pencil className="h-4 w-4" />
                     {tCommon("edit")}
                   </Link>
                 </Button>
-                <Button type="button" variant="destructive" size="sm" onClick={handleDelete}>
+                <Button type="button" variant="danger" size="sm" onClick={handleDelete}>
                   <Trash2 className="h-4 w-4" />
                   {tCommon("delete")}
                 </Button>
@@ -110,26 +110,26 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Email" value={customer.email} />
-            <Field label="Phone" value={customer.phone} />
-            <Field label="Industry" value={customer.industry} />
-            <Field label="Country" value={customer.country} />
-            <Field label="Website" value={customer.website} />
+            <Field label={tLeads("email")} value={customer.email} />
+            <Field label={tLeads("phone")} value={customer.phone} />
+            <Field label={tLeads("industry")} value={customer.industry} />
+            <Field label={tLeads("country")} value={customer.country} />
+            <Field label={tLeads("website")} value={customer.website} />
             <Field
               label={t("created")}
-              value={new Date(customer.created_at).toLocaleString(locale)}
+              value={dateTime(customer.created_at, locale)}
             />
             {customer.address && (
               <div className="sm:col-span-2">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Address
+                <div className="text-xs text-muted-foreground">
+                  {tLeads("address")}
                 </div>
                 <p className="mt-1 text-sm">{customer.address}</p>
               </div>
             )}
             {customer.notes && (
               <div className="sm:col-span-2">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">Notes</div>
+                <div className="text-xs text-muted-foreground">{tLeads("notes")}</div>
                 <p className="mt-1 whitespace-pre-wrap text-sm">{customer.notes}</p>
               </div>
             )}
@@ -137,7 +137,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               <CustomFieldsDisplay entityType="customer" value={customer.custom_fields} />
             </div>
             <div className="sm:col-span-2">
-              <div className="mb-1.5 text-xs uppercase tracking-wider text-muted-foreground">
+              <div className="mb-1.5 text-xs text-muted-foreground">
                 {tTags("title")}
               </div>
               <EntityTags entityType="customer" entityId={customer.id} />
@@ -155,7 +155,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base">{t("deals")}</CardTitle>
+              <CardTitle>{t("deals")}</CardTitle>
               <Badge variant="secondary">{deals.length}</Badge>
             </div>
           </CardHeader>
@@ -168,11 +168,11 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                   <li key={d.id}>
                     <Link
                       href={`/${locale}/pipeline/${d.id}`}
-                      className="flex items-center justify-between rounded-md p-2 hover:bg-muted/50 transition-colors"
+                      className="flex items-center justify-between rounded-2xl p-2 -mx-2 hover:bg-accent transition-colors"
                     >
                       <span className="truncate text-sm font-medium">{d.title}</span>
-                      <span className="ml-3 shrink-0 text-xs text-muted-foreground">
-                        {formatMoney(d.value, d.currency)}
+                      <span className="ml-3 shrink-0 text-sm tabular-nums text-muted-foreground">
+                        {money(d.value, d.currency, locale, 0)}
                       </span>
                     </Link>
                   </li>
@@ -186,7 +186,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base">{t("aiSummary")}</CardTitle>
+              <CardTitle>{t("aiSummary")}</CardTitle>
               <Button size="sm" onClick={handleSummarize} disabled={summarize.isPending}>
                 <Sparkles className="h-4 w-4" />
                 {summarize.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("summarize")}
@@ -211,7 +211,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
 function Field({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 break-words text-sm">{value || "—"}</div>
     </div>
   );

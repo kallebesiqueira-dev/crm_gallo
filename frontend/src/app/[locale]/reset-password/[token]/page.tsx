@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, ShieldAlert } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -131,9 +132,7 @@ export default function ResetPasswordPage({ params }: PageProps) {
             />
           </div>
           {error && (
-            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </div>
+            <Notice>{error}</Notice>
           )}
           <Button type="submit" className="group w-full" disabled={busy} size="lg">
             {busy ? t("resetSubmitting") : t("resetSubmit")}

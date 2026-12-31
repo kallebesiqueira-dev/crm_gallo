@@ -9,7 +9,12 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Menü einklappen",
     "expandSidebar": "Menü ausklappen",
-    "tagline": "KI-gestütztes CRM für moderne Unternehmen"
+    "tagline": "KI-gestütztes CRM für moderne Unternehmen",
+    "switchOrg": "Organisation wechseln",
+    "newOrg": "Neue Organisation",
+    "orgName": "Name der Organisation",
+    "create": "Erstellen",
+    "help": "Hilfe"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -310,7 +315,9 @@
       "negotiation": "Verhandlung",
       "won": "Gewonnen",
       "lost": "Verloren"
-    }
+    },
+    "edit": "Lead bearbeiten",
+    "scored": "Lead bewertet"
   },
   "customers": {
     "title": "Kunden",
@@ -325,7 +332,9 @@
     "summarize": "Zusammenfassen",
     "noSummary": "Noch keine Zusammenfassung. Klicken Sie auf Zusammenfassen.",
     "deals": "Deals",
-    "noDeals": "Keine Deals mit diesem Kunden verknüpft."
+    "noDeals": "Keine Deals mit diesem Kunden verknüpft.",
+    "edit": "Kunde bearbeiten",
+    "summaryReady": "Zusammenfassung bereit"
   },
   "imports": {
     "title": "Importe",
@@ -390,7 +399,9 @@
       "contract": "Vertrag",
       "chase": "Nachfassen",
       "other": "Sonstiges"
-    }
+    },
+    "edit": "Deal bearbeiten",
+    "dropHere": "Deal hierher ziehen"
   },
   "tasks": {
     "title": "Aufgaben",
@@ -405,7 +416,14 @@
       "low": "Niedrig",
       "medium": "Mittel",
       "high": "Hoch"
-    }
+    },
+    "statuses": {
+      "todo": "Offen",
+      "in_progress": "In Arbeit",
+      "done": "Erledigt"
+    },
+    "changeStatus": "Status ändern",
+    "priority": "Priorität"
   },
   "trash": {
     "title": "Papierkorb",
@@ -593,7 +611,9 @@
     "revokeOthers": "{count} andere Geräte abmelden",
     "revokingOthers": "Abmelden…",
     "confirmRevokeOthers": "Alle anderen Geräte abmelden? Sie müssen sich erneut anmelden.",
-    "revokedOthers": "{count} andere Geräte abgemeldet."
+    "revokedOthers": "{count} andere Geräte abgemeldet.",
+    "device": "{browser} auf {os}",
+    "unknown": "Unbekanntes Gerät"
   },
   "mfa": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -701,7 +721,7 @@
   "audit": {
     "title": "Audit-Log",
     "subtitle": "Unveränderliches Protokoll der Organisationsaktionen",
-    "filterAction": "Aktion enthält",
+    "filterAction": "Aktion",
     "filterEntity": "Entitätstyp",
     "filterSince": "Von",
     "filterUntil": "Bis",
@@ -716,7 +736,42 @@
     "colMetadata": "Metadaten",
     "showingRange": "Anzeige {from}–{to}",
     "prev": "Zurück",
-    "next": "Weiter"
+    "next": "Weiter",
+    "verbs": {
+      "create": "Erstellt",
+      "update": "Geändert",
+      "delete": "Gelöscht",
+      "restore": "Wiederhergestellt",
+      "convert": "Umgewandelt",
+      "score": "KI-Score",
+      "send": "Gesendet",
+      "accept": "Angenommen",
+      "decline": "Abgelehnt",
+      "sign": "Unterschrieben",
+      "move": "Verschoben",
+      "pdf": "PDF erstellt",
+      "login": "Anmeldung",
+      "export": "Export",
+      "other": "Aktivität"
+    },
+    "all": "Alle",
+    "entities": {
+      "lead": "Lead",
+      "customer": "Kunde",
+      "company": "Unternehmen",
+      "deal": "Deal",
+      "task": "Aufgabe",
+      "quote": "Angebot",
+      "contract": "Vertrag",
+      "product": "Produkt",
+      "note": "Notiz",
+      "user": "Benutzer",
+      "team": "Team",
+      "pipeline": "Pipeline",
+      "automation": "Automatisierung",
+      "web_form": "Formular",
+      "other": "Arbeitsbereich"
+    }
   },
   "reports": {
     "title": "Berichte",
@@ -738,7 +793,9 @@
   },
   "calendar": {
     "today": "Heute",
-    "noTasksOnDay": "Keine Aufgaben an diesem Tag."
+    "noTasksOnDay": "Keine Aufgaben an diesem Tag.",
+    "previous": "Vorheriger Monat",
+    "next": "Nächster Monat"
   },
   "quotes": {
     "title": "Angebote",
@@ -842,7 +899,7 @@
   "signatures": {
     "panelTitle": "E-Signatur",
     "request": "Signatur anfordern",
-    "requestOnlyWhenSent": "Senden Sie das Angebot zuerst, um eine Signatur anzufordern.",
+    "requestOnlyWhenSent": "Senden Sie das Dokument zuerst, dann können Sie eine Unterschrift anfordern.",
     "signerName": "Name des Unterzeichners",
     "signerNamePlaceholder": "Max Mustermann",
     "signerEmail": "E-Mail des Unterzeichners",
@@ -910,7 +967,12 @@
     "exportCsv": "CSV exportieren",
     "versionConflict": "Dieser Datensatz wurde geändert, seit Sie ihn geöffnet haben. Laden Sie neu, um die aktuelle Version zu sehen.",
     "selectAll": "Alle auswählen",
-    "select": "Auswählen"
+    "select": "Auswählen",
+    "close": "Schliessen",
+    "confirmTrash": "In den Papierkorb verschieben? Sie können es später wiederherstellen.",
+    "chooseFile": "Datei wählen",
+    "displayCurrency": "Anzeigewährung",
+    "changePhoto": "Foto ändern"
   },
   "marketing": {
     "seePricing": "Preise ansehen",
@@ -1036,7 +1098,8 @@
     "freeBannerBody": "Schalten Sie erweitertes KI-Scoring, unbegrenzten Assistenten, Berichte und Integrationen frei — upgraden Sie auf Standard oder Premium.",
     "trialEndingSoon": "Ihre Testphase endet in {days} Tagen. Hinterlegen Sie eine Zahlungsmethode, um Ihre Features zu behalten.",
     "seatLimitReachedBanner": "Sie haben das Sitzplatzlimit des Free-Plans erreicht. Upgraden Sie, um weitere Benutzer hinzuzufügen.",
-    "canceledBanner": "Ihr Abonnement endet zum Periodenende. Reaktivieren Sie jederzeit über das Abrechnungsportal."
+    "canceledBanner": "Ihr Abonnement endet zum Periodenende. Reaktivieren Sie jederzeit über das Abrechnungsportal.",
+    "invoicesDemo": "Rechnungen erscheinen hier, sobald eine Karte hinterlegt ist."
   },
   "chatbot": {
     "launcherLabel": "GALLO-Assistenten öffnen",
@@ -1417,7 +1480,8 @@
     "newDeal": "Neuer Deal",
     "newQuote": "Neues Angebot",
     "newContract": "Neuer Vertrag",
-    "newProduct": "Neues Produkt"
+    "newProduct": "Neues Produkt",
+    "short": "Suchen"
   },
   "shortcuts": {
     "title": "Tastenkürzel",
@@ -1492,6 +1556,29 @@
         "real-estate": "Immobilien",
         "whatsapp-sales": "WhatsApp-Vertrieb",
         "b2b-simple": "Einfaches B2B"
+      },
+      "stageNames": {
+        "briefing": "Briefing",
+        "proposal-sent": "Angebot gesendet",
+        "negotiation": "Verhandlung",
+        "won": "Gewonnen",
+        "lost": "Verloren",
+        "demo-scheduled": "Demo geplant",
+        "demo-done": "Demo gehalten",
+        "trial": "Testphase",
+        "discovery": "Erstgespräch",
+        "site-visit": "Baustellenbesuch",
+        "estimate-sent": "Kostenvoranschlag gesendet",
+        "contract": "Vertrag",
+        "visit-scheduled": "Besichtigung geplant",
+        "visit-done": "Besichtigung erfolgt",
+        "proposal": "Angebot",
+        "paperwork": "Unterlagen",
+        "new-conversation": "Neues Gespräch",
+        "qualified": "Qualifiziert",
+        "offer-sent": "Offerte gesendet",
+        "payment-pending": "Zahlung offen",
+        "contact": "Kontakt"
       }
     }
   },
@@ -1565,5 +1652,14 @@
     "next": "Weiter",
     "scrollDown": "Nach unten",
     "source": "Code auf GitHub"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Leitung",
+    "sales_agent": "Vertrieb",
+    "support_agent": "Support",
+    "viewer": "Nur Ansicht",
+    "member": "Mitglied",
+    "owner": "Inhaber"
   }
 }

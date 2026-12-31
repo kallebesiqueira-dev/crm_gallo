@@ -22,3 +22,17 @@ export function isPastDay(day: string, now = new Date()): boolean {
 export function numberLocale(locale: string): string {
   return locale === "rm" ? "de-CH" : locale;
 }
+
+export function money(value: number, currency: string, locale: string, digits = 2): string {
+  return new Intl.NumberFormat(numberLocale(locale), {
+    style: "currency",
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+/** Date and time without seconds, short enough for a row in a list. */
+export function dateTime(iso: string, locale: string): string {
+  return new Date(iso).toLocaleString(numberLocale(locale), { dateStyle: "medium", timeStyle: "short" });
+}

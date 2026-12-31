@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, type Currency, type Product, type Quote, type QuoteCreate } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import { money } from "@/lib/utils";
 
 const CURRENCIES: Currency[] = ["EUR", "CHF", "USD", "GBP"];
 
@@ -37,6 +39,7 @@ function round2(n: number): number {
 
 export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props) {
   const t = useTranslations("quotes");
+  const locale = useLocale();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "EUR");
   const [taxRate, setTaxRate] = useState<number>(initial?.tax_rate ?? 0);
@@ -117,18 +120,18 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
     });
   }
 
-  const money = (n: number) => `${currency} ${n.toFixed(2)}`;
+  const amount = (n: number) => money(n, currency, locale);
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <Notice>{error}</Notice>}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("details")}</CardTitle>
+          <CardTitle>{t("details")}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="q-title">{t("quoteTitle")}</Label>
             <Input
               id="q-title"
@@ -138,7 +141,7 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
               required
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="q-currency">{t("currency")}</Label>
             <Select
               id="q-currency"
@@ -152,7 +155,7 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
               ))}
             </Select>
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="q-tax">{t("taxRate")}</Label>
             <Input
               id="q-tax"
@@ -164,7 +167,7 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
               onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="q-valid">{t("validUntil")}</Label>
             <Input
               id="q-valid"
@@ -173,7 +176,7 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
               onChange={(e) => setValidUntil(e.target.value)}
             />
           </div>
-          <div className="sm:col-span-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="q-notes">{t("notes")}</Label>
             <Textarea
               id="q-notes"
@@ -187,10 +190,10 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("lineItems")}</CardTitle>
+          <CardTitle>{t("lineItems")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="hidden gap-2 text-xs uppercase tracking-wider text-muted-foreground sm:grid sm:grid-cols-[1fr_5rem_7rem_7rem_2rem]">
+          <div className="hidden gap-2 text-xs text-muted-foreground sm:grid sm:grid-cols-[1fr_5rem_7rem_7.5rem_2.5rem]">
             <span>{t("lineDescription")}</span>
             <span>{t("quantity")}</span>
             <span>{t("unitPrice")}</span>
@@ -200,12 +203,12 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
           {lines.map((line, i) => (
             <div
               key={i}
-              className="grid gap-2 sm:grid-cols-[1fr_5rem_7rem_7rem_2rem] sm:items-center"
+              className="grid grid-cols-[4.5rem_1fr_auto_2.5rem] items-center gap-2 max-sm:rounded-3xl max-sm:bg-muted/60 max-sm:p-3 sm:grid-cols-[1fr_5rem_7rem_7.5rem_2.5rem]"
             >
-              <div className="flex gap-2">
+              <div className="col-span-full flex flex-col gap-2 sm:col-span-1 sm:flex-row">
                 {products.length > 0 && (
                   <Select
-                    className="w-36 shrink-0"
+                    className="shrink-0 sm:w-36"
                     value={line.product_id ?? ""}
                     onChange={(e) => applyProduct(i, e.target.value)}
                     aria-label={t("fromCatalog")}
@@ -220,7 +223,7 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
                   </Select>
                 )}
                 <Input
-                  className="flex-1"
+                  className="sm:flex-1"
                   value={line.description}
                   onChange={(e) => updateLine(i, { description: e.target.value })}
                   placeholder={t("lineDescription")}
@@ -230,6 +233,7 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
                 type="number"
                 min={0}
                 step="0.01"
+                aria-label={t("quantity")}
                 value={line.quantity}
                 onChange={(e) => updateLine(i, { quantity: Number(e.target.value) || 0 })}
               />
@@ -237,14 +241,15 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
                 type="number"
                 min={0}
                 step="0.01"
+                aria-label={t("unitPrice")}
                 value={line.unit_price}
                 onChange={(e) => updateLine(i, { unit_price: Number(e.target.value) || 0 })}
               />
-              <div className="text-sm sm:text-right">{money(round2(line.quantity * line.unit_price))}</div>
+              <div className="text-right text-sm font-medium tabular-nums">{amount(round2(line.quantity * line.unit_price))}</div>
               <button
                 type="button"
                 onClick={() => removeLine(i)}
-                className="justify-self-end text-muted-foreground hover:text-destructive"
+                className="grid h-10 w-10 place-items-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                 aria-label={t("removeLine")}
               >
                 <Trash2 className="h-4 w-4" />
@@ -259,17 +264,17 @@ export function QuoteForm({ initial, submitLabel, busy, error, onSubmit }: Props
           <div className="ml-auto max-w-xs space-y-1 border-t pt-3 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t("subtotal")}</span>
-              <span>{money(totals.subtotal)}</span>
+              <span>{amount(totals.subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">
                 {t("tax")} ({taxRate}%)
               </span>
-              <span>{money(totals.tax)}</span>
+              <span>{amount(totals.tax)}</span>
             </div>
             <div className="flex justify-between font-semibold">
               <span>{t("total")}</span>
-              <span>{money(totals.total)}</span>
+              <span>{amount(totals.total)}</span>
             </div>
           </div>
         </CardContent>

@@ -55,7 +55,7 @@ export function MobileNav() {
         onClick={() => setOpen(true)}
         aria-label={tNav("openMenu")}
         aria-expanded={open}
-        className="-ml-1 grid h-9 w-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+        className="-ml-1 grid h-11 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
       >
         <Menu className="h-5 w-5" />
       </button>
