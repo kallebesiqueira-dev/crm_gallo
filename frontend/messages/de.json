@@ -138,6 +138,8 @@
     "continueWithGoogle": "Mit Google fortfahren",
     "oauthDisabled": "Dieses Konto ist deaktiviert. Wenden Sie sich an den Support, um den Zugriff wiederherzustellen.",
     "oauthNoEmail": "Ihr Konto hat keine E-Mail-Adresse freigegeben.",
+    "oauthFailed": "Die Anmeldung mit diesem Konto hat nicht geklappt. Versuchen Sie es erneut oder nutzen Sie E-Mail und Passwort.",
+    "oauthUnavailable": "Diese Anmeldung ist noch nicht aktiv. Nutzen Sie E-Mail und Passwort.",
     "socialTermsNotice": "Wenn Sie fortfahren, stimmen Sie unseren Nutzungsbedingungen und der Datenschutzrichtlinie zu.",
     "registerSubtitle": "Kostenlos mit bis zu 2 Benutzern starten. Jederzeit upgraden.",
     "signingIn": "Anmeldung läuft…",

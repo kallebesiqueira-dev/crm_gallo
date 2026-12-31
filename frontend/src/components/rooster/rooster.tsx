@@ -181,8 +181,8 @@ export function Rooster({
   );
 }
 
-/** For the top of the landing: he weighs a plain egg against a golden one. */
-export function RoosterWithEggs({ alt, crow, className }: { alt: string; crow: number; className?: string }) {
+/** For the top of the landing and the sign-in pages: he weighs a plain egg against a golden one. */
+export function RoosterWithEggs({ alt, crow, className }: { alt?: string; crow?: number; className?: string }) {
   const egg = "absolute max-w-none will-change-transform";
   return (
     <Rooster scene="hands" alt={alt} crow={crow} eager className={className}>
@@ -208,26 +208,6 @@ export function RoosterWithEggs({ alt, crow, className }: { alt: string; crow: n
           top: "46.5%",
           width: "20.4%",
           transform: "translateY(calc(var(--weigh, 0) * 7.2%)) rotate(calc(var(--weigh, 0) * -5deg))",
-        }}
-      />
-    </Rooster>
-  );
-}
-
-/** For the sign-in pages: a golden egg in one hand, the other calls you over. */
-export function RoosterCalling({ className }: { className?: string }) {
-  return (
-    <Rooster scene="come" eager className={className}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/landing/egg.webp"
-        alt=""
-        className="absolute max-w-none will-change-transform"
-        style={{
-          left: "2.4%",
-          top: "47%",
-          width: "19.6%",
-          transform: "translateY(calc(var(--weigh, 0) * -7.4%)) rotate(calc(var(--weigh, 0) * 5deg))",
         }}
       />
     </Rooster>

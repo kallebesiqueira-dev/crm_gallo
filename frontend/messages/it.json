@@ -138,6 +138,8 @@
     "continueWithGoogle": "Continua con Google",
     "oauthDisabled": "Questo account è disattivato. Contatta il supporto per ripristinare l'accesso.",
     "oauthNoEmail": "Il tuo account non ha condiviso un indirizzo email.",
+    "oauthFailed": "L'accesso con questo account non è riuscito. Riprova, oppure usa email e password.",
+    "oauthUnavailable": "Questo accesso non è ancora attivo. Usa email e password.",
     "socialTermsNotice": "Continuando, accetti i nostri Termini di Servizio e l'Informativa sulla Privacy.",
     "registerSubtitle": "Inizia gratis con fino a 2 utenti. Fai upgrade quando vuoi.",
     "signingIn": "Accesso…",

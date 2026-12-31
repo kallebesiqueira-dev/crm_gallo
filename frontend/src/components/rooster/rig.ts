@@ -2,14 +2,13 @@
  * Moves the rooster of public/landing/rooster-*.webp. One picture, no
  * layers: the shader bends it. The head turns on the neck, the eyes follow,
  * the lids drop, the beak opens, and the comb and wattles arrive late, as
- * loose skin does. One hand can call you over: it bends at the wrist and the
- * fingers curl. Measures are in the pixels of the original drawing.
+ * loose skin does. Measures are in the pixels of the original drawing.
  */
 
 export type Mood = "idle" | "think" | "talk";
 
 type Box = { x: number; y: number; w: number; h: number };
-export type Scene = { src: string; still: string; /** What the file covers. */ art: Box; /** What is shown, with room to move. */ view: Box; round?: boolean; /** The right hand is free and beckons. */ calls?: boolean };
+export type Scene = { src: string; still: string; /** What the file covers. */ art: Box; /** What is shown, with room to move. */ view: Box; round?: boolean; };
 
 const BUST = { src: "/landing/rooster-bust.webp", art: { x: 360, y: 0, w: 680, h: 620 }, view: { x: 360, y: -30, w: 680, h: 650 } };
 
@@ -17,20 +16,12 @@ export const SCENES = {
   bust: { ...BUST, still: BUST.src },
   /** Same bust in the disc of the chat button, without the tail and the logo it would cut in half. */
   button: { ...BUST, src: "/landing/rooster-chat.webp", still: "/landing/rooster-button.webp", round: true },
-  /** Both hands, for the top of the landing. */
+  /** Both hands, for the top of the landing and the sign-in pages. */
   hands: {
     src: "/landing/rooster-hands.webp",
     still: "/landing/rooster-hands.webp",
     art: { x: 111, y: 21, w: 1193, h: 691 },
     view: { x: 111, y: -9, w: 1173, h: 721 },
-  },
-  /** One hand calls you over, for the sign-in pages. */
-  come: {
-    src: "/landing/rooster-hands.webp",
-    still: "/landing/rooster-hands.webp",
-    art: { x: 111, y: 21, w: 1193, h: 691 },
-    view: { x: 111, y: -9, w: 1193, h: 721 },
-    calls: true,
   },
 } satisfies Record<string, Scene>;
 
@@ -38,20 +29,12 @@ const VERTEX = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 
 const FRAGMENT = `
 precision highp float;
-uniform sampler2D art;uniform vec2 size;uniform vec4 view;uniform vec4 box;uniform float weigh;uniform vec4 look;uniform vec4 pose;uniform vec4 loose;uniform float clip;uniform float shut;uniform vec3 call;
+uniform sampler2D art;uniform vec2 size;uniform vec4 view;uniform vec4 box;uniform float weigh;uniform vec4 look;uniform vec4 pose;uniform vec4 loose;uniform float clip;uniform float shut;
 // The picture is cut at the bottom, so its last row goes on for ever.
 vec4 pick(vec2 q){vec2 t=(q-box.xy)/box.zw;
   return texture2D(art,clamp(t,.001,.999))*step(0.,t.x)*step(t.x,1.)*step(0.,t.y);}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float blob(vec2 q,vec2 c,vec2 r){vec2 d=(q-c)/r;return exp(-dot(d,d));}
-vec2 about(vec2 q,vec2 hub,float a){return rot(-a)*(q-hub)+hub;}
-// Bends the hand at the wrist, then the fingers at the knuckles.
-vec2 beckon(vec2 q){
-  vec2 d=q-vec2(1050.,665.);
-  q=about(q,vec2(1050.,665.),call.x*smoothstep(8.,62.,d.x*.55-d.y*.83)*smoothstep(1002.,1040.,q.x));
-  d=q-vec2(1120.,618.);
-  return about(q,vec2(1120.,618.),call.y*smoothstep(6.,95.,d.x*.93-d.y*.1));
-}
 float lid=0.,edge=0.;
 void eye(inout vec2 q,vec2 c,vec2 r,vec2 iris,float closed){
   vec2 d=(q-c)/r;float inside=1.-smoothstep(.86,1.02,length(d));
@@ -62,12 +45,11 @@ void eye(inout vec2 q,vec2 c,vec2 r,vec2 iris,float closed){
 }
 void main(){
   vec2 uv=gl_FragCoord.xy/size,p=view.xy+vec2(uv.x,1.-uv.y)*view.zw,q=p;
-  if(call.z>.5)q=beckon(q);
   float neck=1.-smoothstep(395.,560.,p.y);
   q.y+=pose.w*3.5*(1.-neck);
   // one hand up, the other down, like a pair of scales
   float side=(p.x-700.)/420.;
-  q.y-=weigh*(call.z>.5&&side>0.?0.:1.)*sign(side)*smoothstep(.38,1.,abs(side))*(1.-smoothstep(645.,712.,p.y));
+  q.y-=weigh*sign(side)*smoothstep(.38,1.,abs(side))*(1.-smoothstep(645.,712.,p.y));
   vec2 hub=vec2(700.,500.);
   q=mix(q,rot(-pose.x)*(q-hub-vec2(0.,pose.y))+hub,neck);
   // turning: the middle of the face travels further than its outline
@@ -94,16 +76,14 @@ export type Pose = {
   combX: number; combY: number; wattleX: number; wattleY: number;
   /** Pixels the right hand is down and the left hand is up. */
   weigh: number;
-  /** Radians the free hand is up, and its fingers are curled. */
-  hand: number; fingers: number;
 };
 
 export const REST: Pose = {
   lookX: 0, lookY: 0, eyeX: 0, eyeY: 0, tilt: 0, lift: 0, beak: 0, breath: 0, lid: 0,
-  combX: 0, combY: 0, wattleX: 0, wattleY: 0, weigh: 0, hand: 0, fingers: 0,
+  combX: 0, combY: 0, wattleX: 0, wattleY: 0, weigh: 0,
 };
 
-export function createRig(canvas: HTMLCanvasElement, art: TexImageSource, { art: box, view, round = false, calls = false }: Scene) {
+export function createRig(canvas: HTMLCanvasElement, art: TexImageSource, { art: box, view, round = false }: Scene) {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
   const program = gl.createProgram();
@@ -134,7 +114,7 @@ export function createRig(canvas: HTMLCanvasElement, art: TexImageSource, { art:
   const at = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     size: at("size"), view: at("view"), look: at("look"), pose: at("pose"),
-    loose: at("loose"), clip: at("clip"), lid: at("shut"), box: at("box"), weigh: at("weigh"), call: at("call"),
+    loose: at("loose"), clip: at("clip"), lid: at("shut"), box: at("box"), weigh: at("weigh"),
   };
   return {
     draw(p: Pose) {
@@ -143,7 +123,6 @@ export function createRig(canvas: HTMLCanvasElement, art: TexImageSource, { art:
       gl.uniform4f(u.view, view.x, view.y, view.w, view.h);
       gl.uniform4f(u.box, box.x, box.y, box.w, box.h);
       gl.uniform1f(u.weigh, p.weigh);
-      gl.uniform3f(u.call, p.hand, p.fingers, calls ? 1 : 0);
       gl.uniform4f(u.look, p.lookX, p.lookY, p.eyeX, p.eyeY);
       gl.uniform4f(u.pose, p.tilt, p.lift, p.beak, p.breath);
       gl.uniform4f(u.loose, p.combX, p.combY, p.wattleX, p.wattleY);
@@ -202,12 +181,6 @@ export function createActor() {
       pose.beak = ease(pose.beak, crow * 21 + (mood === "talk" ? 5 + 7 * Math.sin(time * 17) * Math.sin(time * 5) : -4), 26);
       pose.breath = Math.sin(time * 2.1);
       pose.weigh = 17 * Math.sin(time * 1.15) + 5 * Math.sin(time * 2.7);
-      // Up, three "come here", down again, and a pause.
-      const turn = time % 5.2;
-      const up = Math.min(1, Math.max(0, (turn - 0.5) / 0.55)) * (1 - Math.min(1, Math.max(0, (turn - 3.5) / 0.7)));
-      const pull = turn > 1 && turn < 3.55 ? Math.sin((((turn - 1) % 0.85) / 0.85) * Math.PI) ** 1.4 : 0;
-      pose.hand = ease(pose.hand, 0.1 + 0.46 * up + 0.05 * pull, 11);
-      pose.fingers = ease(pose.fingers, 0.44 * pull - 0.06, 20);
       pose.lid = Math.max(Math.min(1, bump(time, blinkAt, blinkAt + 0.18) * 1.4), Math.min(1, crow * 0.9));
 
       // Loose skin: springs pushed by the head.
