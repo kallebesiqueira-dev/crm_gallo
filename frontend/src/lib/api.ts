@@ -1384,6 +1384,10 @@ export const api = {
       body: JSON.stringify({ email }),
     }),
 
+  // Public: which sign-in buttons the API can honour.
+  oauthProviders: () =>
+    request<{ microsoft: boolean; google: boolean }>("/api/auth/oauth/providers"),
+
   // ---- MFA (TOTP) ----
   mfaStatus: () => request<MfaStatus>("/api/auth/mfa/status"),
   mfaSetup: () =>
