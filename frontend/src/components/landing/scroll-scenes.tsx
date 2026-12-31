@@ -54,40 +54,48 @@ export function EggWalk() {
   useMotionValueEvent(scrollYProgress, "change", (v) =>
     setLit(Math.min(EGGS.length, Math.floor(v * (EGGS.length + 0.6)))),
   );
-  // On a phone the picture is wider than the screen, so it walks sideways.
-  const x = useTransform(scrollYProgress, [0.1, 1], ["0%", "-55%"]);
   const night = useTransform(scrollYProgress, [0, 0.85], ["100%", "0%"]);
+  const stage = (i: number) => t(`walk${i + 1}` as "walk1");
+  const last = Math.max(0, lit - 1);
 
   return (
     <div ref={ref} className="magic magic-ink overflow-hidden rounded-[2.25rem] bg-[#0d0614] text-cream">
       <h2 className="relative z-10 mx-auto max-w-3xl text-balance px-6 pt-14 text-center font-display text-4xl font-semibold leading-none tracking-tight sm:text-6xl">
         {t("walkTitle")}
       </h2>
-      <motion.div style={{ x }} className="relative w-[222%] sm:-mt-[5%] sm:w-full sm:!transform-none">
-        <div className="relative aspect-[1.92]">
-          <Image src="/landing/row.webp" alt="" fill sizes="(min-width: 640px) 90rem, 222vw" className="object-cover" />
-          <motion.div
-            aria-hidden
-            style={{ width: night }}
-            className="absolute inset-y-0 right-0 bg-[#0d0614]/75 [mask-image:linear-gradient(90deg,transparent,black_18%)]"
-          />
-          <ol>
-            {EGGS.map((left, i) => (
-              <li
-                key={left}
-                style={{ left: `${left}%` }}
-                className={cn(
-                  "absolute bottom-[9%] -translate-x-1/2 cursor-default whitespace-nowrap hover:!-translate-y-2 hover:text-sun hover:!opacity-100 font-display text-sm font-medium tracking-tight transition-all duration-500 sm:text-lg lg:text-2xl",
-                  i < lit ? "opacity-100" : "translate-y-2 opacity-40",
-                  i === EGGS.length - 1 && i < lit && "text-sun",
-                )}
-              >
-                {t(`walk${i + 1}` as "walk1")}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </motion.div>
+      <div className="relative mt-6 aspect-[1.92] sm:-mt-[5%]">
+        <Image src="/landing/row.webp" alt="" fill sizes="(min-width: 1536px) 94rem, 97vw" className="object-cover" />
+        <motion.div
+          aria-hidden
+          style={{ width: night }}
+          className="absolute inset-y-0 right-0 bg-[#0d0614]/75 [mask-image:linear-gradient(90deg,transparent,black_18%)]"
+        />
+        <ol className="max-sm:sr-only">
+          {EGGS.map((left, i) => (
+            <li
+              key={left}
+              style={{ left: `${left}%` }}
+              className={cn(
+                "absolute bottom-[9%] -translate-x-1/2 cursor-default whitespace-nowrap font-display font-medium tracking-tight transition-all duration-500 hover:!-translate-y-2 hover:text-sun hover:!opacity-100 sm:text-lg lg:text-2xl",
+                i < lit ? "opacity-100" : "translate-y-2 opacity-40",
+                i === EGGS.length - 1 && i < lit && "text-sun",
+              )}
+            >
+              {stage(i)}
+            </li>
+          ))}
+        </ol>
+      </div>
+      {/* A phone has no room for five names in a row: the lit one stands alone. */}
+      <p
+        aria-hidden
+        className={cn(
+          "pb-10 pt-6 text-center font-display text-4xl font-semibold tracking-tight transition-colors duration-500 sm:hidden",
+          last === EGGS.length - 1 && "text-sun",
+        )}
+      >
+        {stage(last)}
+      </p>
     </div>
   );
 }
@@ -139,7 +147,7 @@ export function BigRows() {
       >
         <div
           className={cn(
-            "relative -ml-32 -mt-40 h-72 w-64 overflow-hidden rounded-[1.75rem] bg-ink shadow-2xl transition-all duration-500",
+            "relative -ml-32 -mt-36 h-64 w-64 overflow-hidden rounded-[1.75rem] bg-ink shadow-2xl transition-all duration-500",
             active === null ? "scale-75 opacity-0" : "rotate-3 scale-100 opacity-100",
           )}
         >
@@ -152,7 +160,7 @@ export function BigRows() {
               sizes="16rem"
               className={cn(
                 "transition-opacity duration-300",
-                image === "rooster-bust" ? "scale-110 object-cover pt-8" : "object-cover",
+                image === "rooster-bust" ? "object-contain object-bottom pt-3" : "object-cover",
                 i === active ? "opacity-100" : "opacity-0",
               )}
             />
@@ -163,26 +171,42 @@ export function BigRows() {
   );
 }
 
-/** Two giant lines that slide towards each other. */
+/** Two giant lines that slide towards each other, never past the edges. */
 export function PushLines() {
   const t = useTranslations("landing");
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const left = useTransform(scrollYProgress, [0, 0.5, 1], reduced ? ["0%", "0%", "0%"] : ["-32%", "0%", "14%"]);
-  const right = useTransform(scrollYProgress, [0, 0.5, 1], reduced ? ["0%", "0%", "0%"] : ["32%", "0%", "-14%"]);
-  const line = "font-display font-bold leading-[0.95] tracking-tighter text-[clamp(2.4rem,9.5vw,9rem)]";
+  // `left: p%` with `x: -p%` keeps both ends inside, whatever the language.
+  const down = useTransform(scrollYProgress, [0.1, 0.9], reduced ? ["0%", "0%"] : ["0%", "100%"]);
+  const downBack = useTransform(scrollYProgress, [0.1, 0.9], reduced ? ["0%", "0%"] : ["0%", "-100%"]);
+  const up = useTransform(scrollYProgress, [0.1, 0.9], reduced ? ["100%", "100%"] : ["100%", "0%"]);
+  const upBack = useTransform(scrollYProgress, [0.1, 0.9], reduced ? ["-100%", "-100%"] : ["-100%", "0%"]);
+  const longest = Math.max(t("push1").length, t("push2").length);
+  const line = "relative w-fit whitespace-nowrap font-display font-bold leading-none tracking-tighter text-[length:var(--line)]";
   return (
-    <div ref={ref} className="overflow-hidden py-4">
-      <motion.p style={{ x: left }} className={cn(line, "text-ink/25 line-through decoration-coral decoration-[0.06em]")}>
-        {t("push1")}
-      </motion.p>
-      <motion.p style={{ x: right }} className={cn(line, "text-right text-ink")}>
-        {t("push2")}
-      </motion.p>
+    <div ref={ref} className="px-2 [container-type:inline-size]">
+      <div style={{ "--line": `min(9rem, ${(152 / longest).toFixed(2)}cqw)` } as React.CSSProperties}>
+        <motion.p
+          style={{ left: down, x: downBack }}
+          className={cn(line, "text-ink/25 line-through decoration-coral decoration-[0.06em]")}
+        >
+          {t("push1")}
+        </motion.p>
+        <motion.p style={{ left: up, x: upBack }} className={line}>
+          {t("push2")}
+        </motion.p>
+      </div>
     </div>
   );
 }
+
+// A photo for each kind of screen, each one ending where a row of cards ends.
+const SCREENS = [
+  { name: "dashboard-phone", width: 780, height: 1584, sizes: "23rem", className: "sm:hidden" },
+  { name: "dashboard-tablet", width: 1251, height: 1871, sizes: "42rem", className: "max-sm:hidden lg:hidden" },
+  { name: "dashboard", width: 1800, height: 1619, sizes: "72rem", className: "max-lg:hidden" },
+];
 
 /** The real dashboard, leaning back until it is read. */
 export function Screen() {
@@ -196,45 +220,36 @@ export function Screen() {
   const rotateX = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [28, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.86, 1]);
   return (
-    <div ref={ref} className="relative px-4 pt-14 [perspective:1400px] sm:px-14 sm:pt-20">
+    <div ref={ref} className="relative px-4 py-10 [perspective:1400px] sm:px-10 sm:py-14 lg:px-14 lg:py-20">
       <motion.div
         style={{ rotateX, scale, transformOrigin: "50% 100%" }}
-        className="mx-auto max-w-6xl overflow-hidden rounded-t-[1.25rem] shadow-[0_-10px_80px_-10px_rgba(23,13,31,0.55)] sm:rounded-t-[1.75rem]"
+        className="mx-auto max-w-[23rem] overflow-hidden rounded-[1.5rem] shadow-[0_2rem_6rem_-1rem_rgba(23,13,31,0.7)] ring-1 ring-ink/10 sm:max-w-2xl lg:max-w-6xl lg:rounded-[1.75rem]"
       >
-        <Image
-          src={`/landing/dashboard-${language}.webp`}
-          alt={t("screenAlt")}
-          width={1800}
-          height={1125}
-          sizes="(min-width: 1200px) 72rem, 94vw"
-          className="hidden h-auto w-full sm:block"
-        />
-        <Image
-          src={`/landing/dashboard-phone-${language}.webp`}
-          alt={t("screenAlt")}
-          width={780}
-          height={1200}
-          sizes="94vw"
-          className="h-auto w-full sm:hidden"
-        />
+        {SCREENS.map(({ name, width, height, sizes, className }) => (
+          <Image
+            key={name}
+            src={`/landing/${name}-${language}.webp`}
+            alt={t("screenAlt")}
+            width={width}
+            height={height}
+            sizes={sizes}
+            className={cn("h-auto w-full", className)}
+          />
+        ))}
       </motion.div>
     </div>
   );
 }
 
-/** The golden egg comes up like the sun. */
+/** The golden egg grows out of the ground, always whole. */
 export function SunriseEgg() {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const y = useTransform(scrollYProgress, [0.2, 1], reduced ? ["0%", "0%"] : ["70%", "0%"]);
+  const scale = useTransform(scrollYProgress, [0.2, 1], reduced ? [1, 1] : [0.55, 1]);
   return (
-    <div ref={ref} aria-hidden className="relative mx-auto h-56 w-full max-w-md overflow-hidden sm:h-72">
-      <motion.div style={{ y }} className="absolute inset-x-0 top-0">
-        <Image
-          data-tilt="14"
-          src="/landing/egg.webp" alt="" width={640} height={840} className="mx-auto h-auto w-64 sm:w-80" />
-      </motion.div>
-    </div>
+    <motion.div ref={ref} aria-hidden style={{ scale, transformOrigin: "50% 100%" }} className="mx-auto w-52 pb-8 sm:w-60 sm:pb-12">
+      <Image data-tilt="14" src="/landing/egg.webp" alt="" width={640} height={825} className="h-auto w-full" />
+    </motion.div>
   );
 }

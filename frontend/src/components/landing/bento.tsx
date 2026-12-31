@@ -92,11 +92,11 @@ export function CardDeck() {
       {...hold}
       data-tilt="3"
       className={cn(
-        "group/deck magic relative flex h-full min-h-[25rem] flex-col gap-5 rounded-[2.25rem] p-4 transition-colors duration-700 sm:flex-row sm:items-stretch",
+        "group/deck magic relative flex h-full flex-col gap-5 rounded-[2.25rem] p-4 transition-colors duration-700 sm:flex-row",
         card.tone,
       )}
     >
-      <div className="relative aspect-square overflow-hidden rounded-[1.6rem] bg-ink sm:aspect-auto sm:w-[56%]">
+      <div className="relative aspect-square shrink-0 self-start overflow-hidden rounded-[1.6rem] bg-ink max-sm:w-full sm:h-[23rem] sm:max-lg:h-80">
         {CARDS.map((c, i) => (
           <Image
             key={c.key}
@@ -120,8 +120,8 @@ export function CardDeck() {
             exit={{ opacity: 0, y: -18 }}
             transition={{ duration: 0.35, ease: EASE }}
           >
-            <h3 className="font-display text-4xl font-semibold leading-[0.95] tracking-tight">{t(`${card.key}T`)}</h3>
-            <p className="mt-3 max-w-[16rem] text-base">{t(`${card.key}D`)}</p>
+            <h3 className="font-display text-4xl font-semibold leading-[0.95] tracking-tight lg:text-6xl">{t(`${card.key}T`)}</h3>
+            <p className="mt-3 max-w-[16rem] text-base lg:mt-4 lg:text-xl">{t(`${card.key}D`)}</p>
           </motion.div>
         </AnimatePresence>
         <div className="flex items-center justify-between gap-4">

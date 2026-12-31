@@ -229,7 +229,7 @@ function WhatsAppInbox() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-7rem)] flex-col gap-4">
+    <div className="flex h-[calc(100dvh-9.75rem)] flex-col gap-4">
       <div>
         <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>

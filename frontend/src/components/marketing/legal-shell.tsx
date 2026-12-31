@@ -11,10 +11,13 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 export function LegalShell({
   title,
   lastUpdated,
+  draft = false,
   children,
 }: {
   title: string;
   lastUpdated: string;
+  /** Still boilerplate: says so until a lawyer has read it. */
+  draft?: boolean;
   children: React.ReactNode;
 }) {
   const tLegal = useTranslations("legal");
@@ -54,12 +57,11 @@ export function LegalShell({
                 year: "numeric",
                 month: "long",
                 day: "numeric",
+                timeZone: "UTC",
               }).format(new Date(lastUpdated))}
             </time>
           </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            {tLegal("templateNotice")}
-          </p>
+          {draft && <p className="mt-3 text-xs text-muted-foreground">{tLegal("templateNotice")}</p>}
         </div>
 
         {/* Content sections */}

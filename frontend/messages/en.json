@@ -9,21 +9,17 @@
     "name": "GALLO CRM",
     "collapseSidebar": "Collapse",
     "expandSidebar": "Expand sidebar",
-    "tagline": "AI-powered CRM for modern businesses",
     "switchOrg": "Switch organization",
     "newOrg": "New organization",
     "orgName": "Organization name",
-    "create": "Create",
-    "help": "Help"
+    "create": "Create"
   },
   "nav": {
     "dashboard": "Dashboard",
     "leads": "Leads",
     "customers": "Customers",
-    "deals": "Deals",
     "pipeline": "Pipeline",
     "tasks": "Tasks",
-    "calendar": "Calendar",
     "quotes": "Quotes",
     "contracts": "Contracts",
     "documents": "Documents",
@@ -32,17 +28,13 @@
     "reports": "Reports",
     "billing": "Billing",
     "settings": "Settings",
-    "team": "Team",
     "trash": "Trash",
     "audit": "Audit log",
     "companies": "Companies",
     "duplicates": "Duplicates",
-    "forms": "Forms",
     "inbox": "WhatsApp",
     "performance": "Performance",
-    "automations": "Automations",
     "products": "Products",
-    "notifications": "Notifications",
     "groups": {
       "vendite": "Sales",
       "clienti": "Clients",
@@ -223,12 +215,8 @@
   },
   "dashboard": {
     "totalLeads": "Total leads",
-    "totalCustomers": "Total customers",
-    "totalDeals": "Total deals",
     "pipelineValue": "Pipeline value",
     "conversionRate": "Conversion rate",
-    "leadsByStage": "Leads by stage",
-    "leadsCreated": "Leads created",
     "noData": "No data yet",
     "pipeline": "Pipeline",
     "myTasks": "My tasks",
@@ -240,12 +228,10 @@
     "newActivity": "New task",
     "pipelineTasks": "Pipeline & tasks",
     "viewCalendar": "View calendar",
-    "summary": "Summary",
     "recentDocuments": "Recent documents",
     "noDocuments": "No documents yet.",
     "financialOverview": "Financial overview",
     "payments": "Payments",
-    "total": "Total",
     "openAmounts": "Open amounts",
     "openLabel": "Open",
     "overdue": "Overdue",
@@ -728,12 +714,10 @@
     "apply": "Apply",
     "noResults": "No audit entries match these filters.",
     "system": "system",
-    "forbidden": "Audit log is admin/manager only.",
     "colWhen": "When",
     "colActor": "Actor",
     "colAction": "Action",
     "colEntity": "Entity",
-    "colMetadata": "Metadata",
     "showingRange": "Showing {from}–{to}",
     "prev": "Prev",
     "next": "Next",
@@ -783,7 +767,6 @@
     "leads": "Leads",
     "salesFunnel": "Sales funnel",
     "breakdownByCurrency": "Breakdown by currency",
-    "summary": "Summary",
     "totalLeads": "Total leads",
     "totalDeals": "Total deals",
     "totalCustomers": "Total customers",
@@ -842,7 +825,6 @@
     "supersededBy": "A newer version supersedes this one.",
     "confirmDelete": "Delete this quote? This cannot be undone.",
     "details": "Details",
-    "created": "Created",
     "createContract": "Create contract",
     "removeLine": "Remove line"
   },
@@ -893,8 +875,7 @@
     "yes": "Yes",
     "no": "No",
     "sourceQuote": "Source quote",
-    "viewQuote": "View quote",
-    "created": "Created"
+    "viewQuote": "View quote"
   },
   "signatures": {
     "panelTitle": "E-signature",
@@ -960,7 +941,6 @@
     "confirm": "Confirm",
     "confirmTitle": "Are you sure?",
     "confirmDelete": "Delete this record? This cannot be undone.",
-    "noPermission": "You don't have permission to do this.",
     "back": "Back",
     "saved": "Saved",
     "loadMore": "Load more",
@@ -1091,7 +1071,6 @@
     "noInvoicesYet": "No invoices yet — you're on the Free plan.",
     "invoicesAtPortal": "Invoices, payment methods and cancellation live in the Stripe Customer Portal.",
     "comparePlans": "Compare plans",
-    "stripeNotConfigured": "Stripe is not configured on this environment. Paid plans will become available once it's set up.",
     "checkoutSuccess": "Your subscription is active. Welcome aboard!",
     "checkoutCanceled": "Checkout was canceled. Your plan was not changed.",
     "freeBannerTitle": "You're on the Free plan",
@@ -1171,22 +1150,27 @@
       "title": "Cookies Policy",
       "intro": "This policy explains how Gallo CRM uses cookies and similar technologies when you visit our website or use the Service.",
       "s1": {
-        "title": "What are cookies?"
+        "title": "What are cookies?",
+        "body": "Small files a website keeps in your browser to remember something between visits. We also use the browser’s local storage, which works in a similar way."
       },
       "s2": {
-        "title": "How we use cookies"
+        "title": "How we use cookies",
+        "body": "To keep you signed in, protect your account and remember your preferences. If you allow it, also to learn which screens get used. We use no advertising cookies."
       },
       "s3": {
         "title": "Types of cookies we use"
       },
       "s4": {
-        "title": "Third-party cookies"
+        "title": "Third-party cookies",
+        "body": "These services may store data in your browser when the matching feature is in use:"
       },
       "s5": {
-        "title": "Managing your preferences"
+        "title": "Managing your preferences",
+        "body": "The button at the top of this page opens your options at any time. Your answer lasts six months. You can also delete cookies in your browser settings, but sign-in does not work without the essential ones."
       },
       "s6": {
-        "title": "Changes to this policy"
+        "title": "Changes to this policy",
+        "body": "If this policy changes, so does the date at the top. Before turning on any new cookie that is not essential, we ask for your permission again."
       },
       "s7": {
         "title": "Contact"
@@ -1194,20 +1178,31 @@
       "cat": {
         "essential": {
           "label": "Essential",
-          "body": "Required for the Service to work (sign-in, security, language). Cannot be disabled."
+          "body": "Required for the Service to work (sign-in, security, language). Cannot be disabled.",
+          "when": "Always on"
         },
         "functional": {
           "label": "Functional",
-          "body": "Remember your interface choices (theme, layout). They improve the experience but aren't strictly required."
+          "body": "Keep on your device what you chose: theme, folded menu, dashboard layout.",
+          "when": "When you choose"
         },
         "analytics": {
           "label": "Analytics",
-          "body": "Help us understand how the Service is used in aggregate. No personally identifiable data."
+          "body": "Show which screens get used, so we know what to improve. They only run with your yes.",
+          "when": "Only with permission"
         },
         "marketing": {
           "label": "Marketing",
-          "body": "We don't currently use any. We will update this policy and request consent before setting one."
+          "body": "We don't currently use any. We will update this policy and request consent before setting one.",
+          "when": "None"
         }
+      },
+      "manage": "Change my choice",
+      "partners": {
+        "stripe": "plan payments",
+        "cloudflare": "protection against bots at sign-in",
+        "posthog": "usage statistics, only with permission",
+        "sentry": "reports of technical errors"
       }
     }
   },
@@ -1293,7 +1288,6 @@
     "title": "Saved views",
     "save": "Save view",
     "savePrompt": "Name this view",
-    "empty": "None saved.",
     "delete": "Delete",
     "confirmDelete": "Delete view \"{name}\"?"
   },
@@ -1472,7 +1466,6 @@
   },
   "search": {
     "placeholder": "Search leads, customers, companies…",
-    "hint": "Type at least 2 characters to search.",
     "noResults": "No results",
     "newLead": "New lead",
     "newCustomer": "New customer",
@@ -1661,5 +1654,20 @@
     "viewer": "Viewer",
     "member": "Member",
     "owner": "Owner"
+  },
+  "cookieNotice": {
+    "title": "Cookies, only if you say yes",
+    "body": "Essential ones keep your account safe. Statistics show us what to improve, and only run if you allow them.",
+    "policy": "Read the policy",
+    "accept": "Accept",
+    "reject": "Reject",
+    "choose": "Choose",
+    "save": "Save my choice",
+    "close": "Close without accepting",
+    "essential": "Essential",
+    "essentialHint": "Sign-in, security and language",
+    "always": "Always on",
+    "stats": "Statistics",
+    "statsHint": "Which screens get used"
   }
 }

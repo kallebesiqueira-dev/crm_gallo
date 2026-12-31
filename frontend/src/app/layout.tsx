@@ -13,9 +13,9 @@ export const metadata: Metadata = {
   // `/icon` (no extension), which the middleware would 307-redirect to add a
   // locale, breaking the icon.
   icons: {
-    icon: "/icon.png",
-    shortcut: "/icon.png",
-    apple: "/icon.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/apple-icon.png",
   },
 };
 
